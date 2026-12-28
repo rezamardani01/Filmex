@@ -9,4 +9,9 @@
         <item name="android:windowFullscreen">true</item>
         <item name="android:windowContentOverlay">@null</item>
     </style>
+    <style name="Theme.Filmex.Start" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/cinema</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_logo</item>
+        <item name="postSplashScreenTheme">@style/Theme.Filmex</item>
+    </style>
 </resources>

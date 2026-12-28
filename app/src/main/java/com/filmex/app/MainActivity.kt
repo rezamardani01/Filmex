@@ -1,5 +1,7 @@
 package com.filmex.app
 
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+
 import android.content.pm.ActivityInfo
 import android.os.Build
 import android.os.Bundle
@@ -53,7 +55,11 @@ import com.filmex.app.utils.DeviceUtils
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
+        val launch = installSplashScreen()
         super.onCreate(savedInstanceState)
+        launch.setOnExitAnimationListener { splash ->
+            splash.view.animate().alpha(0f).setDuration(180L).withEndAction { splash.remove() }.start()
+        }
         // Set default orientation to portrait for mobile/tablet
         // For TV, we don't set orientation as it's typically fixed
         if (!DeviceUtils.isTv(this)) {
