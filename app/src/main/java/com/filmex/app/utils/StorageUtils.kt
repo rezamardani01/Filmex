@@ -16,6 +16,9 @@ import java.io.File
 import java.util.Date
 
 object StorageUtils {
+    private val writes = java.util.concurrent.Executors.newSingleThreadExecutor()
+    private val movies = android.util.LruCache<Int, Movie>(12)
+    private val shows = android.util.LruCache<Int, Series>(12)
     private const val TAG = "StorageUtils"
     
     // Favorites functions - using a single JSON file for all favorites
@@ -138,20 +141,23 @@ object StorageUtils {
     }
     
     fun saveMovieToFile(context: Context, movie: Movie) {
-        try {
-            // Clear all existing movie files first
-            clearAllMovies(context)
-            
-            val jsonString = Json.encodeToString(movie)
-            val fileName = "movie_${movie.id}.json"
-            val file = File(context.filesDir, fileName)
-            file.writeText(jsonString)
-        } catch (e: Exception) {
-            Log.e(TAG, "Error saving movie to file")
+        movies.put(movie.id, movie)
+        val app = context.applicationContext
+        writes.execute {
+            clearAllMovies(app)
+            try {
+                val jsonString = Json.encodeToString(movie)
+                val fileName = "movie_${movie.id}.json"
+                val file = File(app.filesDir, fileName)
+                file.writeText(jsonString)
+            } catch (e: Exception) {
+                Log.e(TAG, "Error saving movie to file")
+            }
         }
     }
-    
+
     fun loadMovieFromFile(context: Context, movieId: Int): Movie? {
+        movies.get(movieId)?.let { return it }
         return try {
             val fileName = "movie_$movieId.json"
             val file = File(context.filesDir, fileName)
@@ -187,20 +193,23 @@ object StorageUtils {
     
     // Series functions
     fun saveSeriesToFile(context: Context, series: Series) {
-        try {
-            // Clear all existing series files first
-            clearAllSeries(context)
-            
-            val jsonString = Json.encodeToString(series)
-            val fileName = "series_${series.id}.json"
-            val file = File(context.filesDir, fileName)
-            file.writeText(jsonString)
-        } catch (e: Exception) {
-            Log.e(TAG, "Error saving series to file")
+        shows.put(series.id, series)
+        val app = context.applicationContext
+        writes.execute {
+            clearAllSeries(app)
+            try {
+                val jsonString = Json.encodeToString(series)
+                val fileName = "series_${series.id}.json"
+                val file = File(app.filesDir, fileName)
+                file.writeText(jsonString)
+            } catch (e: Exception) {
+                Log.e(TAG, "Error saving series to file")
+            }
         }
     }
-    
+
     fun loadSeriesFromFile(context: Context, seriesId: Int): Series? {
+        shows.get(seriesId)?.let { return it }
         return try {
             val fileName = "series_$seriesId.json"
             val file = File(context.filesDir, fileName)

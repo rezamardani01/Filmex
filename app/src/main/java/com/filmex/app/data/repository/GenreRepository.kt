@@ -3,6 +3,7 @@ package com.filmex.app.data.repository
 import com.filmex.app.data.model.Genre
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.sync.withLock
 import okhttp3.Request
 import org.json.JSONArray
 import org.json.JSONObject
@@ -10,7 +11,22 @@ import org.json.JSONObject
 class GenreRepository : BaseRepository() {
     private val GENRE_URL = "https://server-hi-speed-iran.info/api/genre/all"
     
-    suspend fun getGenres(): List<Genre> {
+    private companion object {
+        val gate = kotlinx.coroutines.sync.Mutex()
+        var cached = emptyList<Genre>()
+        var fetched = 0L
+    }
+
+    suspend fun getGenres(): List<Genre> = gate.withLock {
+        if (cached.isNotEmpty() && android.os.SystemClock.elapsedRealtime() - fetched < 300000L)
+            return@withLock cached
+        fetch().also {
+            cached = it
+            fetched = android.os.SystemClock.elapsedRealtime()
+        }
+    }
+
+    private suspend fun fetch(): List<Genre> {
         return withContext(Dispatchers.IO) {
             try {
                 val url = "$GENRE_URL/$API_KEY"
