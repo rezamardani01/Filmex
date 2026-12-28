@@ -65,6 +65,9 @@ def details():
         return
     tap(button)
     capture("movie-details")
+    scroll(420)
+    capture("movie-metadata")
+    scroll(-410)
     download = find("دانلود", 1)
     if download:
         tap(download)
@@ -104,7 +107,8 @@ def details():
 
 
 def scroll(distance=800):
-    shell("input", "swipe", 514, 1450, 514, 1450 - distance, 680)
+    start = 1450 if distance >= 0 else 680
+    shell("input", "swipe", 514, start, 514, start - distance, 680)
     time.sleep(1)
 
 
@@ -112,6 +116,8 @@ def inspect_series():
     shell("input", "tap", int(WIDTH*.72), int(HEIGHT*.31))
     time.sleep(6)
     capture("series-details")
+    if find("دانلود", 1):
+        print("Episode controls visible")
     scroll(735)
     capture("seasons")
     scroll(680)
@@ -181,6 +187,13 @@ for name, label, slot in [("movies", "فیلم‌ها", 4), ("series", "سریا
         if name == "series":
             inspect_series()
         if name == "settings":
+            for name_part, heading in [("display", "نمایش"), ("playback", "پخش"), ("storage", "مدیریت حافظه"), ("history", "سابقه تماشا")]:
+                part = find(heading, 1)
+                if part:
+                    tap(part)
+                    capture("settings-" + name_part, 1)
+                    shell("input", "keyevent", 4)
+                    time.sleep(1)
             downloads = find("دانلودها", 1)
             if downloads:
                 tap(downloads)
