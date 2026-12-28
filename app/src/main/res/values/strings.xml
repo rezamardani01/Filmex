@@ -30,4 +30,5 @@
     <string name="clear_queries">پاک کردن تاریخچه</string>
     <string name="no_match">عنوانی پیدا نشد</string>
     <string name="query_hint">نام فیلم یا سریال</string>
+    <string name="retry_playback">خطای پخش • تلاش دوباره</string>
 </resources>

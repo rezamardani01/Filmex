@@ -119,7 +119,8 @@ fun SingleSeriesScreen(
                     source.url,
                     series!!.id,
                     selectedSeason.id,
-                    selectedEpisode!!.id
+                    selectedEpisode!!.id,
+                    "${series!!.title} • ${selectedEpisode!!.title}"
                 )
             }
         )
@@ -159,7 +160,8 @@ fun SingleSeriesScreen(
                             episode.sources[0].url,
                             series!!.id,
                             selectedSeason.id,
-                            episode.id
+                            episode.id,
+                            "${series!!.title} • ${episode.title}"
                         )
                     }
                 }

@@ -137,16 +137,18 @@ class VideoPlayerActivity : ComponentActivity() {
         const val EXTRA_EPISODE_ID = "episode_id"
         const val REQUEST_WRITE_SETTINGS = 1001
         
-        fun start(context: Context, videoUrl: String) {
+        fun start(context: Context, videoUrl: String, title: String = "") {
             val intent = Intent(context, VideoPlayerActivity::class.java).apply {
                 putExtra(EXTRA_VIDEO_URL, videoUrl)
+                putExtra("filmex_title", title)
             }
             context.startActivity(intent)
         }
         
-        fun startWithEpisodeInfo(context: Context, videoUrl: String, seriesId: Int, seasonId: Int, episodeId: Int) {
+        fun startWithEpisodeInfo(context: Context, videoUrl: String, seriesId: Int, seasonId: Int, episodeId: Int, title: String = "") {
             val intent = Intent(context, VideoPlayerActivity::class.java).apply {
                 putExtra(EXTRA_VIDEO_URL, videoUrl)
+                putExtra("filmex_title", title)
                 putExtra(EXTRA_SERIES_ID, seriesId)
                 putExtra(EXTRA_SEASON_ID, seasonId)
                 putExtra(EXTRA_EPISODE_ID, episodeId)
@@ -184,6 +186,7 @@ class VideoPlayerActivity : ComponentActivity() {
         if (videoUrl != null) {
             setContent {
                 VideoPlayerScreen(
+                    title = intent.getStringExtra("filmex_title").orEmpty(),
                     videoUrl = videoUrl!!, 
                     seriesId = seriesId,
                     seasonId = seasonId,
@@ -332,6 +335,7 @@ class VideoPlayerActivity : ComponentActivity() {
 
 @Composable
 fun VideoPlayerScreen(
+    title: String,
     videoUrl: String,
     seriesId: Int?,
     seasonId: Int?,
@@ -343,6 +347,9 @@ fun VideoPlayerScreen(
     var isPlaying by remember { mutableStateOf(true) }
     var currentPosition by remember { mutableStateOf(0L) }
     var duration by remember { mutableStateOf(0L) }
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    var buffering by remember { mutableStateOf(false) }
+    var retryCount by remember { mutableStateOf(0) }
     var showControls by remember { mutableStateOf(true) }
     var isSeeking by remember { mutableStateOf(false) }
     var playerError by remember { mutableStateOf<String?>(null) }
@@ -525,15 +532,16 @@ fun VideoPlayerScreen(
             }
             
             override fun onPlaybackStateChanged(playbackState: Int) {
+                buffering = playbackState == Player.STATE_BUFFERING
+                if (playbackState == Player.STATE_READY) {
+                    retryCount = 0
+                    playerError = null
+                    isRetrying = false
+                }
                 try {
                     if (playbackState == Player.STATE_READY) {
                         duration = exoPlayer?.duration ?: 0L
                         
-                        // After the player is ready (especially after a retry), 
-                        // ensure the playWhenReady state is consistent with our UI state
-                        if (exoPlayer != null && !isRetrying) {
-                            exoPlayer?.playWhenReady = isPlaying
-                        }
                     } else if (playbackState == Player.STATE_ENDED) {
                         // Video ended, pause the player
                         isPlaying = false
@@ -560,15 +568,20 @@ fun VideoPlayerScreen(
             override fun onPlayerError(error: androidx.media3.common.PlaybackException) {
                 // Don't show error message, just mark as retrying
                 isRetrying = true
-                playerError = error.message
+                buffering = false
+                showControls = true
+                playerError = "playback"
+                if (retryCount >= 2) return
+                retryCount++
                 
                 // Store current position before retrying
                 val retryPosition = currentPosition
-                val wasPlaying = isPlaying // Store whether it was playing before the error
+                val wasPlaying = exoPlayer?.playWhenReady ?: true
                 
                 // Attempt to retry after a delay
-                CoroutineScope(Dispatchers.Main).launch {
-                    delay(3000) // Wait 3 seconds before retrying
+                scope.launch {
+                    delay(3000)
+                    if (playerError == null || !isRetrying) return@launch
                     try {
                         exoPlayer?.let { player ->
                             // Retry loading the media
@@ -737,7 +750,7 @@ fun VideoPlayerScreen(
                             }
                             
                             // Reset seeking state after a short delay using a coroutine scope
-                            CoroutineScope(Dispatchers.Main).launch {
+                            scope.launch {
                                 try {
                                     delay(500) // Reset after 500ms
                                     isSeeking = false
@@ -876,7 +889,16 @@ fun VideoPlayerScreen(
         }
         
         // Custom controls overlay
-        if (showControls) {
+        if (buffering) {
+            androidx.compose.material3.CircularProgressIndicator(
+                Modifier.align(Alignment.Center), color = Color.White
+            )
+        }
+        androidx.compose.animation.AnimatedVisibility(
+            visible = showControls || playerError != null,
+            enter = androidx.compose.animation.fadeIn(),
+            exit = androidx.compose.animation.fadeOut()
+        ) {
             Column(
                 modifier = Modifier
                     .fillMaxSize()
@@ -904,6 +926,12 @@ fun VideoPlayerScreen(
                         )
                     }
                     
+                    Text(
+                        text = title,
+                        modifier = Modifier.align(Alignment.Center).padding(horizontal = 60.dp),
+                        maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                        color = Color.White, style = MaterialTheme.typography.titleMedium
+                    )
                     // Settings button in top right corner
                     IconButton(
                         onClick = { showTrackSelectionDialog = true },
@@ -1016,17 +1044,17 @@ fun VideoPlayerScreen(
                         // Retry button when there's an error
                         if (isRetrying) {
                             Text(
-                                text = "Retrying...",
+                                text = androidx.compose.ui.res.stringResource(R.string.retry_playback),
                                 color = Color.White,
                                 style = MaterialTheme.typography.bodySmall,
                                 modifier = Modifier
                                     .clickable { 
-                                        // Manual retry
+                                        retryCount = 0
                                         try {
                                             exoPlayer?.let { player ->
                                                 // Store current position and playback state before retrying
                                                 val retryPosition = currentPosition
-                                                val wasPlaying = isPlaying // Store whether it was playing before the retry
+                                                val wasPlaying = true
                                                 player.setMediaItem(MediaItem.fromUri(Uri.parse(videoUrl)))
                                                 player.prepare()
                                                 // Seek to the stored position after preparing
