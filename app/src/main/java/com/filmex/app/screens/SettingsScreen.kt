@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -290,6 +291,12 @@ fun SettingsScreen(
         }
         // Theme Settings Card
         item {
+            androidx.compose.material3.FilledTonalButton(
+                onClick = { navController?.navigate("downloads") { launchSingleTop = true } },
+                modifier = Modifier.fillMaxWidth()
+            ) { Text(androidx.compose.ui.res.stringResource(com.filmex.app.R.string.dl_title)) }
+        }
+        item {
             var isExpanded by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
             val focusRequester = remember { FocusRequester() }
 
@@ -299,7 +306,9 @@ fun SettingsScreen(
                 exit = fadeOut(animationSpec = tween(200)) + slideOutVertically(animationSpec = tween(200))
             ) {
                 Card(
+                    shape = RoundedCornerShape(18.dp),
                     modifier = Modifier
+                        .heightIn(min = 60.dp)
                         .fillMaxWidth()
                         .clickable { isExpanded = !isExpanded }
                         .focusable()
@@ -316,13 +325,13 @@ fun SettingsScreen(
                                 else -> false // Let default handling occur
                             }
                         },
-                    elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+                    elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
                 ) {
-                    Column(modifier = Modifier.padding(11.dp)) {
+                    Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp)) {
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(bottom = 12.dp),
+                                .heightIn(min = 40.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Icon(
@@ -468,7 +477,9 @@ fun SettingsScreen(
                 exit = fadeOut(animationSpec = tween(200)) + slideOutVertically(animationSpec = tween(200))
             ) {
                 Card(
+                    shape = RoundedCornerShape(18.dp),
                     modifier = Modifier
+                        .heightIn(min = 60.dp)
                         .fillMaxWidth()
                         .clickable { isExpanded = !isExpanded }
                         .focusable()
@@ -486,13 +497,13 @@ fun SettingsScreen(
                                 else -> false // Let default handling occur
                             }
                         },
-                    elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+                    elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
                 ) {
-                    Column(modifier = Modifier.padding(11.dp)) {
+                    Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp)) {
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(bottom = 12.dp),
+                                .heightIn(min = 40.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Icon(
@@ -644,7 +655,9 @@ fun SettingsScreen(
                 exit = fadeOut(animationSpec = tween(200)) + slideOutVertically(animationSpec = tween(200))
             ) {
                 Card(
+                    shape = RoundedCornerShape(18.dp),
                     modifier = Modifier
+                        .heightIn(min = 60.dp)
                         .fillMaxWidth()
                         .clickable { isExpanded = !isExpanded }
                         .focusable()
@@ -658,13 +671,13 @@ fun SettingsScreen(
                                 else -> false // Let default handling occur
                             }
                         },
-                    elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+                    elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
                 ) {
-                    Column(modifier = Modifier.padding(11.dp)) {
+                    Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp)) {
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(bottom = 12.dp),
+                                .heightIn(min = 40.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Icon(
@@ -731,12 +744,6 @@ fun SettingsScreen(
             }
         }
 
-        item {
-            androidx.compose.material3.FilledTonalButton(
-                onClick = { navController?.navigate("downloads") { launchSingleTop = true } },
-                modifier = Modifier.fillMaxWidth()
-            ) { Text(androidx.compose.ui.res.stringResource(com.filmex.app.R.string.dl_title)) }
-        }
         item { Preferences(resetRevision) }
         // Episode Marks Cache Card
         item {
@@ -748,7 +755,9 @@ fun SettingsScreen(
                 exit = fadeOut(animationSpec = tween(200)) + slideOutVertically(animationSpec = tween(200))
             ) {
                 Card(
+                    shape = RoundedCornerShape(18.dp),
                     modifier = Modifier
+                        .heightIn(min = 60.dp)
                         .fillMaxWidth()
                         .clickable { showClearWatchedEpisodesDialog = true }
                         .focusable()
@@ -762,13 +771,13 @@ fun SettingsScreen(
                                 else -> false // Let default handling occur
                             }
                         },
-                    elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+                    elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
                 ) {
-                    Column(modifier = Modifier.padding(11.dp)) {
+                    Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp)) {
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(bottom = 12.dp),
+                                .heightIn(min = 40.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Icon(
@@ -824,7 +833,9 @@ fun SettingsScreen(
                 exit = fadeOut(animationSpec = tween(200)) + slideOutVertically(animationSpec = tween(200))
             ) {
                 Card(
+                    shape = RoundedCornerShape(18.dp),
                     modifier = Modifier
+                        .heightIn(min = 60.dp)
                         .fillMaxWidth()
                         .clickable { navController?.navigate("about") }
                         .focusable()
@@ -842,13 +853,13 @@ fun SettingsScreen(
                                 else -> false // Let default handling occur
                             }
                         },
-                    elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+                    elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
                 ) {
-                    Column(modifier = Modifier.padding(11.dp)) {
+                    Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp)) {
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(bottom = 12.dp),
+                                .heightIn(min = 40.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Icon(
@@ -896,7 +907,9 @@ fun SettingsScreen(
                 exit = fadeOut(animationSpec = tween(200)) + slideOutVertically(animationSpec = tween(200))
             ) {
                 Card(
+                    shape = RoundedCornerShape(18.dp),
                     modifier = Modifier
+                        .heightIn(min = 60.dp)
                         .fillMaxWidth()
                         .clickable {
                             if (!isCheckingUpdate) {
@@ -920,13 +933,13 @@ fun SettingsScreen(
                                 else -> false // Let default handling occur
                             }
                         },
-                    elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+                    elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
                 ) {
-                    Column(modifier = Modifier.padding(11.dp)) {
+                    Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp)) {
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(bottom = 12.dp),
+                                .heightIn(min = 40.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Icon(
@@ -985,7 +998,9 @@ fun SettingsScreen(
                 exit = fadeOut(animationSpec = tween(200)) + slideOutVertically(animationSpec = tween(200))
             ) {
                 Card(
+                    shape = RoundedCornerShape(18.dp),
                     modifier = Modifier
+                        .heightIn(min = 60.dp)
                         .fillMaxWidth()
                         .clickable { showResetDialog = true }
                         .focusable()
@@ -1002,13 +1017,13 @@ fun SettingsScreen(
                                 else -> false // Let default handling occur
                             }
                         },
-                    elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+                    elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
                 ) {
-                    Column(modifier = Modifier.padding(11.dp)) {
+                    Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp)) {
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(bottom = 12.dp),
+                                .heightIn(min = 40.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Icon(
