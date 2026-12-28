@@ -11,6 +11,8 @@ import com.filmex.app.data.repository.CountryRepository
 import com.filmex.app.data.repository.SearchRepository
 import com.filmex.app.utils.LanguageUtils
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -46,46 +48,58 @@ class SearchViewModel : ViewModel() {
         loadCountries()
     }
     
+    private var submitted: String? = null
+    var completedQuery by mutableStateOf<String?>(null)
+        private set
+
     fun updateSearchQuery(query: String) {
+        if (query.trim() == searchQuery.trim()) {
+            searchQuery = query
+            return
+        }
         searchQuery = query
-        // Don't auto-search anymore - only search when explicitly triggered
-        // Reset search state when query changes
-        if (!hasSearched) {
-            searchResults = emptyList()
+        submitted = null
+        completedQuery = null
+        searchJob?.cancel()
+        searchResults = emptyList()
+        errorMessage = null
+        isLoading = false
+        hasSearched = false
+        if (query.isBlank()) return
+        searchJob = viewModelScope.launch {
+            delay(400)
+            submit(query.trim())
         }
     }
-    
-    // New function to explicitly trigger search
+
     fun triggerSearch() {
-        if (searchQuery.isNotEmpty()) {
-            hasSearched = true
-            search(searchQuery)
+        val query = searchQuery.trim()
+        if (query.isEmpty() || query == submitted) return
+        searchJob?.cancel()
+        searchJob = viewModelScope.launch { submit(query) }
+    }
+
+    private suspend fun submit(query: String) {
+        submitted = query
+        isLoading = true
+        hasSearched = true
+        errorMessage = null
+        try {
+            val result = repository.search(query)
+            kotlinx.coroutines.currentCoroutineContext().ensureActive()
+            searchResults = result.posters.filter { LanguageUtils.shouldDisplayTitle(it.title) }
+            completedQuery = query
+        } catch (cancelled: kotlinx.coroutines.CancellationException) {
+            throw cancelled
+        } catch (failure: Exception) {
+            kotlinx.coroutines.currentCoroutineContext().ensureActive()
+            submitted = null
+            errorMessage = "search"
+        } finally {
+            if (kotlinx.coroutines.currentCoroutineContext().isActive) isLoading = false
         }
     }
-    
-    private fun search(query: String) {
-        viewModelScope.launch {
-            try {
-                isLoading = true
-                errorMessage = null
-                
-                val result = repository.search(query)
-                
-                // Filter out posters with Farsi titles
-                val filteredPosters = result.posters.filter { poster ->
-                    LanguageUtils.shouldDisplayTitle(poster.title)
-                }
-                
-                searchResults = filteredPosters
-            } catch (e: Exception) {
-                errorMessage = e.message
-                searchResults = emptyList()
-            } finally {
-                isLoading = false
-            }
-        }
-    }
-    
+
     private fun loadCountries() {
         viewModelScope.launch {
             try {
@@ -100,10 +114,5 @@ class SearchViewModel : ViewModel() {
         }
     }
     
-    fun clearSearch() {
-        searchQuery = ""
-        searchResults = emptyList()
-        errorMessage = null
-        hasSearched = false
-    }
+    fun clearSearch() = updateSearchQuery("")
 }

@@ -1,6 +1,7 @@
 package com.filmex.app.data.repository
 
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -20,44 +21,42 @@ open class BaseRepository {
         "https://windowsdiba.info"
     )
     
+    private suspend fun fetch(request: Request): String =
+        kotlinx.coroutines.suspendCancellableCoroutine { continuation ->
+            val call = client.newCall(request)
+            continuation.invokeOnCancellation { call.cancel() }
+            call.enqueue(object : okhttp3.Callback {
+                override fun onFailure(call: okhttp3.Call, e: java.io.IOException) {
+                    continuation.resumeWith(Result.failure(e))
+                }
+
+                override fun onResponse(call: okhttp3.Call, response: okhttp3.Response) {
+                    continuation.resumeWith(runCatching {
+                        response.use {
+                            check(it.isSuccessful) { "HTTP ${it.code}" }
+                            checkNotNull(it.body?.string()) { "Empty response" }
+                        }
+                    })
+                }
+            })
+        }
+
     protected suspend fun executeRequest(
         primaryUrl: String,
         requestBuilder: (String) -> Request
-    ): String {
-        return withContext(Dispatchers.IO) {
-            // First, try the primary server
-            try {
-                val primaryRequest = requestBuilder(primaryUrl)
-                client.newCall(primaryRequest).execute().use { response ->
-                    if (response.isSuccessful) {
-                        return@withContext response.body?.string()
-                            ?: throw Exception("Empty response body from primary server")
-                    } else {
-                        throw Exception("Primary server returned error: ${response.code}")
-                    }
+    ): String = withContext(Dispatchers.IO) {
+        try {
+            fetch(requestBuilder(primaryUrl))
+        } catch (primary: Exception) {
+            ensureActive()
+            for (host in helperServers) {
+                try {
+                    return@withContext fetch(requestBuilder(primaryUrl.replace(Regex("^https?://[^/]+"), host)))
+                } catch (failure: Exception) {
+                    ensureActive()
                 }
-            } catch (primaryException: Exception) {
-                // If primary server fails, try helper servers
-                for (helperServer in helperServers) {
-                    try {
-                        // Replace the host in the URL with the helper server
-                        val helperUrl = primaryUrl.replace(Regex("^https?://[^/]+"), helperServer)
-                        val helperRequest = requestBuilder(helperUrl)
-                        client.newCall(helperRequest).execute().use { response ->
-                            if (response.isSuccessful) {
-                                return@withContext response.body?.string()
-                                    ?: throw Exception("Empty response body from helper server")
-                            }
-                        }
-                    } catch (helperException: Exception) {
-                        // Continue to next helper server
-                        continue
-                    }
-                }
-                
-                // If all servers fail, throw the original exception
-                throw primaryException
             }
+            throw primary
         }
     }
 }

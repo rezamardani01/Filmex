@@ -26,4 +26,8 @@
     <string name="genres_list">ژانرها</string>
     <string name="play_now">پخش</string>
     <string name="play_options">پخش و انتخاب کیفیت</string>
+    <string name="recent_queries">جستجوهای اخیر</string>
+    <string name="clear_queries">پاک کردن تاریخچه</string>
+    <string name="no_match">عنوانی پیدا نشد</string>
+    <string name="query_hint">نام فیلم یا سریال</string>
 </resources>

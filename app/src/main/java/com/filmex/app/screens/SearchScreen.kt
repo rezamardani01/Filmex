@@ -1,4 +1,6 @@
 package com.filmex.app.screens
+import androidx.compose.foundation.layout.*
+import androidx.compose.runtime.*
 
 import android.content.Context
 import androidx.compose.animation.AnimatedVisibility
@@ -83,6 +85,14 @@ fun SearchScreen(
     navController: NavController? = null
 ) {
     val context = LocalContext.current
+    val history = remember { context.getSharedPreferences("search_history", 0) }
+    var recent by remember { mutableStateOf(history.getString("titles", "").orEmpty().lines().filter { it.isNotBlank() }) }
+    LaunchedEffect(viewModel.completedQuery) {
+        viewModel.completedQuery?.let { query ->
+            recent = (listOf(query.replace("\n", " ")) + recent).distinct().take(8)
+            history.edit().putString("titles", recent.joinToString("\n")).apply()
+        }
+    }
     val focusManager = LocalFocusManager.current
     val focusRequester = remember { FocusRequester() }
     
@@ -109,7 +119,7 @@ fun SearchScreen(
                 },
             placeholder = { 
                 Text(
-                    text = "Search movies and series...",
+                    text = stringResource(R.string.query_hint),
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 ) 
             },
@@ -166,6 +176,23 @@ fun SearchScreen(
         )
         
         // Country stories section - only visible when no search has been performed
+        if (viewModel.searchQuery.isBlank() && recent.isNotEmpty()) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(R.string.recent_queries), Modifier.weight(1f))
+                androidx.compose.material3.TextButton(onClick = {
+                    history.edit().clear().apply()
+                    recent = emptyList()
+                }) { Text(stringResource(R.string.clear_queries)) }
+            }
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                items(recent) { title ->
+                    androidx.compose.material3.OutlinedButton(onClick = {
+                        viewModel.updateSearchQuery(title)
+                        viewModel.triggerSearch()
+                    }) { Text(title) }
+                }
+            }
+        }
         if (!viewModel.hasSearched) {
             if (viewModel.isCountriesLoading) {
                 Box(
@@ -203,46 +230,8 @@ fun SearchScreen(
         
         // Search results
         when {
-            viewModel.isLoading -> {
-                Box(
-                    modifier = Modifier.fillMaxSize(),
-                    contentAlignment = Alignment.Center
-                ) {
-                    CircularProgressIndicator(
-                        modifier = Modifier.size(48.dp),
-                        color = MaterialTheme.colorScheme.primary
-                    )
-                }
-            }
-            viewModel.errorMessage != null -> {
-                Box(
-                    modifier = Modifier.fillMaxSize(),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Column(
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        Text(
-                            text = "Error: ${viewModel.errorMessage}",
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = MaterialTheme.colorScheme.error
-                        )
-                        Spacer(modifier = Modifier.height(8.dp))
-                        Text(
-                            text = "Please try again",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                        Spacer(modifier = Modifier.height(16.dp))
-                        Button(
-                            onClick = { viewModel.triggerSearch() },
-                            modifier = Modifier.padding(16.dp)
-                        ) {
-                            Text("Retry")
-                        }
-                    }
-                }
-            }
+            viewModel.isLoading -> LoadingScreen()
+            viewModel.errorMessage != null -> com.filmex.app.components.FilmexErrorState { viewModel.triggerSearch() }
             viewModel.searchResults.isNotEmpty() -> {
                 SearchResultsGrid(
                     posters = viewModel.searchResults,
@@ -250,14 +239,14 @@ fun SearchScreen(
                     context = context
                 )
             }
-            // Only show "No results found" after a search has been performed
+            // Only show stringResource(R.string.no_match) after a search has been performed
             viewModel.hasSearched && viewModel.searchQuery.isNotEmpty() && !viewModel.isLoading -> {
                 Box(
                     modifier = Modifier.fillMaxSize(),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
-                        text = "No results found",
+                        text = stringResource(R.string.no_match),
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
