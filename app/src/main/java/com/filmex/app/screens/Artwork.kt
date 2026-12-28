@@ -136,3 +136,19 @@ fun FlagCard(country: Country, action: () -> Unit) {
             textAlign = TextAlign.Center, overflow = TextOverflow.Ellipsis)
     }
 }
+
+@Composable
+fun FilmTabs(labels: List<String>, selected: Int, choose: (Int) -> Unit) {
+    Row(Modifier.fillMaxWidth().padding(vertical = 5.dp)) {
+        labels.forEachIndexed { index, label ->
+            val active = index == selected
+            val line by animateDpAsState(if (active) 50.dp else 0.dp, label = "tab")
+            Column(Modifier.weight(1f).cinemaTap { choose(index) }.padding(top = 9.dp),
+                horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(label, style = MaterialTheme.typography.titleSmall,
+                    color = if (active) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant)
+                Box(Modifier.padding(top = 9.dp).width(line).height(3.dp).background(MaterialTheme.colorScheme.primary, Cinema.corner))
+            }
+        }
+    }
+}

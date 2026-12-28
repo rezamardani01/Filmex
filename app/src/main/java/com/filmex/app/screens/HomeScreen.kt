@@ -195,14 +195,13 @@ fun GenreBrowser(films: MoviesViewModel, shows: SeriesViewModel, nav: NavControl
     var series by rememberSaveable { mutableStateOf(false) }
     val genres = if (series) shows.genres else films.genres
     Column(Modifier.fillMaxSize().padding(horizontal = Cinema.gutter)) {
-        FilmexTopBar { nav.navigate("search") { launchSingleTop = true } }
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            listOf(false, true).forEach { mode ->
-                FilterChip(series == mode, { series = mode }, {
-                    Text(stringResource(if (mode) R.string.series else R.string.movies))
-                })
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(stringResource(R.string.genres_list), Modifier.weight(1f), style = MaterialTheme.typography.headlineMedium)
+            IconButton({ nav.navigate("search") { launchSingleTop = true } }) {
+                Icon(Icons.Default.Search, stringResource(R.string.search))
             }
         }
+        FilmTabs(listOf(stringResource(R.string.movies), stringResource(R.string.series)), if (series) 1 else 0) { series = it == 1 }
         androidx.compose.foundation.lazy.grid.LazyVerticalGrid(
             columns = androidx.compose.foundation.lazy.grid.GridCells.Adaptive(144.dp),
             horizontalArrangement = Arrangement.spacedBy(10.dp),
