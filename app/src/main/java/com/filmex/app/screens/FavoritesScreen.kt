@@ -1,4 +1,8 @@
 package com.filmex.app.screens
+import androidx.compose.foundation.layout.*
+import androidx.compose.material.icons.filled.Sort
+import androidx.compose.runtime.saveable.rememberSaveable
+
 
 import androidx.compose.foundation.lazy.grid.items as gridItems
 
@@ -492,6 +496,17 @@ fun FavoritesScreen(navController: NavController) {
     Column(
         modifier = Modifier.fillMaxSize()
     ) {
+        var tab by rememberSaveable { mutableStateOf(0) }
+        var order by rememberSaveable { mutableStateOf(0) }
+        var lists by rememberSaveable { mutableStateOf(false) }
+        val visibleItems = remember(favorites, tab, order) {
+            val filtered = favorites.filter { tab == 0 || it.type == if (tab == 1) "movie" else "series" }
+            when (order) {
+                1 -> filtered.sortedByDescending { it.imdb }
+                2 -> filtered.sortedByDescending { it.year }
+                else -> filtered
+            }
+        }
         // Top App Bar
         AnimatedVisibility(
             visible = true,
@@ -505,7 +520,7 @@ fun FavoritesScreen(navController: NavController) {
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = selectedGroup?.name ?: stringResource(R.string.favorites),
+                    text = selectedGroup?.takeUnless { it.isDefault }?.name ?: stringResource(R.string.favorites),
                     style = MaterialTheme.typography.headlineMedium,
                     modifier = Modifier.weight(1f)
                 )
@@ -544,45 +559,19 @@ fun FavoritesScreen(navController: NavController) {
             }
         }
         
-        // Group selector
-        AnimatedVisibility(
-            visible = true,
-            enter = fadeIn(animationSpec = tween(400)) + slideInVertically(animationSpec = tween(400, delayMillis = 100)),
-            exit = fadeOut(animationSpec = tween(400)) + slideOutVertically(animationSpec = tween(400))
-        ) {
-            Card(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp)
-                    .focusable()
-                    .focusRequester(groupCardFocusRequester)
-                    .focusProperties {
-                        down = favoritesCardFocusRequester
-                    },
-                elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
-            ) {
-                Column(modifier = Modifier.padding(16.dp)) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(bottom = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Favorite,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(24.dp)
-                        )
-                        Text(
-                            text = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_playlists),
-                            style = MaterialTheme.typography.titleLarge,
-                            modifier = Modifier
-                                .padding(start = 8.dp)
-                                .weight(1f)
-                        )
-                    }
-                    
+        FilmTabs(listOf(stringResource(R.string.fx_all), stringResource(R.string.movies),
+            stringResource(R.string.series)), tab) { tab = it }
+        Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(stringResource(R.string.fx_count, com.filmex.app.utils.LanguageUtils.digits(visibleItems.size.toString())),
+                Modifier.weight(1f), style = MaterialTheme.typography.labelLarge)
+            TextButton({ order = (order + 1) % 3 }) {
+                Icon(Icons.Default.Sort, stringResource(R.string.fx_sort))
+                Text(stringResource(listOf(R.string.fx_original,R.string.fx_rating,R.string.fx_recent)[order]))
+            }
+            if (groups.size > 1) TextButton({ lists = !lists }) { Text(stringResource(R.string.fx_groups)) }
+        }
+        AnimatedVisibility(visible = lists && groups.size > 1) {
+            Box(Modifier.padding(horizontal = 12.dp)) {
                     // Display groups as selectable chips
                     androidx.compose.foundation.lazy.LazyRow(
                         modifier = Modifier.fillMaxWidth(),
@@ -676,10 +665,8 @@ fun FavoritesScreen(navController: NavController) {
                             }
                         }
                     }
-                }
             }
         }
-        
         Spacer(modifier = Modifier.height(8.dp))
         
         // Content
@@ -688,13 +675,14 @@ fun FavoritesScreen(navController: NavController) {
             enter = fadeIn(animationSpec = tween(500)) + slideInVertically(animationSpec = tween(500, delayMillis = 200)),
             exit = fadeOut(animationSpec = tween(500)) + slideOutVertically(animationSpec = tween(500))
         ) {
-            if (favorites.isEmpty()) {
+            if (visibleItems.isEmpty()) {
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
                         .weight(1f),
                     contentAlignment = Alignment.Center
                 ) {
+                    Scene(22, Modifier.fillMaxWidth().aspectRatio(2f))
                     com.filmex.app.components.FilmexEmptyState(
                         androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_no_favorites_yet)
                     )
@@ -732,22 +720,20 @@ fun FavoritesScreen(navController: NavController) {
                         .padding(horizontal = 16.dp)
                         .weight(1f)
                         .focusable()
-                        .focusRequester(favoritesCardFocusRequester)
-                        .focusProperties {
-                            up = groupCardFocusRequester
-                        },
+                        .focusRequester(favoritesCardFocusRequester),
                     elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
                     colors = CardDefaults.cardColors(containerColor = Color.Transparent)
                 ) {
                     Column(modifier = Modifier.padding(4.dp)) {
                         androidx.compose.foundation.lazy.grid.LazyVerticalGrid(
-                            columns = androidx.compose.foundation.lazy.grid.GridCells.Adaptive(310.dp),
+                            columns = androidx.compose.foundation.lazy.grid.GridCells.Adaptive(108.dp),
                             modifier = Modifier.fillMaxSize(),
                             contentPadding = PaddingValues(0.dp),
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
                             verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(16.dp)
                         ) {
-                            gridItems(favorites, key = { "${it.type}-${it.id}" }) { favorite ->
-                                FavoriteItemCard(
+                            gridItems(visibleItems, key = { "${it.type}-${it.id}" }) { favorite ->
+                                Column(Modifier.animateItem()) { FavoriteItemCard(
                                     favorite = favorite,
                                     onClick = {
                                         // Save the favorite to the appropriate database before navigating
@@ -771,7 +757,7 @@ fun FavoritesScreen(navController: NavController) {
                                         selectedItem = item
                                         showMoveToGroupDialog = true
                                     }
-                                )
+                                ) }
                             }
                         }
                     }
@@ -788,105 +774,26 @@ fun FavoriteItemCard(
     onDelete: () -> Unit,
     onMoveToGroup: (FavoriteItem) -> Unit
 ) {
-    var showMenu by remember { mutableStateOf(false) }
-    val focusRequester = remember { FocusRequester() }
-    
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable { onClick() }
-            .focusable()
-            .focusRequester(focusRequester)
-            .onKeyEvent { keyEvent ->
-                when (keyEvent.key) {
-                    Key.Enter, Key.Spacebar -> {
-                        onClick()
-                        true // Handled
-                    }
-                    else -> false // Let default handling occur
-                }
-            },
-        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
-        shape = RoundedCornerShape(12.dp)
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            // Poster image
-            Image(
-                painter = rememberAsyncImagePainter(
-                    ImageRequest.Builder(LocalContext.current)
-                        .data(favorite.image)
-                        .error(com.filmex.app.R.drawable.poster_stub)
-                        .crossfade(true)
-                        .build()
-                ),
-                contentDescription = favorite.title,
-                modifier = Modifier
-                    .height(105.dp)
-                    .width(70.dp)
-                    .clip(RoundedCornerShape(8.dp)),
-                contentScale = ContentScale.Crop
-            )
-            
-            // Title and details
-            Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .padding(start = 16.dp)
-            ) {
-                Text(
-                    text = favorite.title,
-                    maxLines = 2,
-                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-                    fontWeight = FontWeight.Bold,
-                    modifier = Modifier.padding(bottom = 4.dp)
-                )
-                
-                // Show type and year
-                Text(
-                    text = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.media_year, androidx.compose.ui.res.stringResource(if (favorite.type == "movie") com.filmex.app.R.string.movies else com.filmex.app.R.string.series), com.filmex.app.utils.LanguageUtils.digits(favorite.year.toString())),
-                    modifier = Modifier.padding(bottom = 4.dp)
-                )
-                
-                com.filmex.app.components.FilmexRatingBadge(favorite.imdb)
-            }
-
-            // Menu button for additional actions
-            Box {
-                IconButton(
-                    onClick = { showMenu = true },
-                    modifier = Modifier.focusable()
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.MoreVert,
-                        contentDescription = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_more_options)
-                    )
-                }
-                
-                DropdownMenu(
-                    expanded = showMenu,
-                    onDismissRequest = { showMenu = false }
-                ) {
-                    DropdownMenuItem(
-                        text = { Text(androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_move_to_playlist)) },
-                        onClick = {
-                            onMoveToGroup(favorite)
-                            showMenu = false
-                        }
-                    )
-                    DropdownMenuItem(
-                        text = { Text(androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_delete)) },
-                        onClick = {
-                            showMenu = false
-                            onDelete()
-                        }
-                    )
-                }
-            }
+    Box(Modifier.fillMaxWidth().aspectRatio(.68f).clip(com.filmex.app.components.Cinema.corner).cinemaTap(onClick)) {
+        coil.compose.AsyncImage(favorite.image, favorite.title, Modifier.matchParentSize(),
+            error = androidx.compose.ui.res.painterResource(R.drawable.cover_stub),
+            contentScale = androidx.compose.ui.layout.ContentScale.Crop)
+        Box(Modifier.matchParentSize().background(androidx.compose.ui.graphics.Brush.verticalGradient(
+            listOf(Color.Black.copy(.35f), Color.Transparent, Color.Black.copy(.7f)))))
+        IconButton(onClick = onDelete, modifier = Modifier.align(Alignment.TopStart)) {
+            Icon(Icons.Default.Favorite, stringResource(R.string.ui_remove_from_favorites), tint = Color(0xFFFF3548))
         }
+        IconButton(onClick = { onMoveToGroup(favorite) }, modifier = Modifier.align(Alignment.TopEnd)) {
+            Icon(Icons.Default.MoreVert, stringResource(R.string.ui_move_to_playlist), tint = Color.White)
+        }
+        if (favorite.imdb in .1..10.0) Text("★ " + com.filmex.app.utils.LanguageUtils.digits(favorite.imdb.toString()),
+            Modifier.align(Alignment.BottomEnd).padding(7.dp), color = Color(0xFFFFCD50),
+            style = MaterialTheme.typography.labelLarge)
     }
+    Text(favorite.title, Modifier.padding(top = 6.dp).clickable(onClick = onClick),
+        maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, style = MaterialTheme.typography.titleSmall)
+    Text(listOfNotNull(favorite.year.takeIf { it > 0 }?.let { com.filmex.app.utils.LanguageUtils.digits(it.toString()) },
+        favorite.genres.firstOrNull()?.title).joinToString(" • "), maxLines = 1,
+        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, style = MaterialTheme.typography.labelSmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
