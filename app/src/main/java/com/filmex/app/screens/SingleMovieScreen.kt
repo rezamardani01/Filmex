@@ -40,6 +40,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -131,6 +133,7 @@ fun MovieDetailsContent(
 ) {
     val context = LocalContext.current
     val layoutDirection = LocalLayoutDirection.current
+    var showQualities by remember { mutableStateOf(false) }
     var selectedSource by remember { mutableStateOf<Source?>(null) }
     var showSourceDialog by remember { mutableStateOf(false) }
     
@@ -160,13 +163,14 @@ fun MovieDetailsContent(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(300.dp)
+                .heightIn(min = 332.dp, max = 480.dp).aspectRatio(1.45f)
         ) {
             // Background cover image (blurred)
             Image(
                 painter = rememberAsyncImagePainter(
                     ImageRequest.Builder(LocalContext.current)
-                        .data(movie.cover)
+                        .data(movie.cover.ifBlank { movie.image })
+                        .error(com.filmex.app.R.drawable.cover_stub)
                         .crossfade(true)
                         .build()
                 ),
@@ -184,7 +188,7 @@ fun MovieDetailsContent(
                     .background(
                         androidx.compose.ui.graphics.Brush.verticalGradient(
                             colors = listOf(
-                                MaterialTheme.colorScheme.surface.copy(alpha = 0.5f),
+                                MaterialTheme.colorScheme.surface.copy(alpha = 0.08f),
                                 MaterialTheme.colorScheme.surface
                             )
                         )
@@ -205,6 +209,7 @@ fun MovieDetailsContent(
                     painter = rememberAsyncImagePainter(
                         ImageRequest.Builder(LocalContext.current)
                             .data(movie.image)
+                            .error(com.filmex.app.R.drawable.poster_stub)
                             .crossfade(true)
                             .build()
                     ),
@@ -251,6 +256,8 @@ fun MovieDetailsContent(
                     // Movie title
                     Text(
                         text = movie.title,
+                        maxLines = 2,
+                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                         style = MaterialTheme.typography.headlineSmall,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onSurface
@@ -258,7 +265,7 @@ fun MovieDetailsContent(
                     
                     // Country and year
                     val countryText = if (movie.country.isNotEmpty()) {
-                        "${movie.country.joinToString(", ") { it.title }} (${movie.year})"
+                        "${movie.country.joinToString("، ") { it.title }} (${movie.year})"
                     } else {
                         "(${movie.year})"
                     }
@@ -270,25 +277,7 @@ fun MovieDetailsContent(
                     )
                     
                     // Rating
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Star,
-                            contentDescription = "Rating",
-                            tint = Color.Yellow,
-                            modifier = Modifier.size(24.dp)
-                        )
-                        
-                        Spacer(modifier = Modifier.width(8.dp))
-                        
-                        Text(
-                            text = String.format("%.1f", movie.imdb),
-                            style = MaterialTheme.typography.headlineSmall,
-                            fontWeight = FontWeight.Medium,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                    }
+                    com.filmex.app.components.FilmexRatingBadge(movie.imdb)
                 }
             }
             
@@ -387,6 +376,37 @@ fun MovieDetailsContent(
             }
         }
         
+        movie.sources.firstOrNull()?.let { first ->
+            Button(
+                onClick = {
+                    if (movie.sources.size == 1) onPlayClick(first)
+                    else showQualities = true
+                },
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)
+            ) {
+                Icon(Icons.Default.PlayArrow, null)
+                Text(androidx.compose.ui.res.stringResource(
+                    if (movie.sources.size == 1) com.filmex.app.R.string.play_now
+                    else com.filmex.app.R.string.play_options
+                ))
+            }
+        }
+        if (showQualities) {
+            AlertDialog(
+                onDismissRequest = { showQualities = false },
+                title = { Text(androidx.compose.ui.res.stringResource(com.filmex.app.R.string.play_options)) },
+                text = {
+                    Column(Modifier.verticalScroll(rememberScrollState())) {
+                        movie.sources.forEach { source ->
+                            TextButton(onClick = { showQualities = false; onPlayClick(source) }) {
+                                Text("${source.quality} • ${source.type}")
+                            }
+                        }
+                    }
+                },
+                confirmButton = {}
+            )
+        }
         // Genres
         if (movie.genres.isNotEmpty()) {
             Text(
