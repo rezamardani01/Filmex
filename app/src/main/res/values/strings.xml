@@ -327,4 +327,10 @@
     <string name="fx_unsupported">دانلود داخلی فقط برای فایل مستقیم ویدئو با HTTPS، بدون فهرست پخش یا حفاظت محتوا در دسترس است.</string>
     <string name="fx_duplicate">این فایل قبلاً به دانلودها اضافه شده است</string>
     <string name="fx_permission">فقط در صورت داشتن مجوز ذخیرهٔ این اثر، دانلود کنید.</string>
+    <string name="fx_display_desc">رنگ، قلم و اندازهٔ نوشته‌ها</string>
+    <string name="fx_play_desc">کنترل‌ها، سرعت و زیرنویس</string>
+    <string name="fx_download_desc">صف دانلود و محدودیت وای‌فای</string>
+    <string name="fx_cache_desc">حافظهٔ تصاویر و جستجوها</string>
+    <string name="fx_history_desc">ادامهٔ تماشا و نشان قسمت‌ها</string>
+    <string name="fx_about_desc">نسخه، سازندگان و مجوزها</string>
 </resources>

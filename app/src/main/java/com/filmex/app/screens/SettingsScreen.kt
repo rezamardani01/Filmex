@@ -1,4 +1,6 @@
 package com.filmex.app.screens
+import androidx.compose.material.icons.filled.*
+import androidx.compose.foundation.layout.*
 
 import android.content.Intent
 import android.net.Uri
@@ -227,77 +229,64 @@ fun SettingsScreen(
         }
     }
 
-    LazyColumn(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(11.dp)
-            .focusRequester(focusRequester)
-            .focusable(),
-    ) {
-        item {
-            AnimatedVisibility(
-                visible = true,
-                enter = fadeIn(animationSpec = tween(200)) + slideInVertically(animationSpec = tween(200)),
-                exit = fadeOut(animationSpec = tween(200)) + slideOutVertically(animationSpec = tween(200))
-            ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(bottom = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = stringResource(R.string.settings),
-                        style = MaterialTheme.typography.headlineMedium,
-                        modifier = Modifier.weight(1f)
-                    )
-
-                    // Add like icon button that navigates to favorites
-                    navController?.let {
-                        IconButton(
-                            onClick = { navController.navigate("favorites") },
-                            modifier = Modifier
-                                .size(48.dp)
-                                .focusable()
-                                .focusRequester(remember { FocusRequester() })
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Favorite,
-                                contentDescription = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_favorites),
-                                tint = MaterialTheme.colorScheme.primary
-                            )
-                        }
+    var page by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(0) }
+    androidx.activity.compose.BackHandler(enabled = page != 0) { page = 0 }
+    val sections = listOf(
+        Triple(Icons.Default.Tv, R.string.fx_screen, R.string.fx_display_desc),
+        Triple(Icons.Default.PlayArrow, R.string.fx_playback, R.string.fx_play_desc),
+        Triple(Icons.Default.Download, R.string.dl_title, R.string.fx_download_desc),
+        Triple(Icons.Default.Storage, R.string.fx_space, R.string.fx_cache_desc),
+        Triple(Icons.Default.History, R.string.fx_history, R.string.fx_history_desc),
+        Triple(Icons.Default.Info, R.string.ui_about, R.string.fx_about_desc)
+    )
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = androidx.compose.foundation.layout.PaddingValues(14.dp)) {
+        if (page == 0) {
+            item {
+                Box(Modifier.fillMaxWidth().height(135.dp).clip(RoundedCornerShape(18.dp))) {
+                    androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(R.drawable.theater), null,
+                        Modifier.fillMaxSize(), contentScale = androidx.compose.ui.layout.ContentScale.Crop)
+                    Text(stringResource(R.string.settings), Modifier.padding(14.dp), color = Color.White,
+                        style = MaterialTheme.typography.headlineMedium)
+                    IconButton(onClick = { navController?.navigate("favorites") { launchSingleTop = true } },
+                        modifier = Modifier.align(Alignment.TopEnd)) {
+                        Icon(Icons.Default.Favorite, stringResource(R.string.favorites), tint = Color.White)
                     }
                 }
             }
-        }
-
-        item {
-            androidx.compose.material3.Surface(
-                modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
-                shape = com.filmex.app.components.Cinema.corner,
-                color = MaterialTheme.colorScheme.surfaceVariant
-            ) {
-                Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                    androidx.compose.foundation.Image(
-                        androidx.compose.ui.res.painterResource(R.drawable.splash_logo), null, Modifier.size(40.dp)
-                    )
-                    Column {
-                        Text(stringResource(R.string.wordmark), style = MaterialTheme.typography.titleMedium)
-                        Text(stringResource(R.string.customize), style = MaterialTheme.typography.bodySmall)
+            items(sections.size) { i ->
+                val (symbol, title, note) = sections[i]
+                Row(Modifier.fillMaxWidth().clickable {
+                    when (i) {
+                        2 -> navController?.navigate("downloads") { launchSingleTop = true }
+                        5 -> navController?.navigate("about") { launchSingleTop = true }
+                        else -> page = i + 1
                     }
+                }.heightIn(min = 70.dp).padding(horizontal = 10.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically) {
+                    Icon(symbol, null, Modifier.size(24.dp), tint = MaterialTheme.colorScheme.primary)
+                    Column(Modifier.weight(1f).padding(horizontal = 14.dp)) {
+                        Text(stringResource(title), style = MaterialTheme.typography.titleMedium)
+                        Text(stringResource(note), style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    Icon(Icons.Default.KeyboardArrowLeft, null, Modifier.size(20.dp))
                 }
+                androidx.compose.material3.HorizontalDivider(color = MaterialTheme.colorScheme.onSurface.copy(.12f))
             }
-        }
-        // Theme Settings Card
+            item {
+                TextButton(onClick = { checkForUpdates() }) { Text(stringResource(R.string.ui_check_for_updates)) }
+                TextButton(onClick = { showResetDialog = true }) { Text(stringResource(R.string.ui_reset_to_defaults)) }
+            }
+        } else {
+            item {
+                TextButton(onClick = { page = 0 }) {
+                    Text(stringResource(R.string.ui_back))
+                }
+                Text(stringResource(sections[page - 1].second), style = MaterialTheme.typography.headlineSmall)
+            }
+            if (page == 1) {
         item {
-            androidx.compose.material3.FilledTonalButton(
-                onClick = { navController?.navigate("downloads") { launchSingleTop = true } },
-                modifier = Modifier.fillMaxWidth()
-            ) { Text(androidx.compose.ui.res.stringResource(com.filmex.app.R.string.dl_title)) }
-        }
-        item {
-            var isExpanded by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+            var isExpanded by androidx.compose.runtime.saveable.rememberSaveable(page) { mutableStateOf(true) }
             val focusRequester = remember { FocusRequester() }
 
             AnimatedVisibility(
@@ -313,9 +302,7 @@ fun SettingsScreen(
                         .clickable { isExpanded = !isExpanded }
                         .focusable()
                         .focusRequester(themeCardFocusRequester)
-                        .focusProperties {
-                            down = videoCardFocusRequester
-                        }
+
                         .onKeyEvent { keyEvent ->
                             when (keyEvent.key) {
                                 Key.Enter, Key.Spacebar -> {
@@ -457,18 +444,99 @@ fun SettingsScreen(
         }
 
         item {
+            var isExpanded by androidx.compose.runtime.saveable.rememberSaveable(page) { mutableStateOf(true) }
+            val focusRequester = remember { FocusRequester() }
+
             AnimatedVisibility(
                 visible = true,
                 enter = fadeIn(animationSpec = tween(200)) + slideInVertically(animationSpec = tween(200)),
                 exit = fadeOut(animationSpec = tween(200)) + slideOutVertically(animationSpec = tween(200))
             ) {
-                Spacer(modifier = Modifier.height(6.dp))
+                Card(
+                    shape = RoundedCornerShape(18.dp),
+                    modifier = Modifier
+                        .heightIn(min = 60.dp)
+                        .fillMaxWidth()
+                        .clickable { isExpanded = !isExpanded }
+                        .focusable()
+                        .focusRequester(remember { FocusRequester() })
+                        .onKeyEvent { keyEvent ->
+                            when (keyEvent.key) {
+                                Key.Enter, Key.Spacebar -> {
+                                    isExpanded = !isExpanded
+                                    true // Handled
+                                }
+                                else -> false // Let default handling occur
+                            }
+                        },
+                    elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+                ) {
+                    Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp)) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(min = 40.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.TextFields,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(20.dp)
+                            )
+                            Text(
+                                text = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_font_settings),
+                                style = MaterialTheme.typography.titleMedium,
+                                modifier = Modifier
+                                    .padding(start = 8.dp)
+                                    .weight(1f)
+                            )
+                            Icon(
+                                imageVector = if (isExpanded) Icons.Default.ArrowDropUp else Icons.Default.ArrowDropDown,
+                                contentDescription = if (isExpanded) androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_collapse) else androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_expand),
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+
+                        AnimatedVisibility(visible = isExpanded) {
+                            Column(modifier = Modifier.fillMaxWidth()) {
+                                Text(
+                                    text = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_select_font),
+                                    style = MaterialTheme.typography.titleMedium,
+                                    modifier = Modifier.padding(bottom = 12.dp)
+                                )
+
+                                FontOption(
+                                    fontType = FontType.DEFAULT,
+                                    label = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_system_default),
+                                    isSelected = fontSettings.fontType == FontType.DEFAULT,
+                                    onSelect = { fontType ->
+                                        val newSettings = fontSettings.copy(fontType = fontType)
+                                        updateFontSettings(newSettings)
+                                    }
+                                )
+
+                                FontOption(
+                                    fontType = FontType.VAZIRMATN,
+                                    label = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_vazirmatn),
+                                    isSelected = fontSettings.fontType == FontType.VAZIRMATN,
+                                    onSelect = { fontType ->
+                                        val newSettings = fontSettings.copy(fontType = fontType)
+                                        updateFontSettings(newSettings)
+                                    }
+                                )
+                            }
+                        }
+                    }
+                }
             }
         }
 
-        // Video Player Settings Card
+
+            }
+            if (page == 2) {
         item {
-            var isExpanded by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+            var isExpanded by androidx.compose.runtime.saveable.rememberSaveable(page) { mutableStateOf(true) }
             val focusRequester = remember { FocusRequester() }
 
             AnimatedVisibility(
@@ -484,10 +552,7 @@ fun SettingsScreen(
                         .clickable { isExpanded = !isExpanded }
                         .focusable()
                         .focusRequester(videoCardFocusRequester)
-                        .focusProperties {
-                            up = themeCardFocusRequester
-                            down = aboutCardFocusRequester
-                        }
+
                         .onKeyEvent { keyEvent ->
                             when (keyEvent.key) {
                                 Key.Enter, Key.Spacebar -> {
@@ -634,118 +699,9 @@ fun SettingsScreen(
             }
         }
 
-        item {
-            AnimatedVisibility(
-                visible = true,
-                enter = fadeIn(animationSpec = tween(200)) + slideInVertically(animationSpec = tween(200)),
-                exit = fadeOut(animationSpec = tween(200)) + slideOutVertically(animationSpec = tween(200))
-            ) {
-                Spacer(modifier = Modifier.height(6.dp))
+
             }
-        }
-
-        // Font Settings Card
-        item {
-            var isExpanded by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
-            val focusRequester = remember { FocusRequester() }
-
-            AnimatedVisibility(
-                visible = true,
-                enter = fadeIn(animationSpec = tween(200)) + slideInVertically(animationSpec = tween(200)),
-                exit = fadeOut(animationSpec = tween(200)) + slideOutVertically(animationSpec = tween(200))
-            ) {
-                Card(
-                    shape = RoundedCornerShape(18.dp),
-                    modifier = Modifier
-                        .heightIn(min = 60.dp)
-                        .fillMaxWidth()
-                        .clickable { isExpanded = !isExpanded }
-                        .focusable()
-                        .focusRequester(remember { FocusRequester() })
-                        .onKeyEvent { keyEvent ->
-                            when (keyEvent.key) {
-                                Key.Enter, Key.Spacebar -> {
-                                    isExpanded = !isExpanded
-                                    true // Handled
-                                }
-                                else -> false // Let default handling occur
-                            }
-                        },
-                    elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
-                ) {
-                    Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp)) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .heightIn(min = 40.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.TextFields,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.size(20.dp)
-                            )
-                            Text(
-                                text = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_font_settings),
-                                style = MaterialTheme.typography.titleMedium,
-                                modifier = Modifier
-                                    .padding(start = 8.dp)
-                                    .weight(1f)
-                            )
-                            Icon(
-                                imageVector = if (isExpanded) Icons.Default.ArrowDropUp else Icons.Default.ArrowDropDown,
-                                contentDescription = if (isExpanded) androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_collapse) else androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_expand),
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-
-                        AnimatedVisibility(visible = isExpanded) {
-                            Column(modifier = Modifier.fillMaxWidth()) {
-                                Text(
-                                    text = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_select_font),
-                                    style = MaterialTheme.typography.titleMedium,
-                                    modifier = Modifier.padding(bottom = 12.dp)
-                                )
-
-                                FontOption(
-                                    fontType = FontType.DEFAULT,
-                                    label = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_system_default),
-                                    isSelected = fontSettings.fontType == FontType.DEFAULT,
-                                    onSelect = { fontType ->
-                                        val newSettings = fontSettings.copy(fontType = fontType)
-                                        updateFontSettings(newSettings)
-                                    }
-                                )
-
-                                FontOption(
-                                    fontType = FontType.VAZIRMATN,
-                                    label = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_vazirmatn),
-                                    isSelected = fontSettings.fontType == FontType.VAZIRMATN,
-                                    onSelect = { fontType ->
-                                        val newSettings = fontSettings.copy(fontType = fontType)
-                                        updateFontSettings(newSettings)
-                                    }
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-        }
-
-        item {
-            AnimatedVisibility(
-                visible = true,
-                enter = fadeIn(animationSpec = tween(200)) + slideInVertically(animationSpec = tween(200)),
-                exit = fadeOut(animationSpec = tween(200)) + slideOutVertically(animationSpec = tween(200))
-            ) {
-                Spacer(modifier = Modifier.height(6.dp))
-            }
-        }
-
-        item { Preferences(resetRevision) }
-        // Episode Marks Cache Card
+            if (page == 5) {
         item {
             val focusRequester = remember { FocusRequester() }
 
@@ -813,246 +769,9 @@ fun SettingsScreen(
             }
         }
 
-        item {
-            AnimatedVisibility(
-                visible = true,
-                enter = fadeIn(animationSpec = tween(200)) + slideInVertically(animationSpec = tween(200)),
-                exit = fadeOut(animationSpec = tween(200)) + slideOutVertically(animationSpec = tween(200))
-            ) {
-                Spacer(modifier = Modifier.height(6.dp))
+
             }
-        }
-
-        // About Card
-        item {
-            val focusRequester = remember { FocusRequester() }
-
-            AnimatedVisibility(
-                visible = true,
-                enter = fadeIn(animationSpec = tween(200)) + slideInVertically(animationSpec = tween(200)),
-                exit = fadeOut(animationSpec = tween(200)) + slideOutVertically(animationSpec = tween(200))
-            ) {
-                Card(
-                    shape = RoundedCornerShape(18.dp),
-                    modifier = Modifier
-                        .heightIn(min = 60.dp)
-                        .fillMaxWidth()
-                        .clickable { navController?.navigate("about") }
-                        .focusable()
-                        .focusRequester(aboutCardFocusRequester)
-                        .focusProperties {
-                            up = videoCardFocusRequester
-                            down = updateCardFocusRequester
-                        }
-                        .onKeyEvent { keyEvent ->
-                            when (keyEvent.key) {
-                                Key.Enter, Key.Spacebar -> {
-                                    navController?.navigate("about")
-                                    true // Handled
-                                }
-                                else -> false // Let default handling occur
-                            }
-                        },
-                    elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
-                ) {
-                    Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp)) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .heightIn(min = 40.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Info,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.size(20.dp)
-                            )
-                            Text(
-                                text = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_about),
-                                style = MaterialTheme.typography.titleMedium,
-                                modifier = Modifier
-                                    .padding(start = 8.dp)
-                                    .weight(1f)
-                            )
-                        }
-
-                        Text(
-                            text = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_learn_more_about_filmex_and_its_developer),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                }
-            }
-        }
-
-        item {
-            AnimatedVisibility(
-                visible = true,
-                enter = fadeIn(animationSpec = tween(200)) + slideInVertically(animationSpec = tween(200)),
-                exit = fadeOut(animationSpec = tween(200)) + slideOutVertically(animationSpec = tween(200))
-            ) {
-                Spacer(modifier = Modifier.height(6.dp))
-            }
-        }
-
-        // Check for Updates Card
-        item {
-            val focusRequester = remember { FocusRequester() }
-
-            AnimatedVisibility(
-                visible = true,
-                enter = fadeIn(animationSpec = tween(200)) + slideInVertically(animationSpec = tween(200)),
-                exit = fadeOut(animationSpec = tween(200)) + slideOutVertically(animationSpec = tween(200))
-            ) {
-                Card(
-                    shape = RoundedCornerShape(18.dp),
-                    modifier = Modifier
-                        .heightIn(min = 60.dp)
-                        .fillMaxWidth()
-                        .clickable {
-                            if (!isCheckingUpdate) {
-                                checkForUpdates()
-                            }
-                        }
-                        .focusable()
-                        .focusRequester(updateCardFocusRequester)
-                        .focusProperties {
-                            up = aboutCardFocusRequester
-                            down = resetCardFocusRequester
-                        }
-                        .onKeyEvent { keyEvent ->
-                            when (keyEvent.key) {
-                                Key.Enter, Key.Spacebar -> {
-                                    if (!isCheckingUpdate) {
-                                        checkForUpdates()
-                                    }
-                                    true // Handled
-                                }
-                                else -> false // Let default handling occur
-                            }
-                        },
-                    elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
-                ) {
-                    Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp)) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .heightIn(min = 40.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Download,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.size(20.dp)
-                            )
-                            Text(
-                                text = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_check_for_updates),
-                                style = MaterialTheme.typography.titleMedium,
-                                modifier = Modifier
-                                    .padding(start = 8.dp)
-                                    .weight(1f)
-                            )
-                            if (isCheckingUpdate) {
-                                // Show loading indicator
-                                Icon(
-                                    imageVector = Icons.Default.Refresh,
-                                    contentDescription = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_checking),
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    modifier = Modifier
-                                        .size(24.dp)
-                                        .padding(2.dp)
-                                )
-                            }
-                        }
-
-                        Text(
-                            text = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_check_for_the_latest_version_of_the_app),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                }
-            }
-        }
-
-        item {
-            AnimatedVisibility(
-                visible = true,
-                enter = fadeIn(animationSpec = tween(200)) + slideInVertically(animationSpec = tween(200)),
-                exit = fadeOut(animationSpec = tween(200)) + slideOutVertically(animationSpec = tween(200))
-            ) {
-                Spacer(modifier = Modifier.height(6.dp))
-            }
-        }
-
-        // Reset to Defaults Card
-        item {
-            val focusRequester = remember { FocusRequester() }
-
-            AnimatedVisibility(
-                visible = true,
-                enter = fadeIn(animationSpec = tween(200)) + slideInVertically(animationSpec = tween(200)),
-                exit = fadeOut(animationSpec = tween(200)) + slideOutVertically(animationSpec = tween(200))
-            ) {
-                Card(
-                    shape = RoundedCornerShape(18.dp),
-                    modifier = Modifier
-                        .heightIn(min = 60.dp)
-                        .fillMaxWidth()
-                        .clickable { showResetDialog = true }
-                        .focusable()
-                        .focusRequester(resetCardFocusRequester)
-                        .focusProperties {
-                            up = updateCardFocusRequester
-                        }
-                        .onKeyEvent { keyEvent ->
-                            when (keyEvent.key) {
-                                Key.Enter, Key.Spacebar -> {
-                                    showResetDialog = true
-                                    true // Handled
-                                }
-                                else -> false // Let default handling occur
-                            }
-                        },
-                    elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
-                ) {
-                    Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp)) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .heightIn(min = 40.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Refresh,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.size(20.dp)
-                            )
-                            Text(
-                                text = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_reset_to_defaults),
-                                style = MaterialTheme.typography.titleMedium,
-                                modifier = Modifier
-                                    .padding(start = 8.dp)
-                                    .weight(1f)
-                            )
-                        }
-
-                        Text(
-                            text = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_tap_to_reset_all_settings_to_default_values),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                }
-            }
-        }
-
-        item {
-            Spacer(modifier = Modifier.height(24.dp))
+            item { androidx.compose.runtime.key(page) { Preferences(resetRevision, page) } }
         }
     }
 

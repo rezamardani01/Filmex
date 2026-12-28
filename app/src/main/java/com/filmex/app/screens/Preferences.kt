@@ -36,10 +36,10 @@ import coil.imageLoader
 import kotlinx.coroutines.*
 
 @Composable
-fun Preferences(reset: Int) {
+fun Preferences(reset: Int, page: Int) {
     val context = LocalContext.current
     val prefs = remember { context.getSharedPreferences("experience", 0) }
-    var selected by rememberSaveable { mutableIntStateOf(0) }
+    var selected by rememberSaveable { mutableIntStateOf(if (page <= 2) R.string.profile_display else R.string.storage_management) }
     var revision by remember { mutableIntStateOf(0) }
     val scope = rememberCoroutineScope()
     var bytes by remember { mutableLongStateOf(-1L) }
@@ -49,7 +49,7 @@ fun Preferences(reset: Int) {
         }
     }
     Column(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
-        listOf(R.string.profile_display, R.string.storage_management).forEach { section ->
+        listOf(if (page <= 2) R.string.profile_display else R.string.storage_management).forEach { section ->
             TextButton(onClick = { selected = if (selected == section) 0 else section },
                 modifier = Modifier.fillMaxWidth()) {
                 Text(stringResource(section), Modifier.weight(1f), textAlign = TextAlign.Start)
@@ -60,7 +60,7 @@ fun Preferences(reset: Int) {
                     if (section == R.string.profile_display) {
                         listOf("motion" to R.string.motion_pref, "reuse_quality" to R.string.reuse_quality,
                             "gestures" to R.string.gestures, "autoplay" to R.string.autoplay,
-                            "continue" to R.string.continue_enabled, "haptic" to R.string.haptic).forEach { (key, title) ->
+                            "continue" to R.string.continue_enabled, "haptic" to R.string.haptic).filter { (key, _) -> (key in listOf("motion", "haptic")) == (page == 1) }.forEach { (key, title) ->
                             var enabled by remember(reset, key) { mutableStateOf(prefs.getBoolean(key, key != "autoplay")) }
                             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                                 Text(stringResource(title), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
@@ -82,7 +82,7 @@ fun Preferences(reset: Int) {
                     } else {
                         if (bytes >= 0) Text(stringResource(R.string.cache_label,
                             android.text.format.Formatter.formatShortFileSize(context, bytes)))
-                        listOf(R.string.clear_images, R.string.clear_queries, R.string.clear_positions).forEach { title ->
+                        listOf(R.string.clear_images, R.string.clear_queries, R.string.clear_positions).filter { (it == R.string.clear_positions) == (page == 5) }.forEach { title ->
                             var confirm by remember { mutableStateOf(false) }
                             TextButton(onClick = { confirm = true }) { Text(stringResource(title)) }
                             if (confirm) FilmexDialog(stringResource(title), stringResource(R.string.confirm_clear),
