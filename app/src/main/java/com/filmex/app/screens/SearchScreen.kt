@@ -192,18 +192,7 @@ fun SearchScreen(
                     Column(
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        Icon(
-                            imageVector = Icons.Default.Search,
-                            contentDescription = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_search),
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.size(48.dp)
-                        )
-                        Spacer(modifier = Modifier.height(16.dp))
-                        Text(
-                            text = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_search_for_movies_and_series),
-                            style = MaterialTheme.typography.headlineSmall,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
+                        Scene(17, Modifier.fillMaxWidth().height(116.dp).clip(com.filmex.app.components.Cinema.corner))
                         Spacer(modifier = Modifier.height(8.dp))
                         Text(
                             text = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_enter_a_keyword_to_start_searching),

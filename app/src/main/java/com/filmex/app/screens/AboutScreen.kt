@@ -131,10 +131,10 @@ fun AboutScreen(navController: NavController?) {
         }
         item {
             Surface(shape = Cinema.corner, border = BorderStroke(1.dp, MaterialTheme.colorScheme.onSurface.copy(.12f))) {
-                Column {
-                    Text(stringResource(R.string.official_owner), Modifier.padding(start = 14.dp, top = 14.dp),
+                Column(Modifier.fillMaxWidth().padding(14.dp)) {
+                    Text(stringResource(R.string.official_owner),
                         style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
-                    Text(stringResource(R.string.official_dev), Modifier.padding(horizontal = 14.dp),
+                    Text(stringResource(R.string.official_dev),
                         style = MaterialTheme.typography.titleLarge)
                     AboutLink(Icons.Default.Person, R.string.profile_label, profile)
                     AboutLink(Icons.Default.Email, R.string.dev_mail, "mailto:" + stringResource(R.string.dev_mail))
