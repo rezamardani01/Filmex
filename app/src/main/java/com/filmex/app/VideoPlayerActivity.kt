@@ -161,6 +161,7 @@ class VideoPlayerActivity : ComponentActivity() {
     }
     
     private var exoPlayer: ExoPlayer? = null
+    internal val playbackPositionMs: Long get() = exoPlayer?.currentPosition ?: 0L
     private lateinit var watch: WatchPoint
     private var videoUrl: String? = null
     private var seriesId: Int? = null

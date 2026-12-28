@@ -76,11 +76,11 @@ class DownloadFlowTest {
             val activity = instrumentation.waitForMonitorWithTimeout(monitor, 10000) as VideoPlayerActivity
             val path = activity.intent.getStringExtra(VideoPlayerActivity.EXTRA_VIDEO_URL)!!
             Assert.assertEquals("file", android.net.Uri.parse(path).scheme)
-            val player = android.media.MediaPlayer.create(c, android.net.Uri.parse(path))
-            try {
-                player.start()
-                compose.waitUntil(8000) { player.currentPosition > 100 }
-            } finally { player.release() }
+            compose.waitUntil(20000) {
+                var played = false
+                instrumentation.runOnMainSync { played = activity.playbackPositionMs > 250 }
+                played
+            }
             activity.runOnUiThread { activity.finish() }
             click(c.getString(R.string.dl_cancel))
             compose.waitUntil(5000) { !Transfers.file(c,id).exists() }
