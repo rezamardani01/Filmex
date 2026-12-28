@@ -1,4 +1,5 @@
 package com.filmex.app.screens
+import androidx.compose.foundation.layout.*
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -95,7 +96,7 @@ fun CountryScreen(
     Column(
         modifier = Modifier.fillMaxSize()
     ) {
-        // Header with back button and filter icon
+
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -110,7 +111,7 @@ fun CountryScreen(
             }
 
             Text(
-                text = countryName,
+                text = regions[countryName.trim().lowercase()] ?: countryName,
                 style = MaterialTheme.typography.headlineSmall,
                 modifier = Modifier
                     .weight(1f)

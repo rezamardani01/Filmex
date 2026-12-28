@@ -98,6 +98,8 @@ fun SearchScreen(
             .fillMaxSize()
             .padding(16.dp)
     ) {
+        if (viewModel.searchQuery.isBlank())
+            com.filmex.app.components.FilmexSectionHeader(stringResource(com.filmex.app.R.string.ui_search_for_movies_and_series))
         FilmexSearchBar(viewModel)
         // Country stories section - only visible when no search has been performed
         if (viewModel.searchQuery.isBlank() && recent.isNotEmpty()) {
@@ -337,7 +339,7 @@ fun FilmexSearchBar(viewModel: SearchViewModel) {
                 focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
                 unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
             ),
-            shape = RoundedCornerShape(24.dp),
+            shape = RoundedCornerShape(14.dp),
             singleLine = true
         )
 }
