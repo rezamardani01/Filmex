@@ -685,9 +685,13 @@ fun SeriesDetailsContent(
                 LazyRow(contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 14.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     items(seasonsViewModel.seasons.size) { index ->
-                        com.filmex.app.components.FilmexFilterChip(
-                            seasonsViewModel.seasons[index].title, index == selectedSeasonIndex
-                        ) { onSeasonSelected(index) }
+                        val active = index == selectedSeasonIndex
+                        val tint by androidx.compose.animation.animateColorAsState(
+                            if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant, label = "season")
+                        androidx.compose.material3.Surface(onClick = { onSeasonSelected(index) },
+                            color = tint, shape = RoundedCornerShape(10.dp)) {
+                            Text(seasonsViewModel.seasons[index].title, Modifier.padding(horizontal = 15.dp, vertical = 10.dp))
+                        }
                     }
                 }
             }
@@ -746,159 +750,38 @@ fun EpisodeItem(
     onDownloadClick: () -> Unit,
     onImageClick: (String) -> Unit
 ) {
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 4.dp),
-        shape = RoundedCornerShape(12.dp),
-        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = if (isWatched) 
-                MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.3f)
-            else 
-                MaterialTheme.colorScheme.surfaceVariant,
-        )
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-        ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(12.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                // Episode image
-                if (episode.image.isNotEmpty()) {
-                    Box {
-                        Image(
-                            painter = rememberAsyncImagePainter(
-                                ImageRequest.Builder(LocalContext.current)
-                                    .data(episode.image)
-                                    .crossfade(true)
-                                    .build()
-                            ),
-                            contentDescription = episode.title,
-                            modifier = Modifier
-                                .size(60.dp)
-                                .clip(RoundedCornerShape(8.dp))
-                                .clickable { onImageClick(episode.image) },
-                            contentScale = ContentScale.Crop
-                        )
-                        
-                        // Watched indicator overlay
-                        if (isWatched) {
-                            Box(
-                                modifier = Modifier
-                                    .size(20.dp)
-                                    .align(Alignment.TopEnd)
-                                    .background(
-                                        color = MaterialTheme.colorScheme.primary,
-                                        shape = RoundedCornerShape(10.dp)
-                                    ),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.Check,
-                                    contentDescription = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_watched),
-                                    tint = MaterialTheme.colorScheme.onPrimary,
-                                    modifier = Modifier.size(12.dp)
-                                )
-                            }
-                        }
-                    }
-                    
-                    Spacer(modifier = Modifier.width(12.dp))
-                }
-                
-                // Episode details
-                Column(
-                    modifier = Modifier.weight(1f)
-                ) {
-                    Text(
-                        text = episode.title,
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                    
-                    Text(
-                        text = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.episode_number,
-                            com.filmex.app.utils.LanguageUtils.digits(number.toString())) +
-                            episode.duration?.takeIf { it.isNotBlank() && it != "null" }?.let { " • $it" }.orEmpty(),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    // Show source count if there are multiple sources
-                    if (episode.sources.size > 1) {
-                        Text(
-                            text = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.quality_count, com.filmex.app.utils.LanguageUtils.digits(episode.sources.size.toString())),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.primary
-                        )
-                    }
-                    
-                    // Watched status text
-                    if (isWatched) {
-                        Text(
-                            text = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_watched),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.primary,
-                            fontWeight = FontWeight.Medium
-                        )
-                    }
-                }
+    val heading = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.episode_number,
+        com.filmex.app.utils.LanguageUtils.digits(number.toString()))
+    Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 7.dp)) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            if (episode.image.isNotBlank()) {
+                coil.compose.AsyncImage(episode.image, episode.title,
+                    Modifier.width(84.dp).aspectRatio(1.55f).clip(RoundedCornerShape(9.dp))
+                        .clickable { onImageClick(episode.image) }, contentScale = ContentScale.Crop)
             }
-            
-            progress?.let { fraction ->
-                androidx.compose.material3.LinearProgressIndicator(progress = { fraction }, modifier = Modifier.fillMaxWidth())
+            Column(Modifier.weight(1f).padding(horizontal = 9.dp)) {
+                Text(episode.title.ifBlank { heading }, style = MaterialTheme.typography.titleSmall)
+                Text(listOfNotNull(heading.takeIf { episode.title != heading },
+                    episode.duration?.takeIf { it.isNotBlank() && it != "null" },
+                    if (isWatched) androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_watched)
+                    else progress?.let { com.filmex.app.utils.LanguageUtils.digits((it * 100).toInt().toString()) + "٪" }
+                ).joinToString(" • "), style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            if (episode.sources.isEmpty()) {
-                Text(androidx.compose.ui.res.stringResource(com.filmex.app.R.string.unavailable_episode),
-                    Modifier.padding(12.dp), style = MaterialTheme.typography.bodySmall)
-            } else {
-                // Action buttons
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 12.dp, vertical = 2.dp),
-                    horizontalArrangement = Arrangement.End
-                ) {
-                    // Download button
-                    if (episode.sources.isNotEmpty()) {
-                        IconButton(
-                            onClick = { onDownloadClick() },
-                            modifier = Modifier
-                                .size(48.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Download,
-                                contentDescription = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_download),
-                                tint = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.size(20.dp)
-                            )
-                        }
-                    }
-
-                    Spacer(modifier = Modifier.width(8.dp))
-
-                    // Play button
-                    IconButton(
-                        onClick = { onPlayClick() },
-                        modifier = Modifier
-                            .size(48.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.PlayArrow,
-                            contentDescription = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_play),
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(20.dp)
-                        )
-                    }
+            if (episode.sources.isNotEmpty()) {
+                IconButton(onClick = onDownloadClick) {
+                    Icon(Icons.Default.Download, androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_download))
+                }
+                androidx.compose.material3.FilledIconButton(onClick = onPlayClick, shape = RoundedCornerShape(12.dp)) {
+                    Icon(Icons.Default.PlayArrow, androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_play))
                 }
             }
         }
+        if (episode.sources.isEmpty()) Text(androidx.compose.ui.res.stringResource(com.filmex.app.R.string.unavailable_episode),
+            style = MaterialTheme.typography.labelSmall)
+        if (progress != null || isWatched) androidx.compose.material3.LinearProgressIndicator(
+            progress = { if (isWatched) 1f else progress ?: 0f }, modifier = Modifier.fillMaxWidth())
+        else androidx.compose.material3.HorizontalDivider(Modifier.padding(top = 8.dp))
     }
 }
 
