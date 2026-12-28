@@ -66,7 +66,7 @@ fun Metadata(entry: Movie, seasons: Int = 0) {
     Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)) {
         facts.forEach { pair ->
-            Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(Modifier.fillMaxWidth().height((68 * androidx.compose.ui.platform.LocalDensity.current.fontScale.coerceAtLeast(1f)).dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 pair.forEach { (icon, label, value) ->
                     Surface(Modifier.weight(1f).fillMaxHeight(), shape = RoundedCornerShape(12.dp),
                         color = MaterialTheme.colorScheme.onSurface.copy(alpha = .045f),
@@ -75,15 +75,30 @@ fun Metadata(entry: Movie, seasons: Int = 0) {
                             Icon(icon, null, Modifier.size(22.dp), tint = if (label == R.string.score_label)
                                 Color(0xFFFFCB44) else MaterialTheme.colorScheme.primary)
                             Column(Modifier.padding(start = 9.dp)) {
-                                Text(stringResource(label), style = MaterialTheme.typography.labelSmall,
+                                Text(stringResource(label), maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                Text(value, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                                Text(if (value.length > 23) value.take(22).trimEnd() + "…" else value, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
                             }
                         }
                     }
                 }
                 if (pair.size == 1) Spacer(Modifier.weight(1f))
             }
+        }
+    }
+}
+
+@Composable
+fun Synopsis(description: String, title: String) {
+    val text = description.trim()
+    if (text.isEmpty() || text.equals("null", true) || text == title.trim()) return
+    Surface(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 4.dp),
+        shape = RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.onSurface.copy(.045f),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.onSurface.copy(.11f))) {
+        Column(Modifier.padding(14.dp)) {
+            Text(stringResource(R.string.ui_description), style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.primary)
+            ExpandableText(text = text, modifier = Modifier.fillMaxWidth())
         }
     }
 }

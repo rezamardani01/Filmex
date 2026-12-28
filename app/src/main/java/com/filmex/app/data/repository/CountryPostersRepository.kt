@@ -84,6 +84,7 @@ class CountryPostersRepository : BaseRepository() {
                 val sources = mutableListOf<com.filmex.app.data.model.Source>()
                 for (j in 0 until sourcesArray.length()) {
                     val sourceObj = sourcesArray.getJSONObject(j)
+                    if (sourceObj.isPreviewSource()) continue
                     sources.add(
                         com.filmex.app.data.model.Source(
                             id = sourceObj.optInt("id", 0),

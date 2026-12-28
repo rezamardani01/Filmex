@@ -586,6 +586,7 @@ fun SeriesDetailsContent(
         
         item { Metadata(series.toMovie(), seasonsViewModel.seasons.size) }
 
+        item { Synopsis(series.description, series.title) }
         series.trailer?.let { url -> item { InlinePreview(url, series.cover.ifBlank { series.image }) } }
 
         if (seasonsViewModel.seasons.isNotEmpty()) {

@@ -92,6 +92,7 @@ class SeasonsRepository : BaseRepository() {
         for (i in 0 until sourcesArray.length()) {
             try {
                 val sourceObj = sourcesArray.getJSONObject(i)
+                if (sourceObj.isPreviewSource()) continue
                 sources.add(
                     Source(
                         id = sourceObj.optInt("id", 0),

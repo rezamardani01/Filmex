@@ -370,15 +370,16 @@ fun MovieDetailsContent(
                     if (movie.sources.size == 1) onPlayClick(first)
                     else showQualities = true
                 },
-                modifier = Modifier.weight(1f), shape = RoundedCornerShape(12.dp)
+                modifier = Modifier.weight(1f).height(54.dp), contentPadding = androidx.compose.foundation.layout.PaddingValues(4.dp), shape = RoundedCornerShape(12.dp)
             ) {
                 Icon(Icons.Default.PlayArrow, null)
                 Text(androidx.compose.ui.res.stringResource(
                     if (movie.sources.size == 1) com.filmex.app.R.string.play_now
                     else com.filmex.app.R.string.play_options
-                ))
+                ), maxLines = 2, style = MaterialTheme.typography.labelLarge, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
             }
-            androidx.compose.material3.OutlinedButton({ downloading = true }, Modifier.weight(1f),
+            androidx.compose.material3.OutlinedButton({ downloading = true }, Modifier.weight(1f).height(54.dp),
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(4.dp),
                 shape = RoundedCornerShape(12.dp)) {
                 Icon(Icons.Default.Download, null, Modifier.size(18.dp))
                 Text(androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_download))
@@ -400,6 +401,7 @@ fun MovieDetailsContent(
             }
         }
         Metadata(movie)
+        Synopsis(movie.description, movie.title)
 
         InlinePreview(movie.trailer, movie.cover.ifBlank { movie.image })
 
