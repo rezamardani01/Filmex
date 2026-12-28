@@ -16,7 +16,7 @@ import java.util.UUID
 internal object Transfers {
     val slots = Semaphore(2)
     val locks = Array(16) { Semaphore(1) }
-    val client = OkHttpClient.Builder().followSslRedirects(false).build()
+    @Volatile internal var client = OkHttpClient.Builder().followSslRedirects(false).build()
     fun folder(c: Context) = File(c.noBackupFilesDir, "offline").apply { mkdirs() }
     fun file(c: Context, key: String) = File(folder(c), key)
     fun prefs(c: Context) = c.getSharedPreferences("offline_index", 0)

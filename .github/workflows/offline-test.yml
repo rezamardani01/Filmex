@@ -1,0 +1,60 @@
+name: Offline transfer on Android Emulator
+on:
+  workflow_dispatch:
+  push:
+    branches: [development]
+    paths:
+      - .github/workflows/offline-test.yml
+      - app/src/androidTest/**
+permissions:
+  contents: read
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 22
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools platforms;android-36 build-tools;36.0.0 emulator system-images;android-34;default;x86_64'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Boot API 34 emulator and build debug APK
+        run: |
+          sudo chmod 666 /dev/kvm
+          export ANDROID_USER_HOME="$HOME/.android"
+          export ANDROID_AVD_HOME="$ANDROID_USER_HOME/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
+          echo no | avdmanager create avd -n filmex -k 'system-images;android-34;default;x86_64' --force
+          if ! test -s "$ANDROID_AVD_HOME/filmex.ini"; then
+            ini=$(find "$HOME" -name filmex.ini -print -quit)
+            test -n "$ini"
+            export ANDROID_AVD_HOME=$(dirname "$ini")
+          fi
+          "$ANDROID_HOME/emulator/emulator" -list-avds | grep -Fx filmex
+          adb start-server
+          "$ANDROID_HOME/emulator/emulator" -avd filmex -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader_indirect -memory 3072 > "$RUNNER_TEMP/emulator.log" 2>&1 &
+          pid=$!
+          sleep 5
+          kill -0 "$pid" || { tail -30 "$RUNNER_TEMP/emulator.log"; exit 1; }
+          chmod +x gradlew
+          ./gradlew :app:assembleDebug -PfilmexUniversalDebug --console=plain
+          timeout 240 bash -c 'until adb shell getprop sys.boot_completed 2>/dev/null | grep -q 1; do sleep 3; done' || { tail -30 "$RUNNER_TEMP/emulator.log"; exit 1; }
+          adb shell wm size 1080x1920
+          adb shell wm density 400
+          adb shell input keyevent 82
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          mkdir -p app/src/androidTest/assets
+          ffmpeg -loglevel error -f lavfi -i testsrc2=size=480x270:rate=24 -t 15 -an -c:v libx264 -preset ultrafast -pix_fmt yuv420p app/src/androidTest/assets/pattern.mp4
+          ./gradlew :app:connectedDebugAndroidTest -PfilmexUniversalDebug --console=plain
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: offline-test-report
+          path: app/build/reports/androidTests/
