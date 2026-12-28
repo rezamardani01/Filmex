@@ -129,17 +129,7 @@ fun SidebarNavigation(navController: NavController) {
                         onClick = {
                             // Only navigate if we're not already on the selected screen
                             if (currentRoute != screen.route) {
-                                navController.navigate(screen.route) {
-                                    // Avoid multiple copies of the same destination when
-                                    // reselecting the same item
-                                    launchSingleTop = true
-                                    // Restore state when reselecting a previously selected item
-                                    restoreState = true
-                                    // Pop up to the current destination to avoid building up a large stack
-                                    popUpTo(AppScreens.Home.route) {
-                                        saveState = true
-                                    }
-                                }
+                                navController.openTab(screen.route)
                             }
                         },
                         colors = NavigationRailItemDefaults.colors(

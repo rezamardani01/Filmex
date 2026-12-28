@@ -163,3 +163,33 @@ fun FilmexSkeleton() {
     Box(Modifier.fillMaxWidth().aspectRatio(.54f).clip(Cinema.corner)
         .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = alpha)))
 }
+
+@Composable
+fun GenreBrowser(films: MoviesViewModel, shows: SeriesViewModel, nav: NavController) {
+    var series by rememberSaveable { mutableStateOf(false) }
+    val genres = if (series) shows.genres else films.genres
+    Column(Modifier.fillMaxSize().padding(horizontal = Cinema.gutter)) {
+        FilmexTopBar { nav.navigate("search") { launchSingleTop = true } }
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            listOf(false, true).forEach { mode ->
+                FilterChip(series == mode, { series = mode }, {
+                    Text(stringResource(if (mode) R.string.series else R.string.movies))
+                })
+            }
+        }
+        androidx.compose.foundation.lazy.grid.LazyVerticalGrid(
+            columns = androidx.compose.foundation.lazy.grid.GridCells.Adaptive(144.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            val rows = genres.distinctBy { it.id }.filter { it.id > 0 }
+            items(rows.size, key = { rows[it].id }) { i ->
+                val genre = rows[i]
+                GenreTile(genre.title, false) {
+                    if (series) shows.selectGenre(genre.id) else films.selectGenre(genre.id)
+                    nav.navigate(if (series) "series" else "movies") { launchSingleTop = true }
+                }
+            }
+        }
+    }
+}

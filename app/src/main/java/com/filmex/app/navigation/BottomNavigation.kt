@@ -26,12 +26,15 @@ fun FilmexBottomNavigation(navController: NavController) {
     val tabs = AppScreens.screens
     val view = LocalView.current
     val colors = MaterialTheme.colorScheme
-    Surface(color = colors.surface, shadowElevation = 6.dp) {
-        BoxWithConstraints(Modifier.fillMaxWidth().navigationBarsPadding().padding(vertical = 5.dp)) {
+    Surface(modifier = Modifier.navigationBarsPadding().padding(horizontal = 12.dp, vertical = 8.dp),
+        shape = androidx.compose.foundation.shape.RoundedCornerShape(26.dp),
+        border = BorderStroke(1.dp, colors.primary.copy(alpha = .24f)),
+        color = colors.surface, shadowElevation = 8.dp) {
+        BoxWithConstraints(Modifier.fillMaxWidth().padding(vertical = 5.dp)) {
             val width = maxWidth / tabs.size
             val left by animateDpAsState(width * tabs.indexOfFirst { it.route == route }.coerceAtLeast(0),
                 tween(if (motion) Cinema.enter else 0), label = "tab")
-            Box(Modifier.offset(x = left).width(width).padding(horizontal = 5.dp)
+            if (tabs.any { it.route == route }) Box(Modifier.offset(x = left).width(width).padding(horizontal = 5.dp)
                 .height(32.dp).background(colors.primary.copy(alpha = .16f), CircleShape))
             Row(Modifier.fillMaxWidth()) {
                 tabs.forEach { screen ->
@@ -44,11 +47,7 @@ fun FilmexBottomNavigation(navController: NavController) {
                             if (!active) {
                                 if (view.context.getSharedPreferences("experience", 0).getBoolean("haptic", true))
                                     view.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY)
-                                navController.navigate(screen.route) {
-                                    popUpTo(AppScreens.Home.route) { saveState = true }
-                                    launchSingleTop = true
-                                    restoreState = true
-                                }
+                                navController.openTab(screen.route)
                             }
                         }, horizontalAlignment = Alignment.CenterHorizontally) {
                         Box(Modifier.height(32.dp), contentAlignment = Alignment.Center) {
@@ -61,5 +60,14 @@ fun FilmexBottomNavigation(navController: NavController) {
                 }
             }
         }
+    }
+}
+
+internal fun NavController.openTab(target: String) {
+    if (currentDestination?.route == target) return
+    if (target == AppScreens.Home.route && popBackStack(target, false)) return
+    navigate(target) {
+        popUpTo(AppScreens.Home.route)
+        launchSingleTop = true
     }
 }

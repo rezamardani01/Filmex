@@ -1,5 +1,6 @@
 package com.filmex.app.navigation
 
+import androidx.compose.material.icons.filled.Category
 import androidx.compose.material.icons.filled.Home
 import androidx.annotation.StringRes
 import androidx.compose.material.icons.Icons
@@ -37,6 +38,8 @@ sealed class AppScreens(
         resourceId = R.string.series,
         icon = Icons.Default.Tv
     )
+
+    data object Genres : AppScreens("genres", R.string.genres_list, Icons.Default.Category)
 
     data object Search : AppScreens(
         route = "search",
@@ -90,6 +93,6 @@ sealed class AppScreens(
     )
 
     companion object {
-        val screens = listOf(Home, Movies, Series, Search, Favorites, Settings)
+        val screens = listOf(Home, Movies, Series, Genres, Favorites, Settings)
     }
 }

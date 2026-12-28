@@ -152,7 +152,7 @@ fun MainScreen(
         bottomBar = {
             // Only show bottom bar if the current screen requires it and we're not on splash
             // and we're not on TV (TV uses sidebar instead)
-            if (!isTv && currentScreen.showBottomBar && currentRoute != AppScreens.Splash.route) {
+            if (currentRoute != null && !isTv && currentScreen.showBottomBar && currentRoute != AppScreens.Splash.route) {
                 FilmexBottomNavigation(navController)
             }
         }

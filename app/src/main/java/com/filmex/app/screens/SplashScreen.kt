@@ -15,14 +15,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.filmex.app.R
 import com.filmex.app.components.FilmexLoading
-import kotlinx.coroutines.delay
 
 @Composable
 fun SplashScreen(onTimeout: () -> Unit) {
     val finish by rememberUpdatedState(onTimeout)
     LaunchedEffect(Unit) {
         withFrameNanos { }
-        delay(2500)
         finish()
     }
     BoxWithConstraints(Modifier.fillMaxSize().background(Brush.radialGradient(
