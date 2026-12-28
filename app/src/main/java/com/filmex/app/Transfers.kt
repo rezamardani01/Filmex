@@ -86,11 +86,13 @@ class FilmWorker(private val c: Context, params: WorkerParameters) : CoroutineWo
                 setForeground(notification(0))
                 val part = Transfers.file(c, "$key.part")
                 val target = Transfers.file(c, key)
+                if (part.exists() && part.length() >= p.getLong("$key.total", Long.MAX_VALUE)) part.delete()
                 val tag = p.getString("$key.tag", null)
                 val offset = if (tag != null) part.length() else 0L
                 val request = Request.Builder().url(url).header("Accept-Encoding", "identity")
                 if (offset > 0) request.header("Range", "bytes=$offset-").header("If-Range", tag!!)
                 Transfers.client.newCall(request.build()).execute().use { response ->
+                    if (response.code == 416) part.delete()
                     val body = checkNotNull(response.body)
                     val mime = response.header("Content-Type").orEmpty().substringBefore(';')
                     check(mime.startsWith("video/") || mime == "application/octet-stream")
@@ -100,8 +102,11 @@ class FilmWorker(private val c: Context, params: WorkerParameters) : CoroutineWo
                     check(size > 0)
                     var done = if (append) offset else 0L
                     val total = size + done
-                    if (append) check(validRange(offset, size, response.header("Content-Range"), tag,
-                        response.header("ETag")?.takeUnless { it.startsWith("W/") } ?: response.header("Last-Modified")))
+                    if (append && !validRange(offset, size, response.header("Content-Range"), tag,
+                        response.header("ETag")?.takeUnless { it.startsWith("W/") } ?: response.header("Last-Modified"))) {
+                        part.delete()
+                        error("invalid range")
+                    }
                     if (part.parentFile!!.usableSpace < size + 8388608L) {
                         reason = R.string.dl_space
                         error("space")
@@ -133,7 +138,12 @@ class FilmWorker(private val c: Context, params: WorkerParameters) : CoroutineWo
                     }
                     ensureActive()
                     check(done == total && part.length() == total && p.contains(key))
-                    check(part.renameTo(target))
+                    if (!hasVideoTrack(part)) {
+                        part.delete()
+                        error("invalid container")
+                    }
+                    ensureActive()
+                    check(p.contains(key) && part.renameTo(target))
                 }
                 Result.success()
             } catch (e: Exception) {
@@ -147,5 +157,19 @@ class FilmWorker(private val c: Context, params: WorkerParameters) : CoroutineWo
         }
     }
     }
+    private fun hasVideoTrack(file: File): Boolean {
+        val extractor = android.media.MediaExtractor()
+        return try {
+            extractor.setDataSource(file.absolutePath)
+            (0 until extractor.trackCount).any {
+                extractor.getTrackFormat(it).getString(android.media.MediaFormat.KEY_MIME)?.startsWith("video/") == true
+            }
+        } catch (_: Exception) {
+            false
+        } finally {
+            extractor.release()
+        }
+    }
+
     private fun File.outputStreamFor(append: Boolean) = java.io.FileOutputStream(this, append)
 }
