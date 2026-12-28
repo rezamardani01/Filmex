@@ -132,22 +132,42 @@ fun Timeline(position: Long, duration: Long, buffered: Long, seeking: Boolean,
         val buffer = (buffered.toFloat() / total).coerceIn(0f, 1f)
         val tint = MaterialTheme.colorScheme.primary
         Box(Modifier.fillMaxWidth()) {
+            val latestPreview by rememberUpdatedState(preview)
+            val latestCommit by rememberUpdatedState(commit)
             Slider(value = fraction, enabled = duration > 0,
                 onValueChange = { preview((it * total).toLong()) }, onValueChangeFinished = commit,
-                thumb = {
-                    Box(Modifier.size(if (seeking) 19.dp else 14.dp).background(Color.White, Cinema.corner))
-                },
+                thumb = { Box(Modifier.size(16.dp).background(Color.White, Cinema.corner)) },
                 track = {
-                    val progress = animateFloatAsState(fraction, tween(if (seeking) 0 else 210), label = "position")
                     Canvas(Modifier.fillMaxWidth().height(6.dp)) {
                         fun line(end: Float, color: Color) {
                             drawLine(color, Offset(0f, center.y), Offset(end * size.width, center.y), size.height, StrokeCap.Round)
                         }
                         line(1f, Color.DarkGray)
                         line(buffer, Color.LightGray)
-                        line(progress.value, tint)
+                        line(fraction, tint)
                     }
                 })
+            if (duration > 0) Box(Modifier.matchParentSize().pointerInput(duration) {
+                awaitEachGesture {
+                    val down = awaitFirstDown()
+                    val inset = 8.dp.toPx()
+                    fun update(x: Float) {
+                        latestPreview((((x - inset) / (size.width - 2 * inset).coerceAtLeast(1f))
+                            .coerceIn(0f, 1f) * duration.toDouble()).toLong())
+                    }
+                    down.consume()
+                    update(down.position.x)
+                    try {
+                        do {
+                            val change = awaitPointerEvent().changes.firstOrNull { it.id == down.id } ?: break
+                            update(change.position.x)
+                            change.consume()
+                        } while (change.pressed)
+                    } finally {
+                        latestCommit()
+                    }
+                }
+            })
             if (duration > 0) Text(if (seeking) formatTime(position)
                 else stringResource(R.string.remaining, formatTime((duration - position).coerceAtLeast(0))),
                 Modifier.align(Alignment.TopCenter), style = MaterialTheme.typography.labelSmall, color = Color.White)

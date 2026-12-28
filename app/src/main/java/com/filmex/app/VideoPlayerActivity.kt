@@ -1042,7 +1042,7 @@ fun VideoPlayerScreen(
                         .background(Color.Black.copy(alpha = 0.7f))
                         .padding(16.dp)
                 ) {
-                    Timeline(currentPosition, duration, buffered, isSeeking, preview = {
+                    Timeline(currentPosition, if (exoPlayer.isCurrentMediaItemSeekable) duration else 0L, buffered, isSeeking, preview = {
                         isSeeking = true
                         currentPosition = it
                     }, commit = {
