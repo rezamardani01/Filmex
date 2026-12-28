@@ -110,18 +110,18 @@ fun AboutScreen(navController: NavController?) {
                         navController?.popBackStack()
                     }
                 }
-                Column(Modifier.align(Alignment.Center), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Image(painterResource(R.drawable.filmex_mark), null, Modifier.size(54.dp))
+                Column(Modifier.align(Alignment.BottomStart).padding(14.dp), horizontalAlignment = Alignment.Start) {
+                    Image(painterResource(R.drawable.filmex_mark), null, Modifier.size(42.dp))
                     Text(stringResource(R.string.wordmark), color = Color.White, style = MaterialTheme.typography.headlineSmall)
                     Text(stringResource(R.string.slogan), color = Color.White)
                 }
             }
-            Text(stringResource(R.string.about_intro), Modifier.padding(vertical = 8.dp))
+            Text(stringResource(R.string.about_intro), Modifier.fillMaxWidth().padding(vertical = 8.dp), textAlign = TextAlign.Start)
             Text(stringResource(R.string.version_info, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE.toString(),
                 android.os.Build.SUPPORTED_ABIS.firstOrNull().orEmpty()), style = MaterialTheme.typography.labelMedium)
         }
         item {
-            Surface(shape = Cinema.corner) {
+            Surface(shape = Cinema.corner, border = BorderStroke(1.dp, MaterialTheme.colorScheme.onSurface.copy(.12f))) {
                 Column(Modifier.fillMaxWidth().padding(14.dp)) {
                     Text(stringResource(R.string.original_role), color = MaterialTheme.colorScheme.primary)
                     Text(stringResource(R.string.original_name), style = MaterialTheme.typography.titleLarge)
@@ -130,7 +130,7 @@ fun AboutScreen(navController: NavController?) {
             }
         }
         item {
-            Surface(shape = Cinema.corner) {
+            Surface(shape = Cinema.corner, border = BorderStroke(1.dp, MaterialTheme.colorScheme.onSurface.copy(.12f))) {
                 Column {
                     Text(stringResource(R.string.official_owner), Modifier.padding(start = 14.dp, top = 14.dp),
                         style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
@@ -140,9 +140,14 @@ fun AboutScreen(navController: NavController?) {
                     AboutLink(Icons.Default.Email, R.string.dev_mail, "mailto:" + stringResource(R.string.dev_mail))
                     HorizontalDivider()
                     AboutLink(Icons.Default.Code, R.string.ui_github_repository, repository)
+                }
+            }
+        }
+        item {
+            Column {
+                    AboutLink(Icons.Default.History, R.string.fx_changes, "$repository/blob/development/CHANGELOG.md")
                     AboutLink(Icons.Default.BugReport, R.string.report_bug, "$repository/issues/new?labels=bug")
                     AboutLink(Icons.Default.Lightbulb, R.string.suggest, "$repository/issues/new?labels=enhancement")
-                }
             }
         }
         item {
@@ -153,7 +158,7 @@ fun AboutScreen(navController: NavController?) {
             if (result == R.string.release_open || result == R.string.release_unknown) {
                 AboutLink(Icons.Default.Download, result, "$repository/releases/latest")
             } else if (result != 0) Text(stringResource(result))
-            TextButton(onClick = { expanded = !expanded }) { Text(stringResource(R.string.open_licenses)) }
+            TextButton(onClick = { expanded = !expanded }) { Icon(Icons.Default.Description, null); Text(stringResource(R.string.open_licenses)) }
             AnimatedVisibility(visible = expanded) {
                 val license = remember { context.assets.open("LICENSE.txt").bufferedReader().use { it.readText() } }
                 Text(license, style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Left)
