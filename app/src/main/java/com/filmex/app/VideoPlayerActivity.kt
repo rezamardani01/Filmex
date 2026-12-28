@@ -853,12 +853,12 @@ fun VideoPlayerScreen(
                 ) {
                     Icon(
                         imageVector = Icons.Default.Replay,
-                        contentDescription = "بازگشت ${videoPlayerSettings.seekTimeSeconds} ثانیه",
+                        contentDescription = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.seek_previous, com.filmex.app.utils.LanguageUtils.digits(videoPlayerSettings.seekTimeSeconds.toString())),
                         tint = Color.White,
                         modifier = Modifier.size(64.dp)
                     )
                     Text(
-                        text = "${videoPlayerSettings.seekTimeSeconds}s",
+                        text = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.seconds_short, com.filmex.app.utils.LanguageUtils.digits(videoPlayerSettings.seekTimeSeconds.toString())),
                         color = Color.White,
                         modifier = Modifier.padding(top = 8.dp)
                     )
@@ -879,12 +879,12 @@ fun VideoPlayerScreen(
                 ) {
                     Icon(
                         imageVector = Icons.Default.Forward,
-                        contentDescription = "جلو رفتن ${videoPlayerSettings.seekTimeSeconds} ثانیه",
+                        contentDescription = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.seek_next, com.filmex.app.utils.LanguageUtils.digits(videoPlayerSettings.seekTimeSeconds.toString())),
                         tint = Color.White,
                         modifier = Modifier.size(64.dp)
                     )
                     Text(
-                        text = "${videoPlayerSettings.seekTimeSeconds}s",
+                        text = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.seconds_short, com.filmex.app.utils.LanguageUtils.digits(videoPlayerSettings.seekTimeSeconds.toString())),
                         color = Color.White,
                         modifier = Modifier.padding(top = 8.dp)
                     )
@@ -1193,14 +1193,15 @@ fun TrackSelectionDialog(
     var showSubtitleDropdown by remember { mutableStateOf(false) }
     
     // Current selections
+    val labelContext = LocalContext.current
     val noneLabel = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_none)
     val currentAudioSelection = remember(audioTrackGroups, noneLabel) {
         audioTrackGroups.firstOrNull { it.isSelected }?.let { group ->
             (0 until group.length).firstOrNull { group.isTrackSelected(it) }?.let { index ->
                 val format = group.getTrackFormat(index)
                 format.language?.let { 
-                    if (it.isNotEmpty()) it else format.label ?: "صدای $index"
-                } ?: format.label ?: "صدای $index"
+                    if (it.isNotEmpty()) it else format.label ?: labelContext.getString(R.string.audio_number, index + 1)
+                } ?: format.label ?: labelContext.getString(R.string.audio_number, index + 1)
             }
         } ?: noneLabel
     }
@@ -1210,8 +1211,8 @@ fun TrackSelectionDialog(
             (0 until group.length).firstOrNull { group.isTrackSelected(it) }?.let { index ->
                 val format = group.getTrackFormat(index)
                 format.language?.let { 
-                    if (it.isNotEmpty()) it else format.label ?: "زیرنویس $index"
-                } ?: format.label ?: "زیرنویس $index"
+                    if (it.isNotEmpty()) it else format.label ?: labelContext.getString(R.string.subtitle_number, index + 1)
+                } ?: format.label ?: labelContext.getString(R.string.subtitle_number, index + 1)
             }
         } ?: noneLabel
     }

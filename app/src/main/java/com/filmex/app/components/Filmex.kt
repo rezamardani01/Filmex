@@ -37,7 +37,7 @@ fun FilmexSectionHeader(title: String) {
 @Composable
 fun FilmexRatingBadge(score: Double) {
     if (score > 0 && score <= 10) Surface(color = Color.Black.copy(alpha = .84f), shape = Cinema.corner) {
-        Text("IMDb $score", Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+        Text(androidx.compose.ui.res.stringResource(com.filmex.app.R.string.imdb_badge, score.toString()), Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
             color = Cinema.gold, style = MaterialTheme.typography.labelMedium)
     }
 }

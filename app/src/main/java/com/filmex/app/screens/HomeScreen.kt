@@ -95,7 +95,7 @@ fun HomeScreen(films: MoviesViewModel, shows: SeriesViewModel, nav: NavControlle
                             .joinToString(" • "), color = Color.White, maxLines = 1)
                         FilmexButton(stringResource(R.string.details)) { open(m) }
                     }
-                    Text("${i+1} / ${featured.size}", Modifier.align(Alignment.TopEnd).padding(16.dp), color = Color.White)
+                    Text(androidx.compose.ui.res.stringResource(com.filmex.app.R.string.page_of, com.filmex.app.utils.LanguageUtils.digits((i + 1).toString()), com.filmex.app.utils.LanguageUtils.digits(featured.size.toString())), Modifier.align(Alignment.TopEnd).padding(16.dp), color = Color.White)
                 }
             }
         } else item {

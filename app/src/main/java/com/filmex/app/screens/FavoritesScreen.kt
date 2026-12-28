@@ -356,7 +356,7 @@ fun FavoritesScreen(navController: NavController) {
             onDismissRequest = { showDeleteGroupDialog = false },
             title = { Text(androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_delete_playlist)) },
             text = { 
-                Text("حذف فهرست \"${groupToDelete!!.name}\"؟ این کار برگشت‌پذیر نیست.")
+                Text(androidx.compose.ui.res.stringResource(com.filmex.app.R.string.confirm_playlist, groupToDelete!!.name))
             },
             confirmButton = {
                 TextButton(
@@ -708,7 +708,7 @@ fun FavoritesScreen(navController: NavController) {
                 if (showRemoveFavoriteDialog && favoriteToRemove != null) {
                     com.filmex.app.components.FilmexDialog(
                         title = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_remove_from_favorites),
-                        body = "«${favoriteToRemove!!.title}» از علاقه‌مندی‌ها حذف شود؟",
+                        body = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.confirm_favorite, favoriteToRemove!!.title),
                         dismiss = { showRemoveFavoriteDialog = false; favoriteToRemove = null },
                         confirm = {
                             StorageUtils.removeFavorite(context, favoriteToRemove!!.id, favoriteToRemove!!.type)
@@ -848,7 +848,7 @@ fun FavoriteItemCard(
                 
                 // Show type and year
                 Text(
-                    text = "${if (favorite.type == "movie") "فیلم" else "سریال"} • ${favorite.year}",
+                    text = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.media_year, androidx.compose.ui.res.stringResource(if (favorite.type == "movie") com.filmex.app.R.string.movies else com.filmex.app.R.string.series), com.filmex.app.utils.LanguageUtils.digits(favorite.year.toString())),
                     modifier = Modifier.padding(bottom = 4.dp)
                 )
                 

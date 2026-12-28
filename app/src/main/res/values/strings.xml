@@ -192,4 +192,24 @@
     <string name="missing_vlc">برنامهٔ VLC نصب نیست</string>
     <string name="missing_mx">برنامهٔ MX Player نصب نیست</string>
     <string name="missing_km">برنامهٔ KM Player نصب نیست</string>
+    <string name="seek_previous">بازگشت %1$s ثانیه</string>
+    <string name="seek_next">جلو رفتن %1$s ثانیه</string>
+    <string name="seconds_short">%1$s ث</string>
+    <string name="imdb_badge">IMDb %1$s</string>
+    <string name="version_info">نسخهٔ %1$s (%2$s) • %3$s</string>
+    <string name="confirm_playlist">فهرست «%1$s» حذف شود؟ این کار برگشت‌پذیر نیست.</string>
+    <string name="confirm_favorite">«%1$s» از علاقه‌مندی‌ها حذف شود؟</string>
+    <string name="media_year">%1$s • %2$s</string>
+    <string name="page_of">%1$s از %2$s</string>
+    <string name="seek_length">زمان پرش • %1$s ثانیه</string>
+    <string name="text_scale">اندازهٔ متن • %1$s sp</string>
+    <string name="cache_bytes">حجم • %1$s بایت</string>
+    <string name="quality_source">%1$s • %2$s</string>
+    <string name="episode_title">قسمت • %1$s</string>
+    <string name="play_quality">پخش %1$s</string>
+    <string name="quality_count">%1$s کیفیت موجود</string>
+    <string name="audio_number">صدای %1$d</string>
+    <string name="subtitle_number">زیرنویس %1$d</string>
+    <string name="address_label">نشانی %1$s</string>
+    <string name="address_copied">نشانی %1$s کپی شد</string>
 </resources>

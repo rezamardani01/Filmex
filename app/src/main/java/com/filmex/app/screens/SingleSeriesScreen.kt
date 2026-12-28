@@ -238,7 +238,7 @@ fun SourceOptionsDialog(
         onDismissRequest = onDismiss,
         title = {
             Text(
-                text = "قسمت • ${episode.title}",
+                text = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.episode_title, episode.title),
                 style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.Bold
             )
@@ -269,7 +269,7 @@ fun SourceOptionsDialog(
                             modifier = Modifier.size(20.dp)
                         )
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text("پخش ${source.quality}")
+                        Text(androidx.compose.ui.res.stringResource(com.filmex.app.R.string.play_quality, source.quality))
                     }
                 }
                 
@@ -369,7 +369,7 @@ fun DownloadMenu(
                                 modifier = Modifier.size(20.dp)
                             )
                             Spacer(modifier = Modifier.width(8.dp))
-                            Text("${source.quality}")
+                            Text(source.quality)
                         }
                     }
                     
@@ -900,7 +900,7 @@ fun EpisodeItem(
                     // Show source count if there are multiple sources
                     if (episode.sources.size > 1) {
                         Text(
-                            text = "${episode.sources.size} کیفیت موجود",
+                            text = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.quality_count, com.filmex.app.utils.LanguageUtils.digits(episode.sources.size.toString())),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.primary
                         )

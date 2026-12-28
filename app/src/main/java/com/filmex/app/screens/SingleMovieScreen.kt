@@ -399,7 +399,7 @@ fun MovieDetailsContent(
                 Column(Modifier.verticalScroll(rememberScrollState())) {
                     movie.sources.forEach { source ->
                         TextButton(onClick = { showQualities = false; onPlayClick(source) }) {
-                            Text("${source.quality} • ${source.type}")
+                            Text(androidx.compose.ui.res.stringResource(com.filmex.app.R.string.quality_source, source.quality, source.type))
                         }
                     }
                 }

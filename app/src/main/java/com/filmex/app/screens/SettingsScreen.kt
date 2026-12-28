@@ -578,7 +578,7 @@ fun SettingsScreen(
                         AnimatedVisibility(visible = isExpanded) {
                             Column(modifier = Modifier.fillMaxWidth()) {
                                 Text(
-                                    text = "زمان پرش • ${videoPlayerSettings.seekTimeSeconds} ثانیه",
+                                    text = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.seek_length, com.filmex.app.utils.LanguageUtils.digits(videoPlayerSettings.seekTimeSeconds.toString())),
                                     style = MaterialTheme.typography.bodyLarge,
                                     modifier = Modifier.padding(bottom = 8.dp)
                                 )
@@ -646,7 +646,7 @@ fun SettingsScreen(
                                 
                                 // Text size setting
                                 Text(
-                                    text = "اندازهٔ متن • ${subtitleSettings.textSize.toInt()}sp",
+                                    text = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.text_scale, com.filmex.app.utils.LanguageUtils.digits(subtitleSettings.textSize.toInt().toString())),
                                     style = MaterialTheme.typography.bodyLarge,
                                     modifier = Modifier.padding(bottom = 8.dp)
                                 )
@@ -840,7 +840,7 @@ fun SettingsScreen(
                         }
                         
                         Text(
-                            text = "حجم • ${if (watchedEpisodesCacheSize > 0) "${watchedEpisodesCacheSize} بایت" else "خالی"}",
+                            text = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.cache_bytes, com.filmex.app.utils.LanguageUtils.digits(watchedEpisodesCacheSize.toString())),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )

@@ -113,7 +113,7 @@ fun AboutScreen(navController: NavController?) {
             
             // App Version and Architecture
             Text(
-                text = "نسخهٔ ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE}) - ${getArchitecture()}",
+                text = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.version_info, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE.toString(), getArchitecture()),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -303,11 +303,11 @@ fun DonationItem(
             .clickable {
                 // Copy address to clipboard
                 val clipboard = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
-                val clip = android.content.ClipData.newPlainText("$coinName Address", address)
+                val clip = android.content.ClipData.newPlainText(context.getString(R.string.address_label, coinName), address)
                 clipboard.setPrimaryClip(clip)
                 
                 // Show toast
-                android.widget.Toast.makeText(context, "$coinName address copied to clipboard", android.widget.Toast.LENGTH_SHORT).show()
+                android.widget.Toast.makeText(context, context.getString(R.string.address_copied, coinName), android.widget.Toast.LENGTH_SHORT).show()
             }
             .padding(12.dp),
         verticalAlignment = Alignment.CenterVertically
