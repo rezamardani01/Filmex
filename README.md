@@ -1,6 +1,6 @@
 # فیلمکس | Filmex
 
-**دنیای سینما، بدون مرز**
+**دنیای بدون مرز فیلم و سریال**
 
 فیلمکس یک برنامهٔ اندرویدی فارسی برای مرور فیلم و سریال و پخش با Media3 است. رابط با Kotlin، Jetpack Compose و Material 3 نوشته شده و از Android API 24 به بالا پشتیبانی می‌کند.
 
@@ -8,23 +8,41 @@
 
 ## گالری تصاویر برنامه
 
-این تصاویر مستقیماً از اجرای نسخهٔ آزمایشی فیلمکس روی Android Emulator با Android 14 گرفته شده‌اند. برای دیدن هر تصویر در اندازهٔ اصلی، روی آن بزنید.
+این تصاویر از [اجرای فیلمکس روی شبیه‌ساز Android 14](https://github.com/rezamardani01/Filmex/actions/runs/52306850382) در نسخهٔ `8abbdbb` گرفته شده‌اند. برای دیدن فایل اصلی هر تصویر روی آن بزنید. پس از این اجرا، ظاهر بعضی کنترل‌ها و کارت قسمت‌ها تغییر کرده است.
 
-| ورود و خوشامدگویی | خانه | فیلم‌ها |
+| ورود خودکار | خانه | مجموعه‌ها |
 |:---:|:---:|:---:|
-| [![ورود و خوشامدگویی](docs/screenshots/welcome.png)](docs/screenshots/welcome.png) | [![خانه](docs/screenshots/home.png)](docs/screenshots/home.png) | [![فیلم‌ها](docs/screenshots/movies.png)](docs/screenshots/movies.png) |
+| [![ورود خودکار](docs/screenshots/welcome.png)](docs/screenshots/welcome.png) | [![خانه](docs/screenshots/home.png)](docs/screenshots/home.png) | [![مجموعه‌ها](docs/screenshots/collections.png)](docs/screenshots/collections.png) |
 
-| سریال‌ها | جزئیات فیلم | جستجو |
+| ژانرها | کشورها | نمایش مجموعه |
 |:---:|:---:|:---:|
-| [![سریال‌ها](docs/screenshots/series.png)](docs/screenshots/series.png) | [![جزئیات فیلم](docs/screenshots/movie-details.png)](docs/screenshots/movie-details.png) | [![جستجو](docs/screenshots/search.png)](docs/screenshots/search.png) |
+| [![ژانرها](docs/screenshots/genres.png)](docs/screenshots/genres.png) | [![کشورها](docs/screenshots/countries.png)](docs/screenshots/countries.png) | [![نمایش مجموعه](docs/screenshots/collection.png)](docs/screenshots/collection.png) |
 
-| علاقه‌مندی‌ها | تنظیمات |
+| فیلم‌ها | سریال‌ها | جزئیات فیلم |
+|:---:|:---:|:---:|
+| [![فیلم‌ها](docs/screenshots/movies.png)](docs/screenshots/movies.png) | [![سریال‌ها](docs/screenshots/series.png)](docs/screenshots/series.png) | [![جزئیات فیلم](docs/screenshots/movie-details.png)](docs/screenshots/movie-details.png) |
+
+| جزئیات سریال | انتخاب فصل و کارت قسمت‌ها | علاقه‌مندی‌ها |
+|:---:|:---:|:---:|
+| [![جزئیات سریال](docs/screenshots/series-details.png)](docs/screenshots/series-details.png) | [![انتخاب فصل و کارت قسمت‌ها](docs/screenshots/seasons.png)](docs/screenshots/seasons.png) | [![علاقه‌مندی‌ها](docs/screenshots/favorites.png)](docs/screenshots/favorites.png) |
+
+| جستجو | نتایج | فیلترها |
+|:---:|:---:|:---:|
+| [![جستجو](docs/screenshots/search.png)](docs/screenshots/search.png) | [![نتایج](docs/screenshots/results.png)](docs/screenshots/results.png) | [![فیلترها](docs/screenshots/filters.png)](docs/screenshots/filters.png) |
+
+| تنظیمات | دربارهٔ فیلمکس |
 |:---:|:---:|
-| [![علاقه‌مندی‌ها](docs/screenshots/favorites.png)](docs/screenshots/favorites.png) | [![تنظیمات](docs/screenshots/settings.png)](docs/screenshots/settings.png) |
+| [![تنظیمات](docs/screenshots/settings.png)](docs/screenshots/settings.png) | [![دربارهٔ فیلمکس](docs/screenshots/about.png)](docs/screenshots/about.png) |
 
-| پخش‌کننده هنگام انتظار برای شروع ویدئو |
+| کنترل‌های پخش پیش از شروع ویدئو |
 |:---:|
-| [![پخش‌کننده](docs/screenshots/player.png)](docs/screenshots/player.png) |
+| [![کنترل‌های پخش پیش از شروع ویدئو](docs/screenshots/player.png)](docs/screenshots/player.png) |
+
+| تنظیم صدا | تنظیم روشنایی |
+|:---:|:---:|
+| [![تنظیم صدا](docs/screenshots/volume.png)](docs/screenshots/volume.png) | [![تنظیم روشنایی](docs/screenshots/brightness.png)](docs/screenshots/brightness.png) |
+
+در این اجرا پلیر مدت ویدئو را دریافت نکرد و زمان روی ۰۰:۰۰ ماند. بنابراین تصویر پخش فعال یا ادامهٔ تماشا در گالری نیست.
 
 ## نصب نسخهٔ آزمایشی
 
@@ -34,7 +52,7 @@
 
 ## راهنمای استفاده
 
-- در خانه، کاورها را ورق بزنید و جزئیات را باز کنید. بخش امتیازها فقط عنوان‌های دریافت‌شده را رتبه‌بندی می‌کند.
+- در خانه، کاورها را ورق بزنید و جزئیات را باز کنید. بخش برترین‌های IMDb فهرست را از سرور دریافت می‌کند. فیلترهای ترکیبی جستجو روی نتایج دریافت‌شده اعمال می‌شوند.
 - در فیلم و سریال، ژانر و ترتیب نمایش را انتخاب کنید. کشورها از خانه و جستجو در دسترس‌اند.
 - قلب را برای ذخیرهٔ اثر بزنید. فهرست‌های شخصی را در علاقه‌مندی‌ها مدیریت کنید.
 - در صفحهٔ فیلم کیفیت پخش را انتخاب کنید. برای سریال ابتدا فصل و قسمت را باز کنید. زبان صدا و زیرنویس به ترک‌های موجود بستگی دارد.
@@ -43,6 +61,8 @@
 نمایش محتوا به دسترسی سرورهای فعلی وابسته است. مجوز نرم‌افزار به محتوای سرویس‌های ثالث تعمیم پیدا نمی‌کند.
 
 [راهنمای توسعه](DEVELOPMENT.md) · [سیستم طراحی](DESIGN_SYSTEM.md) · [گزارش تغییرات](CHANGELOG.md) · [نقشهٔ راه](ROADMAP.md)
+
+[حرکت‌ها](MOTION_DESIGN.md) · [پلیر](PLAYER.md) · [آزمون‌ها](TESTING.md) · [کارایی](PERFORMANCE.md) · [انتشار](RELEASE.md)
 
 ## مجوز
 
