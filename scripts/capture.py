@@ -72,6 +72,11 @@ def details():
     if download:
         tap(download)
         capture("download-choice")
+        if find("کیفیت دانلود", 1):
+            option = next((b for t,b in ui() if t and ("480" in t or "720" in t)), None)
+            if option:
+                tap(option)
+                capture("download-options")
         shell("input", "keyevent", 4)
         time.sleep(2)
     heart = find("علاقه‌مندی", 1)

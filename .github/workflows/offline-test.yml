@@ -6,6 +6,9 @@ on:
     paths:
       - .github/workflows/offline-test.yml
       - app/src/androidTest/**
+      - app/src/main/java/com/filmex/app/Transfers.kt
+      - app/src/main/java/com/filmex/app/screens/SingleSeriesScreen.kt
+      - app/src/main/java/com/filmex/app/components/DownloadOptionsDialog.kt
 permissions:
   contents: read
 jobs:
