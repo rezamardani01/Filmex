@@ -1,4 +1,6 @@
 package com.filmex.app.screens
+import androidx.compose.ui.draw.alpha
+import androidx.compose.foundation.layout.*
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -26,6 +28,7 @@ fun SplashScreen(onTimeout: () -> Unit) {
     BoxWithConstraints(Modifier.fillMaxSize().background(Brush.radialGradient(
         listOf(Color(0xFF39151C), Color(0xFF100D13), Color(0xFF0B0B0F))
     ))) {
+        Scene(21, Modifier.matchParentSize().background(Color.Black).then(Modifier.alpha(.16f)))
         val compact = maxHeight < 420.dp
         val edge = if (compact) 62.dp else 98.dp
         Box(Modifier.align(Alignment.Center)) { FilmexLoading(size = edge) }

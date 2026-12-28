@@ -107,7 +107,7 @@ fun GestureSurface(enabled: Boolean, gestures: Boolean, controls: Boolean, tap: 
         AnimatedVisibility(visible, Modifier.align(if (volume) androidx.compose.ui.AbsoluteAlignment.CenterRight else androidx.compose.ui.AbsoluteAlignment.CenterLeft)
             .padding(horizontal = 38.dp), enter = fadeIn(), exit = fadeOut()) {
             val fill by animateFloatAsState(value, tween(120), label = "level")
-            Column(Modifier.background(Color.Black.copy(.82f), Cinema.corner).padding(10.dp),
+            Column(Modifier.background(Color.Black.copy(.82f), Cinema.corner).padding(14.dp),
                 horizontalAlignment = Alignment.CenterHorizontally) {
                 Icon(if (volume) Icons.Default.VolumeUp else Icons.Default.Brightness6,
                     stringResource(if (volume) R.string.volume else R.string.brightness), tint = Color.White)
@@ -136,13 +136,13 @@ fun Timeline(position: Long, duration: Long, buffered: Long, seeking: Boolean,
             val latestCommit by rememberUpdatedState(commit)
             Slider(value = fraction, enabled = duration > 0,
                 onValueChange = { preview((it * total).toLong()) }, onValueChangeFinished = commit,
-                thumb = { Box(Modifier.size(16.dp).background(Color.White, Cinema.corner)) },
+                thumb = { Box(Modifier.size(16.dp).background(tint, Cinema.corner)) },
                 track = {
                     Canvas(Modifier.fillMaxWidth().height(6.dp)) {
                         fun line(end: Float, color: Color) {
                             drawLine(color, Offset(0f, center.y), Offset(end * size.width, center.y), size.height, StrokeCap.Round)
                         }
-                        line(1f, Color.DarkGray)
+                        line(1f, Color.White.copy(.22f))
                         line(buffer, Color.LightGray)
                         line(fraction, tint)
                     }
