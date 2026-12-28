@@ -56,7 +56,17 @@ fun FilmexMovieCard(movie: Movie, onClick: () -> Unit) {
 fun HomeScreen(films: MoviesViewModel, shows: SeriesViewModel, nav: NavController) {
     val context = LocalContext.current
     val movies = films.movies
-    val series = remember(shows.series) { shows.series.map { it.toMovie() } }
+    val originals = shows.series
+    val series = remember(originals) { originals.map { it.toMovie() } }
+    fun open(m: Movie, show: Boolean = false) {
+        if (show) {
+            val entry = originals.firstOrNull { it.id == m.id } ?: return
+            StorageUtils.saveSeriesToFile(context, entry)
+        } else {
+            StorageUtils.saveMovieToFile(context, m)
+        }
+        nav.navigate(if (show) "single_series/${m.id}" else "single_movie/${m.id}")
+    }
     val featured = remember(movies) { movies.take(6) }
     val favorites = remember { StorageUtils.loadAllFavorites(context) }
     val posterWidth = if (DeviceUtils.isTv(context)) 178.dp else 142.dp
@@ -82,7 +92,7 @@ fun HomeScreen(films: MoviesViewModel, shows: SeriesViewModel, nav: NavControlle
                             maxLines = 2, overflow = TextOverflow.Ellipsis)
                         Text((m.genres.take(2).map { it.title } + listOfNotNull(m.year.takeIf { it > 0 }?.toString()))
                             .joinToString(" • "), color = Color.White, maxLines = 1)
-                        FilmexButton(stringResource(R.string.details)) { nav.navigate("single_movie/${m.id}") }
+                        FilmexButton(stringResource(R.string.details)) { open(m) }
                     }
                     Text("${i+1} / ${featured.size}", Modifier.align(Alignment.TopEnd).padding(16.dp), color = Color.White)
                 }
@@ -104,7 +114,10 @@ fun HomeScreen(films: MoviesViewModel, shows: SeriesViewModel, nav: NavControlle
             FilmexSectionHeader(stringResource(R.string.favorites))
             LazyRow(contentPadding = PaddingValues(horizontal = Cinema.gutter), horizontalArrangement = Arrangement.spacedBy(Cinema.gap)) {
                 items(favorites) { f ->
-                    OutlinedButton(onClick = { nav.navigate("single_${f.type}/${f.id}") }) { Text(f.title) }
+                    OutlinedButton(onClick = {
+                        StorageUtils.saveFavoriteToDatabase(context, f)
+                        nav.navigate("single_${f.type}/${f.id}")
+                    }) { Text(f.title) }
                 }
             }
         }
@@ -121,7 +134,7 @@ fun HomeScreen(films: MoviesViewModel, shows: SeriesViewModel, nav: NavControlle
                     items(list.take(20)) { m ->
                         Box(Modifier.width(posterWidth)) {
                             FilmexMovieCard(m) {
-                                nav.navigate(if (title == R.string.series) "single_series/${m.id}" else "single_movie/${m.id}")
+                                open(m, title == R.string.series)
                             }
                         }
                     }
