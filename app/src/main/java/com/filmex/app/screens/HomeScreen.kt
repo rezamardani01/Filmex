@@ -1,5 +1,7 @@
 package com.filmex.app.screens
 
+import com.filmex.app.data.model.FilterType
+import com.filmex.app.utils.LanguageUtils.digits
 import androidx.compose.animation.*
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.foundation.*
@@ -32,8 +34,9 @@ import com.filmex.app.ui.movies.MoviesViewModel
 import com.filmex.app.ui.series.SeriesViewModel
 import com.filmex.app.utils.DeviceUtils
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun HomeScreen(films: MoviesViewModel, shows: SeriesViewModel, nav: NavController, countries: List<com.filmex.app.data.model.Country>) {
+fun HomeScreen(films: MoviesViewModel, shows: SeriesViewModel, nav: NavController, countries: List<com.filmex.app.data.model.Country>, book: ShelfBook) {
     val context = LocalContext.current
     val movies = films.movies
     val originals = shows.series
@@ -53,7 +56,21 @@ fun HomeScreen(films: MoviesViewModel, shows: SeriesViewModel, nav: NavControlle
             StorageUtils.loadAllFavorites(context)
         }
     }
-    val posterWidth = if (DeviceUtils.isTv(context)) Cinema.tvPoster else Cinema.poster
+    val year = java.util.Calendar.getInstance().get(java.util.Calendar.YEAR)
+    val shelves = listOf(
+        Shelf(stringResource(R.string.new_movies)),
+        Shelf(stringResource(R.string.new_shows), true),
+        Shelf(stringResource(R.string.top_movies), order = FilterType.BY_IMDB),
+        Shelf(stringResource(R.string.top_series), true, order = FilterType.BY_IMDB),
+        Shelf(stringResource(R.string.year_shelf, stringResource(R.string.movies), digits(year.toString())),
+            order = FilterType.BY_YEAR, year = year),
+        Shelf(stringResource(R.string.year_shelf, stringResource(R.string.series), digits(year.toString())),
+            true, order = FilterType.BY_YEAR, year = year)
+    ) + films.genres.distinctBy { it.id }.filter { it.id > 0 }.map { Shelf(it.title, genre = it.id) }
+    androidx.compose.material3.pulltorefresh.PullToRefreshBox(
+        isRefreshing = films.isLoading && movies.isNotEmpty(),
+        onRefresh = { book.refresh(); films.refresh(); shows.refresh() }
+    ) {
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
         item {
             FilmexTopBar { nav.navigate("search") }
@@ -114,30 +131,17 @@ fun HomeScreen(films: MoviesViewModel, shows: SeriesViewModel, nav: NavControlle
             }
         }
         if (shows.errorMessage != null && series.isEmpty()) item { FilmexErrorState { shows.retry() } }
-        items(listOf(R.string.movies, R.string.series, R.string.top_rated)) { title ->
-            val list = when (title) {
-                R.string.movies -> movies
-                R.string.series -> series
-                else -> remember(movies) { movies.filter { it.imdb in 0.1..10.0 }.sortedByDescending { it.imdb }.take(12) }
+        itemsIndexed(shelves, key = { index, shelf -> "shelf-$index-${shelf.genre}" }) { index, shelf ->
+            val seed = when {
+                index == 0 && films.selectedGenreId == 0 && films.selectedFilterType == FilterType.DEFAULT && films.currentPage == 0 ->
+                    if (films.isLoading) emptyList() else movies
+                index == 1 && shows.selectedGenreId == 0 && shows.selectedFilterType == FilterType.DEFAULT && shows.currentPage == 0 ->
+                    if (shows.isLoading) emptyList() else series
+                else -> null
             }
-            if (list.isNotEmpty()) {
-                val label = when {
-                    title == R.string.movies && films.selectedFilterType == com.filmex.app.data.model.FilterType.DEFAULT -> R.string.new_movies
-                    title == R.string.series && shows.selectedFilterType == com.filmex.app.data.model.FilterType.DEFAULT -> R.string.new_shows
-                    else -> title
-                }
-                FilmexSectionHeader(stringResource(label))
-                LazyRow(contentPadding = PaddingValues(horizontal = Cinema.gutter), horizontalArrangement = Arrangement.spacedBy(Cinema.gap)) {
-                    items(list.take(20)) { m ->
-                        Box(Modifier.width(posterWidth)) {
-                            FilmexContentCard(m, compact = true) {
-                                open(m, title == R.string.series)
-                            }
-                        }
-                    }
-                }
-            }
+            ShelfRow(shelf, book, nav, seed)
         }
+    }
     }
 }
 

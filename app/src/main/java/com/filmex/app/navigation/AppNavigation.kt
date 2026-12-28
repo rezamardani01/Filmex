@@ -38,6 +38,7 @@ fun AppNavigation(
     onFontSettingsChanged: (FontSettings) -> Unit = {} // Add this parameter
 ) {
     // Create ViewModels here to preserve their state across navigation
+    val book = viewModel<com.filmex.app.screens.ShelfBook>()
     val moviesViewModel = viewModel<MoviesViewModel>()
     val seriesViewModel = viewModel<SeriesViewModel>()
     val searchViewModel = viewModel<SearchViewModel>()
@@ -64,7 +65,17 @@ fun AppNavigation(
         }
         
         composable(route = AppScreens.Home.route) {
-            com.filmex.app.screens.HomeScreen(moviesViewModel, seriesViewModel, navController, searchViewModel.countries)
+            com.filmex.app.screens.HomeScreen(moviesViewModel, seriesViewModel, navController, searchViewModel.countries, book)
+        }
+        composable("collection") { entry ->
+            val key = androidx.compose.runtime.remember(entry) {
+                entry.savedStateHandle.get<com.filmex.app.screens.Shelf>("shelf")
+                    ?: navController.previousBackStackEntry?.savedStateHandle?.get<com.filmex.app.screens.Shelf>("shelf")
+            }
+            if (key != null) {
+                entry.savedStateHandle["shelf"] = key
+                com.filmex.app.screens.CollectionScreen(key, book, navController)
+            }
         }
         composable(route = AppScreens.Movies.route) {
             MoviesScreen(viewModel = moviesViewModel, navController = navController)

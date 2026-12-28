@@ -235,4 +235,11 @@
     <string name="ascending">نام صعودی</string>
     <string name="descending">نام نزولی</string>
     <string name="next_page">نمایش بیشتر</string>
+    <string name="see_all">مشاهده همه</string>
+    <string name="top_movies">فیلم‌های برتر IMDb</string>
+    <string name="top_series">سریال‌های برتر IMDb</string>
+    <string name="year_shelf">%1$s سال %2$s</string>
+    <string name="retry_shelf">دریافت «%1$s» انجام نشد</string>
+    <string name="shelf_title">مجموعه</string>
+    <string name="no_more">پایان مجموعه</string>
 </resources>

@@ -1,0 +1,172 @@
+package com.filmex.app.screens
+
+import androidx.compose.animation.*
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import coil.compose.AsyncImage
+import com.filmex.app.R
+import com.filmex.app.components.*
+import com.filmex.app.utils.StorageUtils
+
+import androidx.compose.animation.core.*
+import androidx.compose.foundation.interaction.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.sp
+import com.filmex.app.data.model.*
+import com.filmex.app.utils.LanguageUtils.digits
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.lifecycle.ViewModel
+import androidx.navigation.NavController
+import com.filmex.app.data.repository.MovieRepository
+import com.filmex.app.data.repository.SeriesRepository
+import kotlinx.coroutines.*
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
+
+data class Shelf(val title: String, val shows: Boolean = false, val genre: Int = 0,
+    val order: FilterType = FilterType.DEFAULT, val year: Int = 0) : java.io.Serializable
+
+data class Page(val entries: List<Movie> = emptyList(), val next: Int = 0,
+    val busy: Boolean = false, val failed: Boolean = false, val end: Boolean = false)
+
+class ShelfBook : ViewModel() {
+    private val slots = Semaphore(2)
+    private val movies = MovieRepository()
+    private val series = SeriesRepository()
+    private val pages = mutableStateMapOf<Shelf, Page>()
+    var generation by mutableIntStateOf(0)
+        private set
+
+    operator fun get(key: Shelf) = pages[key] ?: Page()
+
+    fun refresh() {
+        pages.clear()
+        generation++
+    }
+
+    suspend fun load(key: Shelf, more: Boolean = false, seed: List<Movie>? = null) {
+        val old = get(key)
+        if (old.busy || old.end || (!more && old.next > 0)) return
+        val token = generation
+        pages[key] = old.copy(busy = true, failed = false)
+        try {
+            val result = seed ?: slots.withPermit {
+                if (key.shows) series.getSeries(old.next, key.genre, key.order).map { it.toMovie() }
+                else movies.getMovies(old.next, key.genre, key.order)
+            }
+            currentCoroutineContext().ensureActive()
+            if (token != generation) return
+            val entries = (old.entries + result.filter {
+                it.title.isNotBlank() && (key.year == 0 || it.year == key.year) &&
+                    (key.order != FilterType.BY_IMDB || it.imdb in 0.1..10.0)
+            }).distinctBy { it.id }
+            pages[key] = Page(entries, old.next + 1, end = result.isEmpty() || entries.size == old.entries.size)
+        } catch (error: Exception) {
+            if (token == generation) pages[key] = old.copy(failed = currentCoroutineContext().isActive)
+            currentCoroutineContext().ensureActive()
+        }
+    }
+}
+
+private fun openEntry(context: android.content.Context, nav: NavController, entry: Movie, show: Boolean) {
+    if (show) {
+        with(entry) {
+            StorageUtils.saveSeriesToFile(context, Series(id, type, title, description, year, imdb,
+                rating, duration, image, cover, genres, country))
+        }
+    } else StorageUtils.saveMovieToFile(context, entry)
+    nav.navigate(if (show) "single_series/${entry.id}" else "single_movie/${entry.id}")
+}
+
+@Composable
+fun ShelfRow(key: Shelf, book: ShelfBook, nav: NavController, seed: List<Movie>? = null) {
+    val page = book[key]
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    LaunchedEffect(key, book.generation, seed != null) {
+        if (seed == null || seed.isNotEmpty()) book.load(key, seed = seed)
+    }
+    when {
+        page.failed -> Row(Modifier.fillMaxWidth().padding(horizontal = Cinema.gutter),
+            verticalAlignment = Alignment.CenterVertically) {
+            Text(stringResource(R.string.retry_shelf, key.title), Modifier.weight(1f))
+            TextButton(onClick = { scope.launch { book.load(key) } }) { Text(stringResource(R.string.ui_retry)) }
+        }
+        page.busy -> Row(Modifier.fillMaxWidth().padding(Cinema.gutter), horizontalArrangement = Arrangement.spacedBy(Cinema.gap)) {
+            repeat(3) { Box(Modifier.weight(1f)) { FilmexSkeleton() } }
+        }
+        page.entries.isNotEmpty() -> {
+            Row(Modifier.fillMaxWidth().padding(horizontal = Cinema.gutter), verticalAlignment = Alignment.CenterVertically) {
+                Text(key.title, Modifier.weight(1f), style = MaterialTheme.typography.titleLarge)
+                TextButton(onClick = {
+                    nav.currentBackStackEntry?.savedStateHandle?.set("shelf", key)
+                    nav.navigate("collection")
+                }) {
+                    Text(stringResource(R.string.see_all))
+                    Icon(Icons.AutoMirrored.Filled.ArrowForward, null, Modifier.size(16.dp))
+                }
+            }
+            LazyRow(contentPadding = PaddingValues(horizontal = Cinema.gutter),
+                horizontalArrangement = Arrangement.spacedBy(Cinema.gap)) {
+                items(page.entries.take(12), key = { it.id }) { entry ->
+                    Box(Modifier.width(if (com.filmex.app.utils.DeviceUtils.isTv(context)) Cinema.tvPoster else Cinema.poster)) {
+                        FilmexContentCard(entry, compact = true) { openEntry(context, nav, entry, key.shows) }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun CollectionScreen(key: Shelf, book: ShelfBook, nav: NavController) {
+    val page = book[key]
+    val scope = rememberCoroutineScope()
+    val context = LocalContext.current
+    var filter by rememberSaveable { mutableStateOf(Refinement()) }
+    val matches = remember(page.entries, filter) { filter.filter(page.entries) }
+    LaunchedEffect(key) { book.load(key) }
+    Column(Modifier.fillMaxSize().padding(horizontal = Cinema.gutter)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            FilmexIconButton(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.ui_back)) { nav.popBackStack() }
+            FilmexSectionHeader(key.title)
+        }
+        FilterPanel(page.entries, matches.size, filter) { filter = it }
+        LazyVerticalGrid(GridCells.Adaptive(136.dp), Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(Cinema.gap), horizontalArrangement = Arrangement.spacedBy(Cinema.gap)) {
+            items(matches, key = { it.id }) { movie ->
+                FilmexContentCard(movie) { openEntry(context, nav, movie, key.shows) }
+            }
+        }
+        when {
+            page.busy -> FilmexLoading()
+            page.failed -> FilmexErrorState { scope.launch { book.load(key, more = true) } }
+            !page.end -> TextButton(onClick = { scope.launch { book.load(key, more = true) } },
+                modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.next_page)) }
+            matches.isEmpty() -> FilmexEmptyState()
+        }
+    }
+}
