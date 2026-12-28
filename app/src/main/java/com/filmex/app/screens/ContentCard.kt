@@ -47,9 +47,8 @@ fun FilmexContentCard(movie: Movie, compact: Boolean = false, onClick: () -> Uni
     val poster = remember(movie.image, context) {
         ImageRequest.Builder(context).data(movie.image).crossfade(Cinema.motion).build()
     }
-    Column(Modifier.fillMaxWidth().cinemaTap(onClick).clip(Cinema.corner)
-        .background(MaterialTheme.colorScheme.surface)) {
-        Box {
+    Column(Modifier.fillMaxWidth().cinemaTap(onClick)) {
+        Box(Modifier.clip(Cinema.corner)) {
             AsyncImage(poster, null, Modifier.fillMaxWidth().aspectRatio(2f / 3),
                 error = painterResource(R.drawable.poster_stub), contentScale = ContentScale.Crop)
             Box(Modifier.matchParentSize().background(Brush.verticalGradient(
@@ -65,8 +64,8 @@ fun FilmexContentCard(movie: Movie, compact: Boolean = false, onClick: () -> Uni
                     style = MaterialTheme.typography.labelSmall)
             }
         }
-        Column(Modifier.padding(9.dp)) {
-            Text(movie.title, maxLines = 2, minLines = 2, overflow = TextOverflow.Ellipsis,
+        Column(Modifier.padding(vertical = 6.dp)) {
+            Text(movie.title, maxLines = 2, minLines = 1, overflow = TextOverflow.Ellipsis,
                 style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
             val info = remember(movie, compact) {
                 (movie.genres.take(if (compact) 1 else 2).map { it.title } +

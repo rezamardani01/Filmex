@@ -37,7 +37,10 @@ fun FilmexButton(label: String, action: () -> Unit) {
 
 @Composable
 fun FilmexSectionHeader(title: String) {
-    Text(title, Modifier.padding(horizontal = Cinema.gutter, vertical = 10.dp), style = MaterialTheme.typography.titleLarge)
+    Row(Modifier.padding(horizontal = Cinema.gutter, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+        Surface(Modifier.width(3.dp).height(18.dp), color = MaterialTheme.colorScheme.primary, shape = Cinema.corner) {}
+        Text(title, Modifier.padding(start = 9.dp), style = MaterialTheme.typography.titleLarge)
+    }
 }
 
 @Composable
@@ -90,14 +93,17 @@ fun FilmexTopBar(onSearch: () -> Unit) {
 
 @Composable
 fun FilmexFilterChip(label: String, selected: Boolean, onClick: () -> Unit) {
-    FilterChip(selected = selected, onClick = onClick, label = { Text(label, maxLines = 1) },
-        shape = Cinema.corner)
+    val tint = androidx.compose.animation.animateColorAsState(
+        if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant, label = "filter")
+    Surface(onClick = onClick, color = tint.value, shape = Cinema.corner) {
+        Text(label, Modifier.padding(horizontal = 13.dp, vertical = 9.dp), style = MaterialTheme.typography.labelLarge)
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun FilmexBottomSheet(title: String, dismiss: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
-    ModalBottomSheet(onDismissRequest = dismiss, containerColor = MaterialTheme.colorScheme.surface) {
+    ModalBottomSheet(onDismissRequest = dismiss, shape = androidx.compose.foundation.shape.RoundedCornerShape(topStart = 22.dp, topEnd = 22.dp), containerColor = MaterialTheme.colorScheme.surface) {
         FilmexSectionHeader(title)
         Column(Modifier.fillMaxWidth().padding(horizontal = Cinema.gutter).navigationBarsPadding(), content = content)
     }
@@ -106,6 +112,7 @@ fun FilmexBottomSheet(title: String, dismiss: () -> Unit, content: @Composable C
 @Composable
 fun FilmexDialog(title: String, body: String, dismiss: () -> Unit, confirm: () -> Unit) {
     AlertDialog(
+        shape = Cinema.corner, containerColor = MaterialTheme.colorScheme.surface,
         onDismissRequest = dismiss, title = { Text(title) }, text = { Text(body) },
         confirmButton = { FilmexButton(stringResource(R.string.ui_remove), confirm) },
         dismissButton = { TextButton(onClick = dismiss) { Text(stringResource(R.string.ui_cancel)) } }

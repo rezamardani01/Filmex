@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -37,6 +38,7 @@ import com.filmex.app.data.model.Genre
 
 @Composable
 fun GenreFilterSection(
+    title: Int, search: () -> Unit,
     genres: List<Genre>,
     selectedGenreId: Int,
     selectedFilterType: FilterType,
@@ -48,13 +50,13 @@ fun GenreFilterSection(
             .fillMaxWidth()
             .padding(vertical = 8.dp)
     ) {
-        Text(
-            text = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_filters),
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Bold,
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
-        )
-        
+        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(androidx.compose.ui.res.stringResource(title), Modifier.weight(1f),
+                style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+            androidx.compose.material3.IconButton(onClick = search) {
+                Icon(Icons.Default.Search, androidx.compose.ui.res.stringResource(com.filmex.app.R.string.search))
+            }
+        }
         // Filter row with filter type on left and genre selector on right
         Row(
             modifier = Modifier
@@ -89,11 +91,11 @@ fun FilterTypeSelector(
     Card(
         modifier = Modifier
             .width(150.dp)
-            .height(36.dp)
+            .height(44.dp)
             .clickable { expanded = true },
-        shape = RoundedCornerShape(18.dp),
+        shape = RoundedCornerShape(12.dp),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.primary
+            containerColor = MaterialTheme.colorScheme.surfaceVariant
         ),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
@@ -113,13 +115,13 @@ fun FilterTypeSelector(
                         FilterType.BY_IMDB -> "امتیاز IMDb"
                     },
                     style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onPrimary,
+                    color = MaterialTheme.colorScheme.onSurface,
                     fontWeight = FontWeight.Bold
                 )
                 Icon(
                     imageVector = Icons.Default.ArrowDropDown,
                     contentDescription = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_filter_options),
-                    tint = MaterialTheme.colorScheme.onPrimary,
+                    tint = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.height(16.dp)
                 )
             }
@@ -172,11 +174,11 @@ fun GenreSelector(
     Card(
         modifier = Modifier
             .width(150.dp)
-            .height(36.dp)
+            .height(44.dp)
             .clickable { expanded = true },
-        shape = RoundedCornerShape(18.dp),
+        shape = RoundedCornerShape(12.dp),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.secondary
+            containerColor = MaterialTheme.colorScheme.surfaceVariant
         ),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
@@ -192,13 +194,13 @@ fun GenreSelector(
                 Text(
                     text = selectedGenreTitle,
                     style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSecondary,
+                    color = MaterialTheme.colorScheme.onSurface,
                     fontWeight = FontWeight.Bold
                 )
                 Icon(
                     imageVector = Icons.Default.ArrowDropDown,
                     contentDescription = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_genre_options),
-                    tint = MaterialTheme.colorScheme.onSecondary,
+                    tint = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.height(16.dp)
                 )
             }

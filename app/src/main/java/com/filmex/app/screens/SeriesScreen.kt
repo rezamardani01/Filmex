@@ -88,6 +88,7 @@ fun SeriesScreen(
     Column(modifier = Modifier.fillMaxSize()) {
         // Genre filter section
         GenreFilterSection(
+            title = com.filmex.app.R.string.series, search = { navController?.navigate("search") { launchSingleTop = true } },
             genres = genres,
             selectedGenreId = selectedGenreId,
             selectedFilterType = selectedFilterType,
