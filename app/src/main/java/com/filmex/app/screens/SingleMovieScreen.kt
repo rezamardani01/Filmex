@@ -191,7 +191,7 @@ fun MovieDetailsContent(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .heightIn(min = 332.dp, max = 480.dp).aspectRatio(1.45f)
+                .heightIn(min = 274.dp, max = 480.dp).aspectRatio(1.45f)
         ) {
             // Background cover image (blurred)
             Image(
@@ -243,7 +243,7 @@ fun MovieDetailsContent(
                     ),
                     contentDescription = movie.title,
                     modifier = Modifier
-                        .height(200.dp)
+                        .height(150.dp)
                         .clip(RoundedCornerShape(8.dp))
                         .clickable { showImageDialog = true },
                     contentScale = ContentScale.Fit
@@ -441,8 +441,7 @@ fun MovieDetailsContent(
         }
         Metadata(movie)
 
-        Story(movie.description)
-        InlinePreview(movie.trailer)
+        InlinePreview(movie.trailer, movie.cover.ifBlank { movie.image })
 
         // Sources/Quality options
         if (movie.sources.isNotEmpty()) {

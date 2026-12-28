@@ -456,7 +456,7 @@ fun SeriesDetailsContent(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .heightIn(min = 332.dp, max = 480.dp).aspectRatio(1.45f)
+                    .heightIn(min = 274.dp, max = 480.dp).aspectRatio(1.45f)
             ) {
                 // Background cover image (blurred)
                 Image(
@@ -508,7 +508,7 @@ fun SeriesDetailsContent(
                         ),
                         contentDescription = series.title,
                         modifier = Modifier
-                            .height(200.dp)
+                            .height(150.dp)
                             .clip(RoundedCornerShape(8.dp))
                             .clickable { showImageDialog = true },
                         contentScale = ContentScale.Fit
@@ -675,10 +675,9 @@ fun SeriesDetailsContent(
             }
         }
         
-        item { Metadata(series.toMovie()) }
+        item { Metadata(series.toMovie(), seasonsViewModel.seasons.size) }
 
-        item { Story(series.description) }
-        series.trailer?.let { url -> item { InlinePreview(url) } }
+        series.trailer?.let { url -> item { InlinePreview(url, series.cover.ifBlank { series.image }) } }
 
         if (seasonsViewModel.seasons.isNotEmpty()) {
             item {
@@ -696,6 +695,7 @@ fun SeriesDetailsContent(
             }
         }
         val season = seasonsViewModel.seasons.getOrNull(selectedSeasonIndex)
+        season?.trailer?.let { trailer -> item { InlinePreview(trailer, series.cover) } }
         when {
             seasonsViewModel.isLoading -> item { FilmexLoadingIndicator() }
             seasonsViewModel.errorMessage != null -> item {
@@ -715,7 +715,7 @@ fun SeriesDetailsContent(
                 if (season.episodes.isEmpty()) item { com.filmex.app.components.FilmexEmptyState() }
                 items(season.episodes.size, key = { index -> "${season.id}:${season.episodes[index].id}:$index" }) { index ->
                     val episode = season.episodes[index]
-                    InlinePreview(episode.trailer)
+                    InlinePreview(episode.trailer, episode.image.ifBlank { series.cover })
                     EpisodeItem(
                         progress = progress[season.id to episode.id],
                         number = index + 1,

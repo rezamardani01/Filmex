@@ -37,39 +37,43 @@ import androidx.compose.material.icons.filled.*
 import androidx.compose.ui.graphics.vector.ImageVector
 
 @Composable
-fun Metadata(entry: Movie) {
-    val facts = remember(entry) {
-        buildList<Pair<ImageVector, String>> {
-            if (entry.imdb in .1..10.0) add(Icons.Default.Star to digits(entry.imdb.toString()))
-            if (entry.year > 0) add(Icons.Default.DateRange to digits(entry.year.toString()))
-            entry.duration?.takeUnless { it.isBlank() || it == "null" }?.let { add(Icons.Default.Schedule to digits(it)) }
-            entry.country.filter { it.title.isNotBlank() }.forEach { add(Icons.Default.Flag to it.title) }
-            entry.genres.filter { it.title.isNotBlank() }.forEach { add(Icons.Default.Movie to it.title) }
-            entry.sources.map { it.quality }.distinct().filter { it.isNotBlank() }.forEach { add(Icons.Default.Hd to it) }
-        }
+fun Metadata(entry: Movie, seasons: Int = 0) {
+    val facts = remember(entry, seasons) {
+        buildList<Triple<ImageVector, Int, String>> {
+            fun fact(icon: ImageVector, label: Int, value: String?) {
+                value?.trim()?.takeUnless { it.isBlank() || it.lowercase() in listOf("null","unknown","n/a") }
+                    ?.let { add(Triple(icon, label, digits(it))) }
+            }
+            if (entry.imdb in .1..10.0) fact(Icons.Default.Star, R.string.score_label, entry.imdb.toString())
+            if (entry.year > 0) fact(Icons.Default.DateRange, R.string.years_label, entry.year.toString())
+            fact(Icons.Default.Schedule, R.string.runtime_label, entry.duration)
+            fact(Icons.Default.Flag, R.string.country, entry.country.joinToString("، ") { it.title })
+            fact(Icons.Default.Movie, R.string.genres_list, entry.genres.joinToString("، ") { it.title })
+            fact(Icons.Default.Hd, R.string.quality_label, entry.sources.map { it.quality }
+                .filter { it.isNotBlank() && it != "Unknown" }.distinct().joinToString(" • "))
+            if (seasons > 0) fact(Icons.Default.Layers, R.string.fx_seasons, seasons.toString())
+        }.chunked(2)
     }
-    if (facts.isEmpty()) return
-    LazyRow(contentPadding = PaddingValues(horizontal = Cinema.gutter, vertical = Cinema.gap),
-        horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-        items(facts) { (icon, value) ->
-            Surface(color = MaterialTheme.colorScheme.surfaceVariant, shape = RoundedCornerShape(12.dp)) {
-                Row(Modifier.padding(horizontal = 10.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Icon(icon, null, Modifier.size(16.dp), tint = MaterialTheme.colorScheme.primary)
-                    Spacer(Modifier.width(5.dp))
-                    Column {
-                        val label = when (icon) {
-                            Icons.Default.Star -> com.filmex.app.R.string.score_label
-                            Icons.Default.DateRange -> com.filmex.app.R.string.years_label
-                            Icons.Default.Schedule -> com.filmex.app.R.string.runtime_label
-                            Icons.Default.Flag -> com.filmex.app.R.string.country
-                            Icons.Default.Movie -> com.filmex.app.R.string.genres_list
-                            else -> com.filmex.app.R.string.quality_label
+    Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        facts.forEach { pair ->
+            Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                pair.forEach { (icon, label, value) ->
+                    Surface(Modifier.weight(1f).fillMaxHeight(), shape = RoundedCornerShape(12.dp),
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = .045f),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = .11f))) {
+                        Row(Modifier.heightIn(min = 66.dp).padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Icon(icon, null, Modifier.size(22.dp), tint = if (label == R.string.score_label)
+                                Color(0xFFFFCB44) else MaterialTheme.colorScheme.primary)
+                            Column(Modifier.padding(start = 9.dp)) {
+                                Text(stringResource(label), style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text(value, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                            }
                         }
-                        Text(androidx.compose.ui.res.stringResource(label), style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        Text(value, style = MaterialTheme.typography.titleSmall)
                     }
                 }
+                if (pair.size == 1) Spacer(Modifier.weight(1f))
             }
         }
     }

@@ -308,4 +308,23 @@
     <string name="preview_full">تمام‌صفحه</string>
     <string name="preview_exit">بازگشت</string>
     <string name="preview_error">پیش‌نمایش در دسترس نیست</string>
+    <string name="fx_seasons">تعداد فصل‌ها</string>
+    <string name="fx_trailer">تیزر</string>
+    <string name="fx_save">دانلود با فیلمکس</string>
+    <string name="fx_all">همه</string>
+    <string name="fx_count">%1$s اثر</string>
+    <string name="fx_sort">مرتب‌سازی</string>
+    <string name="fx_original">ترتیب ذخیره</string>
+    <string name="fx_rating">بالاترین امتیاز</string>
+    <string name="fx_recent">جدیدترین سال</string>
+    <string name="fx_groups">فهرست‌های من</string>
+    <string name="fx_space">مدیریت حافظه</string>
+    <string name="fx_history">سابقه تماشا</string>
+    <string name="fx_screen">نمایش</string>
+    <string name="fx_playback">پخش</string>
+    <string name="fx_changes">تغییرات نسخه</string>
+    <string name="fx_running">در حال دانلود</string>
+    <string name="fx_unsupported">دانلود داخلی فقط برای فایل مستقیم ویدئو با HTTPS، بدون فهرست پخش یا حفاظت محتوا در دسترس است.</string>
+    <string name="fx_duplicate">این فایل قبلاً به دانلودها اضافه شده است</string>
+    <string name="fx_permission">فقط در صورت داشتن مجوز ذخیرهٔ این اثر، دانلود کنید.</string>
 </resources>

@@ -42,7 +42,8 @@ data class Series(
 data class Season(
     val id: Int,
     val title: String,
-    val episodes: List<Episode>
+    val episodes: List<Episode>,
+    val trailer: String? = null
 )
 
 @Serializable

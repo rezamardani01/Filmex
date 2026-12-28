@@ -48,6 +48,7 @@ class SeasonsRepository : BaseRepository() {
     
     private fun parseSeason(seasonObj: JSONObject): Season {
         return Season(
+            trailer = seasonObj.videoPreview(),
             id = seasonObj.optInt("id", 0),
             title = seasonObj.optString("title", "Unknown Season"),
             episodes = try {
