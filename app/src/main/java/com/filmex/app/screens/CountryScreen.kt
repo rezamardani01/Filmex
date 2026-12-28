@@ -105,7 +105,7 @@ fun CountryScreen(
             IconButton(onClick = { navController?.popBackStack() }) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = "Back"
+                    contentDescription = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_back)
                 )
             }
             
@@ -123,7 +123,7 @@ fun CountryScreen(
                 IconButton(onClick = { filterMenuExpanded = true }) {
                     Icon(
                         imageVector = Icons.Default.FilterList,
-                        contentDescription = "Filter",
+                        contentDescription = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_filter),
                         modifier = Modifier.size(24.dp)
                     )
                 }
@@ -133,21 +133,21 @@ fun CountryScreen(
                     onDismissRequest = { filterMenuExpanded = false }
                 ) {
                     DropdownMenuItem(
-                        text = { Text("Default") },
+                        text = { Text(androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_default)) },
                         onClick = {
                             viewModel.selectFilterType(FilterType.DEFAULT)
                             filterMenuExpanded = false
                         }
                     )
                     DropdownMenuItem(
-                        text = { Text("By Year") },
+                        text = { Text(androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_by_year)) },
                         onClick = {
                             viewModel.selectFilterType(FilterType.BY_YEAR)
                             filterMenuExpanded = false
                         }
                     )
                     DropdownMenuItem(
-                        text = { Text("By IMDB") },
+                        text = { Text(androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_by_imdb)) },
                         onClick = {
                             viewModel.selectFilterType(FilterType.BY_IMDB)
                             filterMenuExpanded = false
@@ -216,7 +216,7 @@ fun CountryLoadingScreen() {
     ) {
         // Add a title while loading
         Text(
-            text = "Loading Content...",
+            text = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_loading_content),
             style = MaterialTheme.typography.headlineSmall,
             color = MaterialTheme.colorScheme.primary,
             modifier = Modifier.padding(16.dp),

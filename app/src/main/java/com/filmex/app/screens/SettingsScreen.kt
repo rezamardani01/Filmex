@@ -211,10 +211,10 @@ fun SettingsScreen(
         try {
             StorageUtils.clearAllWatchedEpisodes(context)
             watchedEpisodesCacheSize = 0L
-            Toast.makeText(context, "Watched episodes cache cleared", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, context.getString(com.filmex.app.R.string.message_watched_episodes_cache_cleared), Toast.LENGTH_SHORT).show()
         } catch (e: Exception) {
             Log.e("SettingsScreen", "Error clearing watched episodes", e)
-            Toast.makeText(context, "Error clearing cache", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, context.getString(com.filmex.app.R.string.message_error_clearing_cache), Toast.LENGTH_SHORT).show()
         }
     }
     
@@ -267,20 +267,20 @@ fun SettingsScreen(
                             latestVersionUrl = latestRelease.html_url
                             showUpdateDialog = true
                         } else {
-                            Toast.makeText(context, "App is up to date", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(context, context.getString(com.filmex.app.R.string.message_app_is_up_to_date), Toast.LENGTH_SHORT).show()
                         }
                     }
                 } else {
                     withContext(Dispatchers.Main) {
                         isCheckingUpdate = false
-                        Toast.makeText(context, "Unable to check for updates", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, context.getString(com.filmex.app.R.string.message_unable_to_check_for_updates), Toast.LENGTH_SHORT).show()
                     }
                 }
             } catch (e: Exception) {
-                Log.e("SettingsScreen", "Error checking for updates", e)
+                Log.e("SettingsScreen", context.getString(com.filmex.app.R.string.message_error_checking_for_updates), e)
                 withContext(Dispatchers.Main) {
                     isCheckingUpdate = false
-                    Toast.makeText(context, "Error checking for updates", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, context.getString(com.filmex.app.R.string.message_error_checking_for_updates), Toast.LENGTH_SHORT).show()
                 }
             }
         }
@@ -322,7 +322,7 @@ fun SettingsScreen(
                         ) {
                             Icon(
                                 imageVector = Icons.Default.Favorite,
-                                contentDescription = "Favorites",
+                                contentDescription = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_favorites),
                                 tint = MaterialTheme.colorScheme.primary
                             )
                         }
@@ -375,7 +375,7 @@ fun SettingsScreen(
                                 modifier = Modifier.size(24.dp)
                             )
                             Text(
-                                text = "Theme Settings",
+                                text = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_theme_settings),
                                 style = MaterialTheme.typography.titleLarge,
                                 modifier = Modifier
                                     .padding(start = 8.dp)
@@ -383,7 +383,7 @@ fun SettingsScreen(
                             )
                             Icon(
                                 imageVector = if (isExpanded) Icons.Default.ArrowDropUp else Icons.Default.ArrowDropDown,
-                                contentDescription = if (isExpanded) "Collapse" else "Expand",
+                                contentDescription = if (isExpanded) androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_collapse) else androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_expand),
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
@@ -392,14 +392,14 @@ fun SettingsScreen(
                             Column(modifier = Modifier.fillMaxWidth()) {
                                 // Theme Mode Section
                                 Text(
-                                    text = "Theme Mode",
+                                    text = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_theme_mode),
                                     style = MaterialTheme.typography.titleMedium,
                                     modifier = Modifier.padding(bottom = 8.dp)
                                 )
                                 
                                 ThemeModeOption(
                                     mode = ThemeMode.LIGHT,
-                                    label = "Light",
+                                    label = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_light),
                                     isSelected = themeSettings.themeMode == ThemeMode.LIGHT,
                                     onSelect = { mode ->
                                         val newSettings = themeSettings.copy(themeMode = mode)
@@ -409,7 +409,7 @@ fun SettingsScreen(
                                 
                                 ThemeModeOption(
                                     mode = ThemeMode.DARK,
-                                    label = "Dark",
+                                    label = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_dark),
                                     isSelected = themeSettings.themeMode == ThemeMode.DARK,
                                     onSelect = { mode ->
                                         val newSettings = themeSettings.copy(themeMode = mode)
@@ -419,7 +419,7 @@ fun SettingsScreen(
                                 
                                 ThemeModeOption(
                                     mode = ThemeMode.SYSTEM,
-                                    label = "System Default",
+                                    label = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_system_default),
                                     isSelected = themeSettings.themeMode == ThemeMode.SYSTEM,
                                     onSelect = { mode ->
                                         val newSettings = themeSettings.copy(themeMode = mode)
@@ -431,7 +431,7 @@ fun SettingsScreen(
                                 
                                 // Primary Color Section
                                 Text(
-                                    text = "Primary Color",
+                                    text = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_primary_color),
                                     style = MaterialTheme.typography.titleMedium,
                                     modifier = Modifier.padding(bottom = 12.dp)
                                 )
@@ -479,7 +479,7 @@ fun SettingsScreen(
                                                 val newSettings = themeSettings.copy(primaryColor = selectedColor)
                                                 updateThemeSettings(newSettings)
                                             },
-                                            label = "Default"
+                                            label = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_default)
                                         )
                                     }
                                 }
@@ -545,7 +545,7 @@ fun SettingsScreen(
                                 modifier = Modifier.size(24.dp)
                             )
                             Text(
-                                text = "Video Player Settings",
+                                text = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_video_player_settings),
                                 style = MaterialTheme.typography.titleLarge,
                                 modifier = Modifier
                                     .padding(start = 8.dp)
@@ -553,7 +553,7 @@ fun SettingsScreen(
                             )
                             Icon(
                                 imageVector = if (isExpanded) Icons.Default.ArrowDropUp else Icons.Default.ArrowDropDown,
-                                contentDescription = if (isExpanded) "Collapse" else "Expand",
+                                contentDescription = if (isExpanded) androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_collapse) else androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_expand),
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
@@ -561,7 +561,7 @@ fun SettingsScreen(
                         AnimatedVisibility(visible = isExpanded) {
                             Column(modifier = Modifier.fillMaxWidth()) {
                                 Text(
-                                    text = "Seek Time: ${videoPlayerSettings.seekTimeSeconds} seconds",
+                                    text = "زمان پرش • ${videoPlayerSettings.seekTimeSeconds} ثانیه",
                                     style = MaterialTheme.typography.bodyLarge,
                                     modifier = Modifier.padding(bottom = 8.dp)
                                 )
@@ -597,14 +597,14 @@ fun SettingsScreen(
                                 
                                 // Subtitle Settings Section
                                 Text(
-                                    text = "Subtitle Settings",
+                                    text = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_subtitle_settings),
                                     style = MaterialTheme.typography.titleMedium,
                                     modifier = Modifier.padding(bottom = 12.dp)
                                 )
                                 
                                 // Text color setting
                                 SubtitleColorSetting(
-                                    title = "Text Color",
+                                    title = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_text_color),
                                     currentColor = Color(subtitleSettings.textColor),
                                     onColorSelected = { color ->
                                         updateSubtitleSettings(subtitleSettings.copy(textColor = color.toArgb()))
@@ -616,7 +616,7 @@ fun SettingsScreen(
                                 
                                 // Border color setting (Background)
                                 SubtitleColorSetting(
-                                    title = "Background Color",
+                                    title = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_background_color),
                                     currentColor = Color(subtitleSettings.borderColor),
                                     onColorSelected = { color ->
                                         updateSubtitleSettings(subtitleSettings.copy(borderColor = color.toArgb()))
@@ -629,7 +629,7 @@ fun SettingsScreen(
                                 
                                 // Text size setting
                                 Text(
-                                    text = "Text Size: ${subtitleSettings.textSize.toInt()}sp",
+                                    text = "اندازهٔ متن • ${subtitleSettings.textSize.toInt()}sp",
                                     style = MaterialTheme.typography.bodyLarge,
                                     modifier = Modifier.padding(bottom = 8.dp)
                                 )
@@ -717,7 +717,7 @@ fun SettingsScreen(
                                 modifier = Modifier.size(24.dp)
                             )
                             Text(
-                                text = "Font Settings",
+                                text = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_font_settings),
                                 style = MaterialTheme.typography.titleLarge,
                                 modifier = Modifier
                                     .padding(start = 8.dp)
@@ -725,7 +725,7 @@ fun SettingsScreen(
                             )
                             Icon(
                                 imageVector = if (isExpanded) Icons.Default.ArrowDropUp else Icons.Default.ArrowDropDown,
-                                contentDescription = if (isExpanded) "Collapse" else "Expand",
+                                contentDescription = if (isExpanded) androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_collapse) else androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_expand),
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
@@ -733,14 +733,14 @@ fun SettingsScreen(
                         AnimatedVisibility(visible = isExpanded) {
                             Column(modifier = Modifier.fillMaxWidth()) {
                                 Text(
-                                    text = "Select Font",
+                                    text = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_select_font),
                                     style = MaterialTheme.typography.titleMedium,
                                     modifier = Modifier.padding(bottom = 12.dp)
                                 )
                                 
                                 FontOption(
                                     fontType = FontType.DEFAULT,
-                                    label = "System Default",
+                                    label = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_system_default),
                                     isSelected = fontSettings.fontType == FontType.DEFAULT,
                                     onSelect = { fontType ->
                                         val newSettings = fontSettings.copy(fontType = fontType)
@@ -750,7 +750,7 @@ fun SettingsScreen(
                                 
                                 FontOption(
                                     fontType = FontType.VAZIRMATN,
-                                    label = "Vazirmatn",
+                                    label = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_vazirmatn),
                                     isSelected = fontSettings.fontType == FontType.VAZIRMATN,
                                     onSelect = { fontType ->
                                         val newSettings = fontSettings.copy(fontType = fontType)
@@ -814,7 +814,7 @@ fun SettingsScreen(
                                 modifier = Modifier.size(24.dp)
                             )
                             Text(
-                                text = "Series Episodes Cache",
+                                text = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_series_episodes_cache),
                                 style = MaterialTheme.typography.titleLarge,
                                 modifier = Modifier
                                     .padding(start = 8.dp)
@@ -823,7 +823,7 @@ fun SettingsScreen(
                         }
                         
                         Text(
-                            text = "Cache size: ${if (watchedEpisodesCacheSize > 0) "${watchedEpisodesCacheSize} bytes" else "Empty"}",
+                            text = "حجم • ${if (watchedEpisodesCacheSize > 0) "${watchedEpisodesCacheSize} بایت" else "خالی"}",
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -831,7 +831,7 @@ fun SettingsScreen(
                         Spacer(modifier = Modifier.height(4.dp))
                         
                         Text(
-                            text = "Tap to clear all watched episode marks",
+                            text = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_tap_to_clear_all_watched_episode_marks),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -894,7 +894,7 @@ fun SettingsScreen(
                                 modifier = Modifier.size(24.dp)
                             )
                             Text(
-                                text = "About",
+                                text = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_about),
                                 style = MaterialTheme.typography.titleLarge,
                                 modifier = Modifier
                                     .padding(start = 8.dp)
@@ -903,7 +903,7 @@ fun SettingsScreen(
                         }
                         
                         Text(
-                            text = "Learn more about Filmex and its developer",
+                            text = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_learn_more_about_filmex_and_its_developer),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -972,7 +972,7 @@ fun SettingsScreen(
                                 modifier = Modifier.size(24.dp)
                             )
                             Text(
-                                text = "Check for Updates",
+                                text = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_check_for_updates),
                                 style = MaterialTheme.typography.titleLarge,
                                 modifier = Modifier
                                     .padding(start = 8.dp)
@@ -982,7 +982,7 @@ fun SettingsScreen(
                                 // Show loading indicator
                                 Icon(
                                     imageVector = Icons.Default.Refresh,
-                                    contentDescription = "Checking",
+                                    contentDescription = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_checking),
                                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                     modifier = Modifier
                                         .size(24.dp)
@@ -992,7 +992,7 @@ fun SettingsScreen(
                         }
                         
                         Text(
-                            text = "Check for the latest version of the app",
+                            text = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_check_for_the_latest_version_of_the_app),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -1054,7 +1054,7 @@ fun SettingsScreen(
                                 modifier = Modifier.size(24.dp)
                             )
                             Text(
-                                text = "Reset to Defaults",
+                                text = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_reset_to_defaults),
                                 style = MaterialTheme.typography.titleLarge,
                                 modifier = Modifier
                                     .padding(start = 8.dp)
@@ -1063,7 +1063,7 @@ fun SettingsScreen(
                         }
                         
                         Text(
-                            text = "Tap to reset all settings to default values",
+                            text = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_tap_to_reset_all_settings_to_default_values),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -1082,10 +1082,10 @@ fun SettingsScreen(
         AlertDialog(
             onDismissRequest = { showResetDialog = false },
             title = {
-                Text(text = "Reset Settings")
+                Text(text = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_reset_settings))
             },
             text = {
-                Text("Are you sure you want to reset all settings to their default values?")
+                Text(androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_are_you_sure_you_want_to_reset_all_settings_to_their_default_values))
             },
             confirmButton = {
                 TextButton(
@@ -1094,14 +1094,14 @@ fun SettingsScreen(
                         showResetDialog = false
                     }
                 ) {
-                    Text("Reset")
+                    Text(androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_reset))
                 }
             },
             dismissButton = {
                 TextButton(
                     onClick = { showResetDialog = false }
                 ) {
-                    Text("Cancel")
+                    Text(androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_cancel))
                 }
             }
         )
@@ -1112,10 +1112,10 @@ fun SettingsScreen(
         AlertDialog(
             onDismissRequest = { showClearWatchedEpisodesDialog = false },
             title = {
-                Text(text = "Clear Watched Episodes")
+                Text(text = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_clear_watched_episodes))
             },
             text = {
-                Text("Are you sure you want to clear all watched episode marks? This action cannot be undone.")
+                Text(androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_are_you_sure_you_want_to_clear_all_watched_episode_marks_this_action_cannot_be_undone))
             },
             confirmButton = {
                 TextButton(
@@ -1124,14 +1124,14 @@ fun SettingsScreen(
                         showClearWatchedEpisodesDialog = false
                     }
                 ) {
-                    Text("Clear All")
+                    Text(androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_clear_all))
                 }
             },
             dismissButton = {
                 TextButton(
                     onClick = { showClearWatchedEpisodesDialog = false }
                 ) {
-                    Text("Cancel")
+                    Text(androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_cancel))
                 }
             }
         )
@@ -1142,10 +1142,10 @@ fun SettingsScreen(
         AlertDialog(
             onDismissRequest = { showUpdateDialog = false },
             title = {
-                Text(text = "Update Available")
+                Text(text = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_update_available))
             },
             text = {
-                Text("A new version of the app is available. Would you like to download it now?")
+                Text(androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_a_new_version_of_the_app_is_available_would_you_like_to_download_it_now))
             },
             confirmButton = {
                 TextButton(
@@ -1155,14 +1155,14 @@ fun SettingsScreen(
                         showUpdateDialog = false
                     }
                 ) {
-                    Text("Download")
+                    Text(androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_download))
                 }
             },
             dismissButton = {
                 TextButton(
                     onClick = { showUpdateDialog = false }
                 ) {
-                    Text("Later")
+                    Text(androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_later))
                 }
             }
         )
@@ -1249,7 +1249,7 @@ fun ColorOption(
             if (isSelected) {
                 Icon(
                     imageVector = Icons.Default.Check,
-                    contentDescription = "Selected",
+                    contentDescription = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_selected),
                     tint = if (color == Color.White || color == Color.Yellow) Color.Black else Color.White,
                     modifier = Modifier.size(24.dp)
                 )
@@ -1295,7 +1295,7 @@ fun SubtitleColorSetting(
                         isSelected = currentColor == Color.Transparent,
                         onClick = { onColorSelected(Color.Transparent) },
                         showBorder = true,
-                        label = "Empty"
+                        label = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_empty)
                     )
                 }
                 
@@ -1305,7 +1305,7 @@ fun SubtitleColorSetting(
                         color = Color.Black.copy(alpha = 0.5f),
                         isSelected = currentColor == Color.Black.copy(alpha = 0.5f),
                         onClick = { onColorSelected(Color.Black.copy(alpha = 0.5f)) },
-                        label = "Glass"
+                        label = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_glass)
                     )
                 }
                 
@@ -1397,14 +1397,14 @@ fun ColorOptionButton(
             if (isSelected) {
                 Icon(
                     imageVector = Icons.Default.Check,
-                    contentDescription = "Selected",
+                    contentDescription = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_selected),
                     tint = if (color == Color.White || color == Color.Yellow) Color.Black else Color.White,
                     modifier = Modifier.size(16.dp)
                 )
             } else if (color == Color.Transparent && showBorder) {
                 Icon(
                     imageVector = Icons.Default.Brightness1,
-                    contentDescription = "No color",
+                    contentDescription = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_no_color),
                     tint = Color.White.copy(alpha = 0.5f),
                     modifier = Modifier.size(16.dp)
                 )

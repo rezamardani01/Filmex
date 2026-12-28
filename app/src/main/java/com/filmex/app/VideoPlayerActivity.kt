@@ -787,7 +787,7 @@ fun VideoPlayerScreen(
                 contentAlignment = Alignment.Center
             ) {
                 Text(
-                    text = "Initializing player...",
+                    text = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_initializing_player),
                     color = Color.White,
                     modifier = Modifier.padding(16.dp)
                 )
@@ -849,7 +849,7 @@ fun VideoPlayerScreen(
                 ) {
                     Icon(
                         imageVector = Icons.Default.Replay,
-                        contentDescription = "Rewind ${videoPlayerSettings.seekTimeSeconds} seconds",
+                        contentDescription = "بازگشت ${videoPlayerSettings.seekTimeSeconds} ثانیه",
                         tint = Color.White,
                         modifier = Modifier.size(64.dp)
                     )
@@ -875,7 +875,7 @@ fun VideoPlayerScreen(
                 ) {
                     Icon(
                         imageVector = Icons.Default.Forward,
-                        contentDescription = "Forward ${videoPlayerSettings.seekTimeSeconds} seconds",
+                        contentDescription = "جلو رفتن ${videoPlayerSettings.seekTimeSeconds} ثانیه",
                         tint = Color.White,
                         modifier = Modifier.size(64.dp)
                     )
@@ -921,7 +921,7 @@ fun VideoPlayerScreen(
                     ) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Back",
+                            contentDescription = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_back),
                             tint = Color.White
                         )
                     }
@@ -945,7 +945,7 @@ fun VideoPlayerScreen(
                     ) {
                         Icon(
                             imageVector = Icons.Default.Settings,
-                            contentDescription = "Settings",
+                            contentDescription = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_settings),
                             tint = Color.White
                         )
                     }
@@ -969,7 +969,7 @@ fun VideoPlayerScreen(
                     ) {
                         Icon(
                             imageVector = if (isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
-                            contentDescription = if (isPlaying) "Pause" else "Play",
+                            contentDescription = if (isPlaying) androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_pause) else androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_play),
                             tint = Color.White,
                             modifier = Modifier.size(32.dp)
                         )
@@ -1091,7 +1091,7 @@ fun VideoPlayerScreen(
                                 ) {
                                     Icon(
                                         imageVector = Icons.Default.Speed,
-                                        contentDescription = "Playback speed",
+                                        contentDescription = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_playback_speed),
                                         tint = Color.White,
                                         modifier = Modifier.size(20.dp)
                                     )
@@ -1133,7 +1133,7 @@ fun VideoPlayerScreen(
                             
                             // Normal speed button
                             Text(
-                                text = "Normal",
+                                text = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_normal),
                                 color = if (playbackSpeed == 1.0f) MaterialTheme.colorScheme.primary else Color.White,
                                 style = MaterialTheme.typography.bodySmall,
                                 fontWeight = if (playbackSpeed == 1.0f) FontWeight.Bold else FontWeight.Normal,
@@ -1185,33 +1185,34 @@ fun TrackSelectionDialog(
     var showSubtitleDropdown by remember { mutableStateOf(false) }
     
     // Current selections
-    val currentAudioSelection = remember(audioTrackGroups) {
+    val noneLabel = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_none)
+    val currentAudioSelection = remember(audioTrackGroups, noneLabel) {
         audioTrackGroups.firstOrNull { it.isSelected }?.let { group ->
             (0 until group.length).firstOrNull { group.isTrackSelected(it) }?.let { index ->
                 val format = group.getTrackFormat(index)
                 format.language?.let { 
-                    if (it.isNotEmpty()) it else format.label ?: "Track $index"
-                } ?: format.label ?: "Track $index"
+                    if (it.isNotEmpty()) it else format.label ?: "صدای $index"
+                } ?: format.label ?: "صدای $index"
             }
-        } ?: "None"
+        } ?: noneLabel
     }
     
-    val currentSubtitleSelection = remember(textTrackGroups) {
+    val currentSubtitleSelection = remember(textTrackGroups, noneLabel) {
         textTrackGroups.firstOrNull { it.isSelected }?.let { group ->
             (0 until group.length).firstOrNull { group.isTrackSelected(it) }?.let { index ->
                 val format = group.getTrackFormat(index)
                 format.language?.let { 
-                    if (it.isNotEmpty()) it else format.label ?: "Subtitle $index"
-                } ?: format.label ?: "Subtitle $index"
+                    if (it.isNotEmpty()) it else format.label ?: "زیرنویس $index"
+                } ?: format.label ?: "زیرنویس $index"
             }
-        } ?: "None"
+        } ?: noneLabel
     }
     
     AlertDialog(
         onDismissRequest = onDismiss,
         title = {
             Text(
-                text = "Track Selection",
+                text = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_track_selection),
                 style = MaterialTheme.typography.headlineSmall,
                 color = MaterialTheme.colorScheme.onSurface
             )
@@ -1225,7 +1226,7 @@ fun TrackSelectionDialog(
                 // Audio track selection
                 if (audioTrackGroups.isNotEmpty()) {
                     Text(
-                        text = "Audio Tracks",
+                        text = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_audio_tracks),
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.padding(bottom = 8.dp)
@@ -1254,7 +1255,7 @@ fun TrackSelectionDialog(
                             )
                             Icon(
                                 imageVector = Icons.Default.ArrowDropDown,
-                                contentDescription = "Expand audio tracks",
+                                contentDescription = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_expand_audio_tracks),
                                 tint = MaterialTheme.colorScheme.onSurface
                             )
                         }
@@ -1268,7 +1269,7 @@ fun TrackSelectionDialog(
                             DropdownMenuItem(
                                 text = {
                                     Text(
-                                        text = "None",
+                                        text = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_none),
                                         style = MaterialTheme.typography.bodyMedium,
                                         color = MaterialTheme.colorScheme.onSurface
                                     )
@@ -1320,7 +1321,7 @@ fun TrackSelectionDialog(
                 // Subtitle track selection
                 if (textTrackGroups.isNotEmpty()) {
                     Text(
-                        text = "Subtitles",
+                        text = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_subtitles),
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.padding(bottom = 8.dp)
@@ -1349,7 +1350,7 @@ fun TrackSelectionDialog(
                             )
                             Icon(
                                 imageVector = Icons.Default.ArrowDropDown,
-                                contentDescription = "Expand subtitle tracks",
+                                contentDescription = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_expand_subtitle_tracks),
                                 tint = MaterialTheme.colorScheme.onSurface
                             )
                         }
@@ -1363,7 +1364,7 @@ fun TrackSelectionDialog(
                             DropdownMenuItem(
                                 text = {
                                     Text(
-                                        text = "None",
+                                        text = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_none),
                                         style = MaterialTheme.typography.bodyMedium,
                                         color = MaterialTheme.colorScheme.onSurface
                                     )
@@ -1410,7 +1411,7 @@ fun TrackSelectionDialog(
                     }
                 } else {
                     Text(
-                        text = "No subtitles available",
+                        text = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_no_subtitles_available),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -1419,7 +1420,7 @@ fun TrackSelectionDialog(
         },
         confirmButton = {
             TextButton(onClick = onDismiss) {
-                Text("Close", color = MaterialTheme.colorScheme.primary)
+                Text(androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_close), color = MaterialTheme.colorScheme.primary)
             }
         }
     )

@@ -46,7 +46,7 @@ fun GenreFilterSection(
             .padding(vertical = 8.dp)
     ) {
         Text(
-            text = "Filters",
+            text = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_filters),
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.Bold,
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
@@ -104,9 +104,9 @@ fun FilterTypeSelector(
             ) {
                 Text(
                     text = when (selectedFilterType) {
-                        FilterType.DEFAULT -> "Sort: Default"
-                        FilterType.BY_YEAR -> "Sort: By Year"
-                        FilterType.BY_IMDB -> "Sort: By IMDB"
+                        FilterType.DEFAULT -> "پیش‌فرض"
+                        FilterType.BY_YEAR -> "سال انتشار"
+                        FilterType.BY_IMDB -> "امتیاز IMDb"
                     },
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onPrimary,
@@ -114,7 +114,7 @@ fun FilterTypeSelector(
                 )
                 Icon(
                     imageVector = Icons.Default.ArrowDropDown,
-                    contentDescription = "Filter options",
+                    contentDescription = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_filter_options),
                     tint = MaterialTheme.colorScheme.onPrimary,
                     modifier = Modifier.height(16.dp)
                 )
@@ -125,21 +125,21 @@ fun FilterTypeSelector(
                 onDismissRequest = { expanded = false }
             ) {
                 DropdownMenuItem(
-                    text = { Text("Default") },
+                    text = { Text(androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_default)) },
                     onClick = {
                         onFilterTypeSelected(FilterType.DEFAULT)
                         expanded = false
                     }
                 )
                 DropdownMenuItem(
-                    text = { Text("By Year") },
+                    text = { Text(androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_by_year)) },
                     onClick = {
                         onFilterTypeSelected(FilterType.BY_YEAR)
                         expanded = false
                     }
                 )
                 DropdownMenuItem(
-                    text = { Text("By IMDB") },
+                    text = { Text(androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_by_imdb)) },
                     onClick = {
                         onFilterTypeSelected(FilterType.BY_IMDB)
                         expanded = false
@@ -160,9 +160,9 @@ fun GenreSelector(
     
     // Find the selected genre title
     val selectedGenreTitle = if (selectedGenreId == 0) {
-        "All Genres"
+        androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_all_genres)
     } else {
-        genres.find { it.id == selectedGenreId }?.title ?: "All Genres"
+        genres.find { it.id == selectedGenreId }?.title ?: androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_all_genres)
     }
     
     Card(
@@ -193,7 +193,7 @@ fun GenreSelector(
                 )
                 Icon(
                     imageVector = Icons.Default.ArrowDropDown,
-                    contentDescription = "Genre options",
+                    contentDescription = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_genre_options),
                     tint = MaterialTheme.colorScheme.onSecondary,
                     modifier = Modifier.height(16.dp)
                 )
@@ -204,7 +204,7 @@ fun GenreSelector(
                 onDismissRequest = { expanded = false }
             ) {
                 DropdownMenuItem(
-                    text = { Text("All Genres") },
+                    text = { Text(androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_all_genres)) },
                     onClick = {
                         onGenreSelected(0)
                         expanded = false

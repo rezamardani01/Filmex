@@ -29,14 +29,14 @@ fun DownloadOptionsDialog(
         onDismissRequest = onDismiss,
         title = {
             Text(
-                text = "Download & Play Options",
+                text = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_download_play_options),
                 style = MaterialTheme.typography.headlineSmall,
                 fontWeight = androidx.compose.ui.text.font.FontWeight.Bold
             )
         },
         text = {
             Text(
-                text = "Choose how to handle this video",
+                text = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_choose_how_to_handle_this_video),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -48,7 +48,7 @@ fun DownloadOptionsDialog(
             ) {
                 // Download options
                 Text(
-                    text = "Download Options",
+                    text = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_download_options),
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.fillMaxWidth()
@@ -66,7 +66,7 @@ fun DownloadOptionsDialog(
                         contentColor = MaterialTheme.colorScheme.onPrimaryContainer
                     )
                 ) {
-                    Text("Copy Link")
+                    Text(androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_copy_link))
                 }
                 
                 Button(
@@ -81,7 +81,7 @@ fun DownloadOptionsDialog(
                         contentColor = MaterialTheme.colorScheme.onPrimaryContainer
                     )
                 ) {
-                    Text("Download with Browser")
+                    Text(androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_download_with_browser))
                 }
                 
                 Button(
@@ -96,12 +96,12 @@ fun DownloadOptionsDialog(
                         contentColor = MaterialTheme.colorScheme.onPrimaryContainer
                     )
                 ) {
-                    Text("Download with ADM")
+                    Text(androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_download_with_adm))
                 }
                 
                 // Play options
                 Text(
-                    text = "Play Options",
+                    text = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_play_options),
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.fillMaxWidth()
@@ -119,7 +119,7 @@ fun DownloadOptionsDialog(
                         contentColor = MaterialTheme.colorScheme.onSecondaryContainer
                     )
                 ) {
-                    Text("Open in VLC Player")
+                    Text(androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_open_in_vlc_player))
                 }
                 
                 Button(
@@ -134,7 +134,7 @@ fun DownloadOptionsDialog(
                         contentColor = MaterialTheme.colorScheme.onSecondaryContainer
                     )
                 ) {
-                    Text("Open in MX Player")
+                    Text(androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_open_in_mx_player))
                 }
                 
                 Button(
@@ -149,14 +149,14 @@ fun DownloadOptionsDialog(
                         contentColor = MaterialTheme.colorScheme.onSecondaryContainer
                     )
                 ) {
-                    Text("Open in KM Player")
+                    Text(androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_open_in_km_player))
                 }
                 
                 TextButton(
                     onClick = onDismiss,
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Text("Cancel")
+                    Text(androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_cancel))
                 }
             }
         },

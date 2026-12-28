@@ -133,7 +133,7 @@ fun SearchScreen(
                 }) {
                     Icon(
                         imageVector = Icons.Default.Search,
-                        contentDescription = "Search",
+                        contentDescription = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_search),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
@@ -146,7 +146,7 @@ fun SearchScreen(
                     }) {
                         Icon(
                             imageVector = Icons.Default.Clear,
-                            contentDescription = "Clear",
+                            contentDescription = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_clear),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
@@ -263,19 +263,19 @@ fun SearchScreen(
                     ) {
                         Icon(
                             imageVector = Icons.Default.Search,
-                            contentDescription = "Search",
+                            contentDescription = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_search),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(48.dp)
                         )
                         Spacer(modifier = Modifier.height(16.dp))
                         Text(
-                            text = "Search for movies and series",
+                            text = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_search_for_movies_and_series),
                             style = MaterialTheme.typography.headlineSmall,
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         Spacer(modifier = Modifier.height(8.dp))
                         Text(
-                            text = "Enter a keyword to start searching",
+                            text = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_enter_a_keyword_to_start_searching),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )

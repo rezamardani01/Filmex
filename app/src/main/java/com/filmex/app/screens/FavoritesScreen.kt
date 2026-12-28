@@ -108,8 +108,8 @@ fun FavoritesScreen(navController: NavController) {
     if (showDeleteAllDialog) {
         AlertDialog(
             onDismissRequest = { showDeleteAllDialog = false },
-            title = { Text("Delete All Favorites") },
-            text = { Text("Are you sure you want to delete all favorites? This action cannot be undone.") },
+            title = { Text(androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_delete_all_favorites)) },
+            text = { Text(androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_are_you_sure_you_want_to_delete_all_favorites_this_action_cannot_be_undone)) },
             confirmButton = {
                 TextButton(
                     onClick = {
@@ -117,17 +117,17 @@ fun FavoritesScreen(navController: NavController) {
                         favorites = emptyList()
                         showDeleteAllDialog = false
                         // Show toast
-                        android.widget.Toast.makeText(context, "All favorites deleted", android.widget.Toast.LENGTH_SHORT).show()
+                        android.widget.Toast.makeText(context, context.getString(com.filmex.app.R.string.message_all_favorites_deleted), android.widget.Toast.LENGTH_SHORT).show()
                     }
                 ) {
-                    Text("Delete")
+                    Text(androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_delete))
                 }
             },
             dismissButton = {
                 TextButton(
                     onClick = { showDeleteAllDialog = false }
                 ) {
-                    Text("Cancel")
+                    Text(androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_cancel))
                 }
             }
         )
@@ -139,12 +139,12 @@ fun FavoritesScreen(navController: NavController) {
         
         AlertDialog(
             onDismissRequest = { showCreateGroupDialog = false },
-            title = { Text("Create New Playlist") },
+            title = { Text(androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_create_new_playlist)) },
             text = {
                 OutlinedTextField(
                     value = groupName,
                     onValueChange = { groupName = it },
-                    label = { Text("Playlist Name") },
+                    label = { Text(androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_playlist_name)) },
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true, // Prevent new lines
                     keyboardOptions = KeyboardOptions(
@@ -171,14 +171,14 @@ fun FavoritesScreen(navController: NavController) {
                                     // Show success message
                                     android.widget.Toast.makeText(
                                         context, 
-                                        "Playlist created successfully", 
+                                        context.getString(com.filmex.app.R.string.message_playlist_created_successfully),
                                         android.widget.Toast.LENGTH_SHORT
                                     ).show()
                                 } else {
                                     // Show error message
                                     android.widget.Toast.makeText(
                                         context, 
-                                        "A playlist with this name already exists", 
+                                        context.getString(com.filmex.app.R.string.message_a_playlist_with_this_name_already_exists),
                                         android.widget.Toast.LENGTH_SHORT
                                     ).show()
                                 }
@@ -209,14 +209,14 @@ fun FavoritesScreen(navController: NavController) {
                                 // Show success message
                                 android.widget.Toast.makeText(
                                     context, 
-                                    "Playlist created successfully", 
+                                    context.getString(com.filmex.app.R.string.message_playlist_created_successfully),
                                     android.widget.Toast.LENGTH_SHORT
                                 ).show()
                             } else {
                                 // Show error message
                                 android.widget.Toast.makeText(
                                     context, 
-                                    "A playlist with this name already exists", 
+                                    context.getString(com.filmex.app.R.string.message_a_playlist_with_this_name_already_exists),
                                     android.widget.Toast.LENGTH_SHORT
                                 ).show()
                             }
@@ -224,14 +224,14 @@ fun FavoritesScreen(navController: NavController) {
                     },
                     enabled = groupName.isNotBlank()
                 ) {
-                    Text("Create")
+                    Text(androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_create))
                 }
             },
             dismissButton = {
                 TextButton(
                     onClick = { showCreateGroupDialog = false }
                 ) {
-                    Text("Cancel")
+                    Text(androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_cancel))
                 }
             }
         )
@@ -245,12 +245,12 @@ fun FavoritesScreen(navController: NavController) {
     if (showRenameGroupDialog && groupToRename != null) {
         AlertDialog(
             onDismissRequest = { showRenameGroupDialog = false },
-            title = { Text("Rename Playlist") },
+            title = { Text(androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_rename_playlist)) },
             text = {
                 OutlinedTextField(
                     value = newGroupName,
                     onValueChange = { newGroupName = it },
-                    label = { Text("New Playlist Name") },
+                    label = { Text(androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_new_playlist_name)) },
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(
@@ -276,14 +276,14 @@ fun FavoritesScreen(navController: NavController) {
                                     // Show success message
                                     android.widget.Toast.makeText(
                                         context, 
-                                        "Playlist renamed successfully", 
+                                        context.getString(com.filmex.app.R.string.message_playlist_renamed_successfully),
                                         android.widget.Toast.LENGTH_SHORT
                                     ).show()
                                 } else {
                                     // Show error message
                                     android.widget.Toast.makeText(
                                         context, 
-                                        "A playlist with this name already exists", 
+                                        context.getString(com.filmex.app.R.string.message_a_playlist_with_this_name_already_exists),
                                         android.widget.Toast.LENGTH_SHORT
                                     ).show()
                                 }
@@ -313,14 +313,14 @@ fun FavoritesScreen(navController: NavController) {
                                 // Show success message
                                 android.widget.Toast.makeText(
                                     context, 
-                                    "Playlist renamed successfully", 
+                                    context.getString(com.filmex.app.R.string.message_playlist_renamed_successfully),
                                     android.widget.Toast.LENGTH_SHORT
                                 ).show()
                             } else {
                                 // Show error message
                                 android.widget.Toast.makeText(
                                     context, 
-                                    "A playlist with this name already exists", 
+                                    context.getString(com.filmex.app.R.string.message_a_playlist_with_this_name_already_exists),
                                     android.widget.Toast.LENGTH_SHORT
                                 ).show()
                             }
@@ -328,7 +328,7 @@ fun FavoritesScreen(navController: NavController) {
                     },
                     enabled = newGroupName.isNotBlank()
                 ) {
-                    Text("Rename")
+                    Text(androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_rename))
                 }
             },
             dismissButton = {
@@ -339,7 +339,7 @@ fun FavoritesScreen(navController: NavController) {
                         newGroupName = ""
                     }
                 ) {
-                    Text("Cancel")
+                    Text(androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_cancel))
                 }
             }
         )
@@ -352,9 +352,9 @@ fun FavoritesScreen(navController: NavController) {
     if (showDeleteGroupDialog && groupToDelete != null) {
         AlertDialog(
             onDismissRequest = { showDeleteGroupDialog = false },
-            title = { Text("Delete Playlist") },
+            title = { Text(androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_delete_playlist)) },
             text = { 
-                Text("Are you sure you want to delete the playlist \"${groupToDelete!!.name}\"? This action cannot be undone.") 
+                Text("حذف فهرست \"${groupToDelete!!.name}\"؟ این کار برگشت‌پذیر نیست.")
             },
             confirmButton = {
                 TextButton(
@@ -374,13 +374,13 @@ fun FavoritesScreen(navController: NavController) {
                             // Show success message
                             android.widget.Toast.makeText(
                                 context, 
-                                "Playlist deleted successfully", 
+                                context.getString(com.filmex.app.R.string.message_playlist_deleted_successfully),
                                 android.widget.Toast.LENGTH_SHORT
                             ).show()
                         }
                     }
                 ) {
-                    Text("Delete")
+                    Text(androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_delete))
                 }
             },
             dismissButton = {
@@ -390,7 +390,7 @@ fun FavoritesScreen(navController: NavController) {
                         groupToDelete = null
                     }
                 ) {
-                    Text("Cancel")
+                    Text(androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_cancel))
                 }
             }
         )
@@ -409,7 +409,7 @@ fun FavoritesScreen(navController: NavController) {
         
         AlertDialog(
             onDismissRequest = { showMoveToGroupDialog = false },
-            title = { Text("Select Playlists") },
+            title = { Text(androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_select_playlists)) },
             text = {
                 LazyColumn {
                     items(groups.filter { !it.isDefault }) { group ->
@@ -474,14 +474,14 @@ fun FavoritesScreen(navController: NavController) {
                         showMoveToGroupDialog = false
                     }
                 ) {
-                    Text("Save")
+                    Text(androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_save))
                 }
             },
             dismissButton = {
                 TextButton(
                     onClick = { showMoveToGroupDialog = false }
                 ) {
-                    Text("Cancel")
+                    Text(androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_cancel))
                 }
             }
         )
@@ -518,7 +518,7 @@ fun FavoritesScreen(navController: NavController) {
                 ) {
                     Icon(
                         imageVector = Icons.Default.Add,
-                        contentDescription = "Create Playlist",
+                        contentDescription = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_create_playlist),
                         tint = MaterialTheme.colorScheme.primary
                     )
                 }
@@ -534,7 +534,7 @@ fun FavoritesScreen(navController: NavController) {
                     ) {
                         Icon(
                             imageVector = Icons.Default.Delete,
-                            contentDescription = "Delete All",
+                            contentDescription = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_delete_all),
                             tint = MaterialTheme.colorScheme.primary
                     )
                     }
@@ -573,7 +573,7 @@ fun FavoritesScreen(navController: NavController) {
                             modifier = Modifier.size(24.dp)
                         )
                         Text(
-                            text = "Playlists",
+                            text = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_playlists),
                             style = MaterialTheme.typography.titleLarge,
                             modifier = Modifier
                                 .padding(start = 8.dp)
@@ -640,7 +640,7 @@ fun FavoritesScreen(navController: NavController) {
                                             ) {
                                                 Icon(
                                                     imageVector = Icons.Default.MoreVert,
-                                                    contentDescription = "Group options",
+                                                    contentDescription = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_group_options),
                                                     modifier = Modifier.size(16.dp)
                                                 )
                                             }
@@ -654,7 +654,7 @@ fun FavoritesScreen(navController: NavController) {
                                     onDismissRequest = { showGroupMenu = false }
                                 ) {
                                     DropdownMenuItem(
-                                        text = { Text("Rename") },
+                                        text = { Text(androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_rename)) },
                                         onClick = {
                                             groupToRename = group
                                             newGroupName = group.name
@@ -663,7 +663,7 @@ fun FavoritesScreen(navController: NavController) {
                                         }
                                     )
                                     DropdownMenuItem(
-                                        text = { Text("Delete") },
+                                        text = { Text(androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_delete)) },
                                         onClick = {
                                             groupToDelete = group
                                             showDeleteGroupDialog = true
@@ -703,7 +703,7 @@ fun FavoritesScreen(navController: NavController) {
                                 .size(48.dp)
                                 .padding(bottom = 16.dp)
                         )
-                        Text(text = "No favorites yet")
+                        Text(text = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_no_favorites_yet))
                     }
                 }
             } else {
@@ -715,8 +715,8 @@ fun FavoritesScreen(navController: NavController) {
                 if (showRemoveFavoriteDialog && favoriteToRemove != null) {
                     AlertDialog(
                         onDismissRequest = { showRemoveFavoriteDialog = false },
-                        title = { Text("Remove from Favorites") },
-                        text = { Text("Are you sure you want to remove \"${favoriteToRemove!!.title}\" from your favorites?") },
+                        title = { Text(androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_remove_from_favorites)) },
+                        text = { Text("حذف \"${favoriteToRemove!!.title}\" از علاقه‌مندی‌ها؟") },
                         confirmButton = {
                             TextButton(
                                 onClick = {
@@ -730,10 +730,10 @@ fun FavoritesScreen(navController: NavController) {
                                     showRemoveFavoriteDialog = false
                                     favoriteToRemove = null
                                     // Show toast
-                                    android.widget.Toast.makeText(context, "Removed from favorites", android.widget.Toast.LENGTH_SHORT).show()
+                                    android.widget.Toast.makeText(context, context.getString(com.filmex.app.R.string.message_removed_from_favorites), android.widget.Toast.LENGTH_SHORT).show()
                                 }
                             ) {
-                                Text("Remove")
+                                Text(androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_remove))
                             }
                         },
                         dismissButton = {
@@ -743,7 +743,7 @@ fun FavoritesScreen(navController: NavController) {
                                     favoriteToRemove = null
                                 }
                             ) {
-                                Text("Cancel")
+                                Text(androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_cancel))
                             }
                         }
                     )
@@ -867,7 +867,7 @@ fun FavoriteItemCard(
                 
                 // Show type and year
                 Text(
-                    text = "${favorite.type.capitalize()} • ${favorite.year}",
+                    text = "${if (favorite.type == "movie") "فیلم" else "سریال"} • ${favorite.year}",
                     modifier = Modifier.padding(bottom = 4.dp)
                 )
                 
@@ -896,7 +896,7 @@ fun FavoriteItemCard(
                 ) {
                     Icon(
                         imageVector = Icons.Default.MoreVert,
-                        contentDescription = "More options"
+                        contentDescription = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_more_options)
                     )
                 }
                 
@@ -905,14 +905,14 @@ fun FavoriteItemCard(
                     onDismissRequest = { showMenu = false }
                 ) {
                     DropdownMenuItem(
-                        text = { Text("Move to Playlist") },
+                        text = { Text(androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_move_to_playlist)) },
                         onClick = {
                             onMoveToGroup(favorite)
                             showMenu = false
                         }
                     )
                     DropdownMenuItem(
-                        text = { Text("Delete") },
+                        text = { Text(androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_delete)) },
                         onClick = {
                             showMenu = false
                             onDelete()

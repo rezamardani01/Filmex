@@ -139,7 +139,7 @@ fun LoadingScreen() {
     ) {
         // Add a title while loading
         Text(
-            text = "Loading Movies...",
+            text = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_loading_movies),
             style = MaterialTheme.typography.headlineSmall,
             color = MaterialTheme.colorScheme.primary,
             modifier = Modifier.padding(16.dp),

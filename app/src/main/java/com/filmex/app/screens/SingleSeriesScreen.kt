@@ -194,11 +194,11 @@ fun SingleSeriesScreen(
                 IconButton(onClick = { navController.popBackStack() }) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = "Back"
+                        contentDescription = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_back)
                     )
                 }
                 Text(
-                    text = "Series not found",
+                    text = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_series_not_found),
                     style = MaterialTheme.typography.headlineSmall,
                     color = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.padding(top = 16.dp)
@@ -238,14 +238,14 @@ fun SourceOptionsDialog(
         onDismissRequest = onDismiss,
         title = {
             Text(
-                text = "Episode: ${episode.title}",
+                text = "قسمت • ${episode.title}",
                 style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.Bold
             )
         },
         text = {
             Text(
-                text = "Choose quality to play",
+                text = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_choose_quality_to_play),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -265,11 +265,11 @@ fun SourceOptionsDialog(
                     ) {
                         Icon(
                             imageVector = Icons.Default.PlayArrow,
-                            contentDescription = "Play",
+                            contentDescription = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_play),
                             modifier = Modifier.size(20.dp)
                         )
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text("Play ${source.quality}")
+                        Text("پخش ${source.quality}")
                     }
                 }
                 
@@ -279,7 +279,7 @@ fun SourceOptionsDialog(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(16.dp)
                 ) {
-                    Text("Cancel")
+                    Text(androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_cancel))
                 }
             }
         },
@@ -332,14 +332,14 @@ fun DownloadMenu(
             onDismissRequest = onDismiss,
             title = {
                 Text(
-                    text = "Select Quality to Download",
+                    text = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_select_quality_to_download),
                     style = MaterialTheme.typography.headlineSmall,
                     fontWeight = FontWeight.Bold
                 )
             },
             text = {
                 Text(
-                    text = "Choose a quality option for download",
+                    text = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_choose_a_quality_option_for_download),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -365,7 +365,7 @@ fun DownloadMenu(
                         ) {
                             Icon(
                                 imageVector = Icons.Default.Download,
-                                contentDescription = "Download",
+                                contentDescription = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_download),
                                 modifier = Modifier.size(20.dp)
                             )
                             Spacer(modifier = Modifier.width(8.dp))
@@ -379,7 +379,7 @@ fun DownloadMenu(
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(16.dp)
                     ) {
-                        Text("Cancel")
+                        Text(androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_cancel))
                     }
                 }
             },
@@ -478,8 +478,8 @@ fun SeriesDetailsContent(
                     if (showImageDialog) {
                         AlertDialog(
                             onDismissRequest = { showImageDialog = false },
-                            title = { Text("Image Options") },
-                            text = { Text("Choose an action for this image") },
+                            title = { Text(androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_image_options)) },
+                            text = { Text(androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_choose_an_action_for_this_image)) },
                             confirmButton = {
                                 TextButton(
                                     onClick = {
@@ -487,14 +487,14 @@ fun SeriesDetailsContent(
                                         showImageDialog = false
                                     }
                                 ) {
-                                    Text("Copy Image URL")
+                                    Text(androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_copy_image_url))
                                 }
                             },
                             dismissButton = {
                                 TextButton(
                                     onClick = { showImageDialog = false }
                                 ) {
-                                    Text("Cancel")
+                                    Text(androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_cancel))
                                 }
                             }
                         )
@@ -543,7 +543,7 @@ fun SeriesDetailsContent(
                 ) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = "Back",
+                        contentDescription = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_back),
                         tint = MaterialTheme.colorScheme.onSurface
                     )
                 }
@@ -564,8 +564,8 @@ fun SeriesDetailsContent(
                 if (showRemoveFavoriteDialog) {
                     AlertDialog(
                         onDismissRequest = { showRemoveFavoriteDialog = false },
-                        title = { Text("Remove from Favorites") },
-                        text = { Text("Are you sure you want to remove this series from your favorites?") },
+                        title = { Text(androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_remove_from_favorites)) },
+                        text = { Text(androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_are_you_sure_you_want_to_remove_this_series_from_your_favorites)) },
                         confirmButton = {
                             TextButton(
                                 onClick = {
@@ -573,17 +573,17 @@ fun SeriesDetailsContent(
                                     isFavorite = false
                                     showRemoveFavoriteDialog = false
                                     // Show toast
-                                    android.widget.Toast.makeText(context, "Removed from favorites", android.widget.Toast.LENGTH_SHORT).show()
+                                    android.widget.Toast.makeText(context, context.getString(com.filmex.app.R.string.message_removed_from_favorites), android.widget.Toast.LENGTH_SHORT).show()
                                 }
                             ) {
-                                Text("Remove")
+                                Text(androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_remove))
                             }
                         },
                         dismissButton = {
                             TextButton(
                                 onClick = { showRemoveFavoriteDialog = false }
                             ) {
-                                Text("Cancel")
+                                Text(androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_cancel))
                             }
                         }
                     )
@@ -613,7 +613,7 @@ fun SeriesDetailsContent(
                             StorageUtils.saveFavorite(context, favoriteItem)
                             isFavorite = true
                             // Show toast
-                            android.widget.Toast.makeText(context, "Added to favorites", android.widget.Toast.LENGTH_SHORT).show()
+                            android.widget.Toast.makeText(context, context.getString(com.filmex.app.R.string.message_added_to_favorites), android.widget.Toast.LENGTH_SHORT).show()
                         }
                     },
                     modifier = Modifier
@@ -622,7 +622,7 @@ fun SeriesDetailsContent(
                 ) {
                     Icon(
                         imageVector = if (isFavorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
-                        contentDescription = "Favorite",
+                        contentDescription = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_favorite),
                         tint = if (isFavorite) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
                     )
                 }
@@ -633,7 +633,7 @@ fun SeriesDetailsContent(
             // Genres
             if (series.genres.isNotEmpty()) {
                 Text(
-                    text = "Genres",
+                    text = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_genres),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.primary,
@@ -686,7 +686,7 @@ fun SeriesDetailsContent(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "Description",
+                    text = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_description),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.primary
@@ -710,7 +710,7 @@ fun SeriesDetailsContent(
         if (seasonsViewModel.seasons.isNotEmpty()) {
             item {
                 Text(
-                    text = "Seasons",
+                    text = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_seasons),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.primary,
@@ -763,7 +763,7 @@ fun SeriesDetailsContent(
         item {
             if (seasonsViewModel.isLoading) {
                 Text(
-                    text = "Loading seasons...",
+                    text = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_loading_seasons),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.primary,
@@ -777,7 +777,7 @@ fun SeriesDetailsContent(
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Text(
-                        text = "Error loading seasons: ${seasonsViewModel.errorMessage}",
+                        text = "دریافت فصل‌ها انجام نشد",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.error,
                         modifier = Modifier.padding(16.dp)
@@ -787,7 +787,7 @@ fun SeriesDetailsContent(
                         onClick = { seasonsViewModel.loadSeasons(series.id) },
                         modifier = Modifier.padding(16.dp)
                     ) {
-                        Text("Retry")
+                        Text(androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_retry))
                     }
                 }
             } else if (seasonsViewModel.seasons.isNotEmpty()) {
@@ -817,7 +817,7 @@ fun SeriesDetailsContent(
                 }
             } else {
                 Text(
-                    text = "No seasons available",
+                    text = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_no_seasons_available),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(16.dp)
@@ -894,7 +894,7 @@ fun EpisodeItem(
                             ) {
                                 Icon(
                                     imageVector = Icons.Default.Check,
-                                    contentDescription = "Watched",
+                                    contentDescription = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_watched),
                                     tint = MaterialTheme.colorScheme.onPrimary,
                                     modifier = Modifier.size(12.dp)
                                 )
@@ -919,7 +919,7 @@ fun EpisodeItem(
                     // Show source count if there are multiple sources
                     if (episode.sources.size > 1) {
                         Text(
-                            text = "${episode.sources.size} qualities available",
+                            text = "${episode.sources.size} کیفیت موجود",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.primary
                         )
@@ -928,7 +928,7 @@ fun EpisodeItem(
                     // Watched status text
                     if (isWatched) {
                         Text(
-                            text = "Watched",
+                            text = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_watched),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.primary,
                             fontWeight = FontWeight.Medium
@@ -953,7 +953,7 @@ fun EpisodeItem(
                     ) {
                         Icon(
                             imageVector = Icons.Default.Download,
-                            contentDescription = "Download",
+                            contentDescription = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_download),
                             tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(20.dp)
                         )
@@ -970,7 +970,7 @@ fun EpisodeItem(
                 ) {
                     Icon(
                         imageVector = Icons.Default.PlayArrow,
-                        contentDescription = "Play",
+                        contentDescription = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_play),
                         tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(20.dp)
                     )

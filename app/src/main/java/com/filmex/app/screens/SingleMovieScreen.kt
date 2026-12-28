@@ -110,11 +110,11 @@ fun SingleMovieScreen(
                 IconButton(onClick = { navController.popBackStack() }) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = "Back"
+                        contentDescription = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_back)
                     )
                 }
                 Text(
-                    text = "Movie not found",
+                    text = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_movie_not_found),
                     style = MaterialTheme.typography.headlineSmall,
                     color = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.padding(top = 16.dp)
@@ -225,8 +225,8 @@ fun MovieDetailsContent(
                 if (showImageDialog) {
                     AlertDialog(
                         onDismissRequest = { showImageDialog = false },
-                        title = { Text("Image Options") },
-                        text = { Text("Choose an action for this image") },
+                        title = { Text(androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_image_options)) },
+                        text = { Text(androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_choose_an_action_for_this_image)) },
                         confirmButton = {
                             TextButton(
                                 onClick = {
@@ -234,14 +234,14 @@ fun MovieDetailsContent(
                                     showImageDialog = false
                                 }
                             ) {
-                                Text("Copy Image URL")
+                                Text(androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_copy_image_url))
                             }
                         },
                         dismissButton = {
                             TextButton(
                                 onClick = { showImageDialog = false }
                             ) {
-                                Text("Cancel")
+                                Text(androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_cancel))
                             }
                         }
                     )
@@ -290,7 +290,7 @@ fun MovieDetailsContent(
             ) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = "Back",
+                    contentDescription = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_back),
                     tint = MaterialTheme.colorScheme.onSurface
                 )
             }
@@ -311,8 +311,8 @@ fun MovieDetailsContent(
             if (showRemoveFavoriteDialog) {
                 AlertDialog(
                     onDismissRequest = { showRemoveFavoriteDialog = false },
-                    title = { Text("Remove from Favorites") },
-                    text = { Text("Are you sure you want to remove this movie from your favorites?") },
+                    title = { Text(androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_remove_from_favorites)) },
+                    text = { Text(androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_are_you_sure_you_want_to_remove_this_movie_from_your_favorites)) },
                     confirmButton = {
                         TextButton(
                             onClick = {
@@ -320,17 +320,17 @@ fun MovieDetailsContent(
                                 isFavorite = false
                                 showRemoveFavoriteDialog = false
                                 // Show toast
-                                android.widget.Toast.makeText(context, "Removed from favorites", android.widget.Toast.LENGTH_SHORT).show()
+                                android.widget.Toast.makeText(context, context.getString(com.filmex.app.R.string.message_removed_from_favorites), android.widget.Toast.LENGTH_SHORT).show()
                             }
                         ) {
-                            Text("Remove")
+                            Text(androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_remove))
                         }
                     },
                     dismissButton = {
                         TextButton(
                             onClick = { showRemoveFavoriteDialog = false }
                         ) {
-                            Text("Cancel")
+                            Text(androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_cancel))
                         }
                     }
                 )
@@ -361,7 +361,7 @@ fun MovieDetailsContent(
                         StorageUtils.saveFavorite(context, favoriteItem)
                         isFavorite = true
                         // Show toast
-                        android.widget.Toast.makeText(context, "Added to favorites", android.widget.Toast.LENGTH_SHORT).show()
+                        android.widget.Toast.makeText(context, context.getString(com.filmex.app.R.string.message_added_to_favorites), android.widget.Toast.LENGTH_SHORT).show()
                     }
                 },
                 modifier = Modifier
@@ -370,7 +370,7 @@ fun MovieDetailsContent(
             ) {
                 Icon(
                     imageVector = if (isFavorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
-                    contentDescription = "Favorite",
+                    contentDescription = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_favorite),
                     tint = if (isFavorite) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
                 )
             }
@@ -410,7 +410,7 @@ fun MovieDetailsContent(
         // Genres
         if (movie.genres.isNotEmpty()) {
             Text(
-                text = "Genres",
+                text = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_genres),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.primary,
@@ -461,7 +461,7 @@ fun MovieDetailsContent(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                text = "Description",
+                text = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_description),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.primary
@@ -481,7 +481,7 @@ fun MovieDetailsContent(
         // Sources/Quality options
         if (movie.sources.isNotEmpty()) {
             Text(
-                text = "Available Qualities",
+                text = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_available_qualities),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.primary,
@@ -521,7 +521,7 @@ fun MovieDetailsContent(
                             
                             Icon(
                                 imageVector = Icons.Default.PlayArrow,
-                                contentDescription = "Play",
+                                contentDescription = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_play),
                                 tint = MaterialTheme.colorScheme.primary
                             )
                         }
@@ -568,7 +568,7 @@ fun SourceOptionsDialog(
         },
         text = {
             Text(
-                text = "Choose an action for this video quality",
+                text = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_choose_an_action_for_this_video_quality),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -586,11 +586,11 @@ fun SourceOptionsDialog(
                 ) {
                     Icon(
                         imageVector = Icons.Default.Download,
-                        contentDescription = "Download",
+                        contentDescription = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_download),
                         modifier = Modifier.size(20.dp)
                     )
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text("Download Options")
+                    Text(androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_download_options))
                 }
                 
                 Button(
@@ -605,11 +605,11 @@ fun SourceOptionsDialog(
                 ) {
                     Icon(
                         imageVector = Icons.Default.PlayArrow,
-                        contentDescription = "Play",
+                        contentDescription = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_play),
                         modifier = Modifier.size(20.dp)
                     )
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text("Play in Filmex")
+                    Text(androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_play_in_filmex))
                 }
                 
                 // Cancel button moved to the bottom of the dialog
@@ -618,7 +618,7 @@ fun SourceOptionsDialog(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(16.dp)
                 ) {
-                    Text("Cancel")
+                    Text(androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_cancel))
                 }
             }
         },

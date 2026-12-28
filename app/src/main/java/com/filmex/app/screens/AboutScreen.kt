@@ -62,7 +62,7 @@ fun AboutScreen(navController: NavController?) {
             IconButton(onClick = { navController?.popBackStack() }) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = "Back"
+                    contentDescription = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_back)
                 )
             }
             
@@ -89,7 +89,7 @@ fun AboutScreen(navController: NavController?) {
                     .data(R.drawable.splash_logo)
                     .crossfade(true)
                     .build(),
-                contentDescription = "App Logo",
+                contentDescription = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_app_logo),
                 modifier = Modifier.size(120.dp)
             )
             
@@ -106,7 +106,7 @@ fun AboutScreen(navController: NavController?) {
             
             // App Version and Architecture
             Text(
-                text = "Version ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE}) - ${getArchitecture()}",
+                text = "نسخهٔ ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE}) - ${getArchitecture()}",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -115,7 +115,7 @@ fun AboutScreen(navController: NavController?) {
             
             // Developer Info
             Text(
-                text = "Developed by Hossein Pira",
+                text = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_developed_by_hossein_pira),
                 style = MaterialTheme.typography.titleMedium,
                 textAlign = TextAlign.Center
             )
@@ -129,7 +129,7 @@ fun AboutScreen(navController: NavController?) {
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Text(
-                        text = "Connect with us",
+                        text = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_connect_with_us),
                         style = MaterialTheme.typography.titleMedium,
                         modifier = Modifier.padding(bottom = 16.dp)
                     )
@@ -137,7 +137,7 @@ fun AboutScreen(navController: NavController?) {
                     // GitHub Link
                     LinkItem(
                         icon = Icons.Default.Public,
-                        text = "GitHub Repository",
+                        text = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_github_repository),
                         url = "https://github.com/rezamardani01/Filmex"
                     )
                     
@@ -146,7 +146,7 @@ fun AboutScreen(navController: NavController?) {
                     // Telegram Channel Link
                     LinkItem(
                         icon = Icons.Default.Send,
-                        text = "Telegram Channel",
+                        text = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_telegram_channel),
                         url = "https://t.me/irdevs_dns"
                     )
                     
@@ -155,7 +155,7 @@ fun AboutScreen(navController: NavController?) {
                     // Developer Telegram Link
                     LinkItem(
                         icon = Icons.Default.Send,
-                        text = "Developer Telegram",
+                        text = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_developer_telegram),
                         url = "https://t.me/h3dev"
                     )
                     
@@ -164,7 +164,7 @@ fun AboutScreen(navController: NavController?) {
                     // Developer Email Link
                     LinkItem(
                         icon = Icons.Default.Email,
-                        text = "Developer Email",
+                        text = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_developer_email),
                         url = "h3dev.pira@gmail.com",
                         isEmail = true
                     )
@@ -180,13 +180,13 @@ fun AboutScreen(navController: NavController?) {
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Text(
-                        text = "Support Us",
+                        text = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_support_us),
                         style = MaterialTheme.typography.titleMedium,
                         modifier = Modifier.padding(bottom = 16.dp)
                     )
                     
                     Text(
-                        text = "If you find Filmex useful, consider supporting the development with a donation.",
+                        text = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_if_you_find_filmex_useful_consider_supporting_the_development_with_a_donation),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(bottom = 16.dp)
@@ -270,7 +270,7 @@ fun LinkItem(
         
         Icon(
             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-            contentDescription = "Open link",
+            contentDescription = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_open_link),
             modifier = Modifier
                 .size(24.dp)
                 .graphicsLayer(rotationZ = 180f)
@@ -318,7 +318,7 @@ fun DonationItem(
         
         Icon(
             imageVector = Icons.Default.ContentCopy,
-            contentDescription = "Copy address",
+            contentDescription = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_copy_address),
             tint = MaterialTheme.colorScheme.primary,
             modifier = Modifier.size(24.dp)
         )
