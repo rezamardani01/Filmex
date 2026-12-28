@@ -407,6 +407,17 @@ fun SeriesDetailsContent(
     val layoutDirection = LocalLayoutDirection.current
     var showEpisodeImageDialog by remember { mutableStateOf(false) }
     var episodeImageUrl by remember { mutableStateOf("") }
+    if (showEpisodeImageDialog) {
+        AlertDialog(onDismissRequest = { showEpisodeImageDialog = false },
+            text = {
+                coil.compose.AsyncImage(episodeImageUrl, androidx.compose.ui.res.stringResource(com.filmex.app.R.string.image_preview),
+                    Modifier.fillMaxWidth().aspectRatio(16f / 9f), contentScale = ContentScale.Fit)
+            }, confirmButton = {
+                TextButton(onClick = { showEpisodeImageDialog = false }) {
+                    Text(androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_close))
+                }
+            })
+    }
     
     val owner = androidx.lifecycle.compose.LocalLifecycleOwner.current
     var progress by remember(series.id) { mutableStateOf(emptyMap<Pair<Int, Int>, Float>()) }
