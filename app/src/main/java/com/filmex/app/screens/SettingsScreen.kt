@@ -331,9 +331,26 @@ fun SettingsScreen(
             }
         }
         
+        item {
+            androidx.compose.material3.Surface(
+                modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp),
+                shape = com.filmex.app.components.Cinema.corner,
+                color = MaterialTheme.colorScheme.surfaceVariant
+            ) {
+                Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                    androidx.compose.foundation.Image(
+                        androidx.compose.ui.res.painterResource(R.drawable.splash_logo), null, Modifier.size(60.dp)
+                    )
+                    Column {
+                        Text(stringResource(R.string.wordmark), style = MaterialTheme.typography.titleLarge)
+                        Text(stringResource(R.string.customize), style = MaterialTheme.typography.bodySmall)
+                    }
+                }
+            }
+        }
         // Theme Settings Card
         item {
-            var isExpanded by remember { mutableStateOf(false) }
+            var isExpanded by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
             val focusRequester = remember { FocusRequester() }
             
             AnimatedVisibility(
@@ -502,7 +519,7 @@ fun SettingsScreen(
         
         // Video Player Settings Card
         item {
-            var isExpanded by remember { mutableStateOf(false) }
+            var isExpanded by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
             val focusRequester = remember { FocusRequester() }
             
             AnimatedVisibility(
@@ -678,7 +695,7 @@ fun SettingsScreen(
         
         // Font Settings Card
         item {
-            var isExpanded by remember { mutableStateOf(false) }
+            var isExpanded by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
             val focusRequester = remember { FocusRequester() }
             
             AnimatedVisibility(

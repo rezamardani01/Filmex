@@ -180,4 +180,7 @@
     <string name="message_error_checking_for_updates">بررسی به‌روزرسانی انجام نشد</string>
     <string name="message_added_to_favorites">به علاقه‌مندی‌ها اضافه شد</string>
     <string name="message_description_copied_to_clipboard">خلاصه کپی شد</string>
+    <string name="license">مجوز MIT و حقوق سازندهٔ اصلی</string>
+    <string name="wordmark">فیلمکس  •  Filmex</string>
+    <string name="customize">ظاهر، صدا و تجربهٔ تماشا</string>
 </resources>

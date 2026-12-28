@@ -1,4 +1,6 @@
 package com.filmex.app.screens
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
 
 import android.content.Intent
 import android.net.Uri
@@ -83,6 +85,11 @@ fun AboutScreen(navController: NavController?) {
                 .verticalScroll(scrollState),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
+            androidx.compose.foundation.Image(
+                androidx.compose.ui.res.painterResource(R.drawable.theater), null,
+                modifier = Modifier.fillMaxWidth().height(132.dp),
+                contentScale = androidx.compose.ui.layout.ContentScale.Crop
+            )
             // App Logo
             AsyncImage(
                 model = ImageRequest.Builder(LocalContext.current)
@@ -90,14 +97,14 @@ fun AboutScreen(navController: NavController?) {
                     .crossfade(true)
                     .build(),
                 contentDescription = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_app_logo),
-                modifier = Modifier.size(120.dp)
+                modifier = Modifier.size(76.dp)
             )
             
             Spacer(modifier = Modifier.height(24.dp))
             
             // App Name
             Text(
-                text = "Filmex",
+                text = stringResource(R.string.wordmark),
                 style = MaterialTheme.typography.headlineMedium,
                 fontWeight = FontWeight.Bold
             )
@@ -210,13 +217,18 @@ fun AboutScreen(navController: NavController?) {
             
             Spacer(modifier = Modifier.height(24.dp))
             
-            // Copyright
-            Text(
-                text = "© ${java.util.Calendar.getInstance().get(java.util.Calendar.YEAR)} Filmex. All rights reserved.",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center
-            )
+            val app = LocalContext.current.applicationContext
+            var license by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+            androidx.compose.material3.TextButton(onClick = { license = !license }) {
+                Text(stringResource(R.string.license))
+            }
+            if (license) {
+                val notice = androidx.compose.runtime.remember {
+                    app.assets.open("LICENSE.txt").bufferedReader().use { it.readText() }
+                }
+                Text(notice, style = MaterialTheme.typography.bodySmall,
+                    textAlign = TextAlign.Left)
+            }
         }
     }
 }

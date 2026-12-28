@@ -44,7 +44,7 @@ fun SplashScreen(onTimeout: () -> Unit, backgroundColor: Color) {
             Box(Modifier.matchParentSize().background(Brush.verticalGradient(listOf(Color.Transparent, backgroundColor))))
             Image(painterResource(R.drawable.splash_logo), null, Modifier.size(112.dp).align(Alignment.Center))
         }
-        Text("فیلمکس  •  Filmex", style = MaterialTheme.typography.headlineMedium)
+        Text(stringResource(R.string.wordmark), style = MaterialTheme.typography.headlineMedium)
         Crossfade(page, label = "welcome") {
             Text(stringResource(captions[it]), Modifier.padding(24.dp))
         }

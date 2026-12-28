@@ -1,5 +1,7 @@
 package com.filmex.app.screens
 
+import androidx.compose.foundation.lazy.grid.items as gridItems
+
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -693,18 +695,9 @@ fun FavoritesScreen(navController: NavController) {
                         .weight(1f),
                     contentAlignment = Alignment.Center
                 ) {
-                    Column(
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Favorite,
-                            contentDescription = null,
-                            modifier = Modifier
-                                .size(48.dp)
-                                .padding(bottom = 16.dp)
-                        )
-                        Text(text = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_no_favorites_yet))
-                    }
+                    com.filmex.app.components.FilmexEmptyState(
+                        androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_no_favorites_yet)
+                    )
                 }
             } else {
                 // State variables for the confirmation dialog
@@ -762,13 +755,14 @@ fun FavoritesScreen(navController: NavController) {
                     elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
                     colors = CardDefaults.cardColors(containerColor = Color.Transparent)
                 ) {
-                    Column(modifier = Modifier.padding(16.dp)) {                     
-                        LazyColumn(
+                    Column(modifier = Modifier.padding(4.dp)) {
+                        androidx.compose.foundation.lazy.grid.LazyVerticalGrid(
+                            columns = androidx.compose.foundation.lazy.grid.GridCells.Adaptive(310.dp),
                             modifier = Modifier.fillMaxSize(),
                             contentPadding = PaddingValues(0.dp),
                             verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(16.dp)
                         ) {
-                            items(favorites) { favorite ->
+                            gridItems(favorites, key = { "${it.type}-${it.id}" }) { favorite ->
                                 FavoriteItemCard(
                                     favorite = favorite,
                                     onClick = {
@@ -842,13 +836,14 @@ fun FavoriteItemCard(
                 painter = rememberAsyncImagePainter(
                     ImageRequest.Builder(LocalContext.current)
                         .data(favorite.image)
+                        .error(com.filmex.app.R.drawable.poster_stub)
                         .crossfade(true)
                         .build()
                 ),
                 contentDescription = favorite.title,
                 modifier = Modifier
-                    .height(80.dp)
-                    .width(60.dp)
+                    .height(105.dp)
+                    .width(70.dp)
                     .clip(RoundedCornerShape(8.dp)),
                 contentScale = ContentScale.Crop
             )
@@ -861,6 +856,8 @@ fun FavoriteItemCard(
             ) {
                 Text(
                     text = favorite.title,
+                    maxLines = 2,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.padding(bottom = 4.dp)
                 )
@@ -871,23 +868,9 @@ fun FavoriteItemCard(
                     modifier = Modifier.padding(bottom = 4.dp)
                 )
                 
-                Row(
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Favorite,
-                        contentDescription = null,
-                        modifier = Modifier
-                            .size(16.dp)
-                            .padding(end = 4.dp),
-                        tint = androidx.compose.ui.graphics.Color.Red
-                    )
-                    Text(
-                        text = String.format("%.1f", favorite.imdb)
-                    )
-                }
+                com.filmex.app.components.FilmexRatingBadge(favorite.imdb)
             }
-            
+
             // Menu button for additional actions
             Box {
                 IconButton(

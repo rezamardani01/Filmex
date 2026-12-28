@@ -72,7 +72,7 @@ fun FilmexBottomNavigation(navController: NavController) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Box(
                             modifier = Modifier
-                                .size(56.dp)
+                                .size(36.dp)
                                 .scale(scale),
                             contentAlignment = Alignment.Center
                         ) {
@@ -90,7 +90,7 @@ fun FilmexBottomNavigation(navController: NavController) {
                                 modifier = Modifier.size(24.dp)
                             )
                         }
-                        // Spacer(modifier = Modifier.height(1.dp))
+                        if (isSelected || androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp >= 400)
                         Text(
                             text = stringResource(screen.resourceId),
                             color = textColor,
