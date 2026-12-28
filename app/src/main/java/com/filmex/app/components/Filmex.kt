@@ -65,7 +65,11 @@ fun FilmexEmptyState(label: String = stringResource(R.string.nothing_here), erro
 @Composable
 fun FilmexErrorState(retry: () -> Unit) {
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-        FilmexEmptyState(stringResource(R.string.network_issue), true)
+        val context = androidx.compose.ui.platform.LocalContext.current
+        val network = context.getSystemService(android.content.Context.CONNECTIVITY_SERVICE) as android.net.ConnectivityManager
+        val connected = network.getNetworkCapabilities(network.activeNetwork)
+            ?.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_INTERNET) == true
+        FilmexEmptyState(stringResource(if (connected) R.string.network_issue else R.string.no_internet), true)
         FilmexButton(stringResource(R.string.retry_action), retry)
     }
 }

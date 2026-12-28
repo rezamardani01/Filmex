@@ -277,4 +277,5 @@
     <string name="open_licenses">مجوزهای متن‌باز</string>
     <string name="release_open">مشاهدهٔ نسخهٔ جدید</string>
     <string name="release_unknown">نسخهٔ منتشرشده را در گیت‌هاب ببینید.</string>
+    <string name="no_internet">اتصال اینترنت در دسترس نیست</string>
 </resources>

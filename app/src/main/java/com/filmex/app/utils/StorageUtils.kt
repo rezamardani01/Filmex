@@ -33,9 +33,8 @@ object StorageUtils {
             val jsonString = Json.encodeToString(favorites)
             val file = File(context.filesDir, "favorites.json")
             file.writeText(jsonString)
-            Log.d(TAG, "Favorite saved: ${favorite.title}")
         } catch (e: Exception) {
-            Log.e(TAG, "Error saving favorite", e)
+            Log.e(TAG, "Error saving favorite")
         }
     }
     
@@ -50,9 +49,8 @@ object StorageUtils {
             val jsonString = Json.encodeToString(favorites)
             val file = File(context.filesDir, "favorites.json")
             file.writeText(jsonString)
-            Log.d(TAG, "Favorite removed: $id ($type)")
         } catch (e: Exception) {
-            Log.e(TAG, "Error removing favorite", e)
+            Log.e(TAG, "Error removing favorite")
         }
     }
     
@@ -62,9 +60,8 @@ object StorageUtils {
             if (file.exists()) {
                 file.delete()
             }
-            Log.d(TAG, "All favorites cleared")
         } catch (e: Exception) {
-            Log.e(TAG, "Error clearing all favorites", e)
+            Log.e(TAG, "Error clearing all favorites")
         }
     }
     
@@ -73,7 +70,7 @@ object StorageUtils {
             val favorites = loadAllFavorites(context)
             favorites.any { it.id == id && it.type == type }
         } catch (e: Exception) {
-            Log.e(TAG, "Error checking if favorite exists", e)
+            Log.e(TAG, "Error checking if favorite exists")
             false
         }
     }
@@ -88,7 +85,7 @@ object StorageUtils {
                 emptyList()
             }
         } catch (e: Exception) {
-            Log.e(TAG, "Error loading all favorites", e)
+            Log.e(TAG, "Error loading all favorites")
             emptyList()
         }
     }
@@ -136,7 +133,7 @@ object StorageUtils {
                 }
             }
         } catch (e: Exception) {
-            Log.e(TAG, "Error saving favorite to database", e)
+            Log.e(TAG, "Error saving favorite to database")
         }
     }
     
@@ -149,9 +146,8 @@ object StorageUtils {
             val fileName = "movie_${movie.id}.json"
             val file = File(context.filesDir, fileName)
             file.writeText(jsonString)
-            Log.d(TAG, "Movie saved to file: $fileName")
         } catch (e: Exception) {
-            Log.e(TAG, "Error saving movie to file", e)
+            Log.e(TAG, "Error saving movie to file")
         }
     }
     
@@ -166,7 +162,7 @@ object StorageUtils {
                 null
             }
         } catch (e: Exception) {
-            Log.e(TAG, "Error loading movie from file", e)
+            Log.e(TAG, "Error loading movie from file")
             null
         }
     }
@@ -183,10 +179,9 @@ object StorageUtils {
             
             movieFiles?.forEach { file ->
                 file.delete()
-                Log.d(TAG, "Deleted movie file: ${file.name}")
             }
         } catch (e: Exception) {
-            Log.e(TAG, "Error clearing all movies", e)
+            Log.e(TAG, "Error clearing all movies")
         }
     }
     
@@ -200,9 +195,8 @@ object StorageUtils {
             val fileName = "series_${series.id}.json"
             val file = File(context.filesDir, fileName)
             file.writeText(jsonString)
-            Log.d(TAG, "Series saved to file: $fileName")
         } catch (e: Exception) {
-            Log.e(TAG, "Error saving series to file", e)
+            Log.e(TAG, "Error saving series to file")
         }
     }
     
@@ -217,7 +211,7 @@ object StorageUtils {
                 null
             }
         } catch (e: Exception) {
-            Log.e(TAG, "Error loading series from file", e)
+            Log.e(TAG, "Error loading series from file")
             null
         }
     }
@@ -234,10 +228,9 @@ object StorageUtils {
             
             seriesFiles?.forEach { file ->
                 file.delete()
-                Log.d(TAG, "Deleted series file: ${file.name}")
             }
         } catch (e: Exception) {
-            Log.e(TAG, "Error clearing all series", e)
+            Log.e(TAG, "Error clearing all series")
         }
     }
     
@@ -256,9 +249,8 @@ object StorageUtils {
             val jsonString = Json.encodeToString(groups)
             val file = File(context.filesDir, "favorite_groups.json")
             file.writeText(jsonString)
-            Log.d(TAG, "Favorite group saved: ${group.name}")
         } catch (e: Exception) {
-            Log.e(TAG, "Error saving favorite group", e)
+            Log.e(TAG, "Error saving favorite group")
         }
     }
     
@@ -273,9 +265,8 @@ object StorageUtils {
             val jsonString = Json.encodeToString(groups)
             val file = File(context.filesDir, "favorite_groups.json")
             file.writeText(jsonString)
-            Log.d(TAG, "Favorite group removed: $groupId")
         } catch (e: Exception) {
-            Log.e(TAG, "Error removing favorite group", e)
+            Log.e(TAG, "Error removing favorite group")
         }
     }
     
@@ -290,7 +281,7 @@ object StorageUtils {
                 listOf(FavoriteGroup(id = "default", name = context.getString(com.filmex.app.R.string.ui_favorites), isDefault = true))
             }
         } catch (e: Exception) {
-            Log.e(TAG, "Error loading all favorite groups", e)
+            Log.e(TAG, "Error loading all favorite groups")
             // Return a default group if there's an error
             listOf(FavoriteGroup(id = "default", name = context.getString(com.filmex.app.R.string.ui_favorites), isDefault = true))
         }
@@ -318,10 +309,9 @@ object StorageUtils {
                 val jsonString = Json.encodeToString(groups)
                 val file = File(context.filesDir, "favorite_groups.json")
                 file.writeText(jsonString)
-                Log.d(TAG, "Favorite added to group: $groupId")
             }
         } catch (e: Exception) {
-            Log.e(TAG, "Error adding favorite to group", e)
+            Log.e(TAG, "Error adding favorite to group")
         }
     }
     
@@ -341,10 +331,9 @@ object StorageUtils {
                 val jsonString = Json.encodeToString(groups)
                 val file = File(context.filesDir, "favorite_groups.json")
                 file.writeText(jsonString)
-                Log.d(TAG, "Favorite removed from group: $groupId")
             }
         } catch (e: Exception) {
-            Log.e(TAG, "Error removing favorite from group", e)
+            Log.e(TAG, "Error removing favorite from group")
         }
     }
     
@@ -362,7 +351,7 @@ object StorageUtils {
                 }
             }
         } catch (e: Exception) {
-            Log.e(TAG, "Error getting groups for favorite", e)
+            Log.e(TAG, "Error getting groups for favorite")
             emptyList()
         }
     }
@@ -384,7 +373,7 @@ object StorageUtils {
                 false
             }
         } catch (e: Exception) {
-            Log.e(TAG, "Error checking if favorite is in group", e)
+            Log.e(TAG, "Error checking if favorite is in group")
             false
         }
     }
@@ -413,7 +402,7 @@ object StorageUtils {
                 emptyList()
             }
         } catch (e: Exception) {
-            Log.e(TAG, "Error getting favorites in group", e)
+            Log.e(TAG, "Error getting favorites in group")
             emptyList()
         }
     }
@@ -424,9 +413,8 @@ object StorageUtils {
             val jsonString = Json.encodeToString(settings)
             val file = File(context.filesDir, "subtitle_settings.json")
             file.writeText(jsonString)
-            Log.d(TAG, "Subtitle settings saved to file")
         } catch (e: Exception) {
-            Log.e(TAG, "Error saving subtitle settings to file", e)
+            Log.e(TAG, "Error saving subtitle settings to file")
         }
     }
     
@@ -440,7 +428,7 @@ object StorageUtils {
                 SubtitleSettings.getDefaultSettings(context)
             }
         } catch (e: Exception) {
-            Log.e(TAG, "Error loading subtitle settings from file", e)
+            Log.e(TAG, "Error loading subtitle settings from file")
             SubtitleSettings.getDefaultSettings(context)
         }
     }
@@ -451,9 +439,8 @@ object StorageUtils {
             val jsonString = Json.encodeToString(settings)
             val file = File(context.filesDir, "video_player_settings.json")
             file.writeText(jsonString)
-            Log.d(TAG, "Video player settings saved to file")
         } catch (e: Exception) {
-            Log.e(TAG, "Error saving video player settings to file", e)
+            Log.e(TAG, "Error saving video player settings to file")
         }
     }
     
@@ -467,7 +454,7 @@ object StorageUtils {
                 VideoPlayerSettings.DEFAULT
             }
         } catch (e: Exception) {
-            Log.e(TAG, "Error loading video player settings from file", e)
+            Log.e(TAG, "Error loading video player settings from file")
             VideoPlayerSettings.DEFAULT
         }
     }
@@ -478,9 +465,8 @@ object StorageUtils {
             val jsonString = Json.encodeToString(settings)
             val file = File(context.filesDir, "font_settings.json")
             file.writeText(jsonString)
-            Log.d(TAG, "Font settings saved to file")
         } catch (e: Exception) {
-            Log.e(TAG, "Error saving font settings to file", e)
+            Log.e(TAG, "Error saving font settings to file")
         }
     }
     
@@ -494,7 +480,7 @@ object StorageUtils {
                 FontSettings.DEFAULT
             }
         } catch (e: Exception) {
-            Log.e(TAG, "Error loading font settings from file", e)
+            Log.e(TAG, "Error loading font settings from file")
             FontSettings.DEFAULT
         }
     }
@@ -504,9 +490,8 @@ object StorageUtils {
         try {
             val file = File(context.filesDir, "welcome_completed.flag")
             file.writeText("completed")
-            Log.d(TAG, "Welcome screen marked as completed")
         } catch (e: Exception) {
-            Log.e(TAG, "Error saving welcome completed state", e)
+            Log.e(TAG, "Error saving welcome completed state")
         }
     }
     
@@ -515,7 +500,7 @@ object StorageUtils {
             val file = File(context.filesDir, "welcome_completed.flag")
             file.exists()
         } catch (e: Exception) {
-            Log.e(TAG, "Error checking welcome completed state", e)
+            Log.e(TAG, "Error checking welcome completed state")
             false
         }
     }
@@ -539,9 +524,8 @@ object StorageUtils {
             val jsonString = Json.encodeToString(watchedEpisodes)
             val file = File(context.filesDir, "watched_episodes.json")
             file.writeText(jsonString)
-            Log.d(TAG, "Watched episode saved: Series ${watchedEpisode.seriesId}, Season ${watchedEpisode.seasonId}, Episode ${watchedEpisode.episodeId}")
         } catch (e: Exception) {
-            Log.e(TAG, "Error saving watched episode", e)
+            Log.e(TAG, "Error saving watched episode")
         }
     }
     
@@ -560,9 +544,8 @@ object StorageUtils {
             val jsonString = Json.encodeToString(watchedEpisodes)
             val file = File(context.filesDir, "watched_episodes.json")
             file.writeText(jsonString)
-            Log.d(TAG, "Watched episode removed: Series $seriesId, Season $seasonId, Episode $episodeId")
         } catch (e: Exception) {
-            Log.e(TAG, "Error removing watched episode", e)
+            Log.e(TAG, "Error removing watched episode")
         }
     }
     
@@ -575,7 +558,7 @@ object StorageUtils {
                 it.episodeId == episodeId 
             }
         } catch (e: Exception) {
-            Log.e(TAG, "Error checking if episode is watched", e)
+            Log.e(TAG, "Error checking if episode is watched")
             false
         }
     }
@@ -590,7 +573,7 @@ object StorageUtils {
                 emptyList()
             }
         } catch (e: Exception) {
-            Log.e(TAG, "Error loading all watched episodes", e)
+            Log.e(TAG, "Error loading all watched episodes")
             emptyList()
         }
     }
@@ -601,9 +584,8 @@ object StorageUtils {
             if (file.exists()) {
                 file.delete()
             }
-            Log.d(TAG, "All watched episodes cleared")
         } catch (e: Exception) {
-            Log.e(TAG, "Error clearing all watched episodes", e)
+            Log.e(TAG, "Error clearing all watched episodes")
         }
     }
 }
