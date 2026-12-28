@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">فیلمکس</string>
-    <string name="movies">فیلم</string>
-    <string name="series">سریال</string>
+    <string name="movies">فیلم‌ها</string>
+    <string name="series">سریال‌ها</string>
     <string name="search">جستجو</string>
     <string name="settings">تنظیمات</string>
     <string name="favorites">علاقه‌ها</string>

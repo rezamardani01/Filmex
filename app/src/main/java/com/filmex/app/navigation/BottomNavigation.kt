@@ -1,131 +1,63 @@
 package com.filmex.app.navigation
 
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
+import androidx.compose.animation.core.*
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Movie
-import androidx.compose.material3.Icon
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.NavigationBarItemDefaults
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import androidx.navigation.compose.currentBackStackEntryAsState
-import androidx.navigation.NavGraph.Companion.findStartDestination
+import com.filmex.app.components.Cinema
 
 @Composable
 fun FilmexBottomNavigation(navController: NavController) {
-    val navBackStackEntry by navController.currentBackStackEntryAsState()
-    val currentRoute = navBackStackEntry?.destination?.route
-
-    NavigationBar(
-        modifier = Modifier.fillMaxWidth(),
-        containerColor = androidx.compose.material3.MaterialTheme.colorScheme.surface,
-        tonalElevation = 3.dp
-    ) {
-        AppScreens.screens.filter { it.showBottomBar }.forEach { screen ->
-            val isSelected = currentRoute == screen.route
-            val scale by animateFloatAsState(
-                targetValue = if (isSelected) 1.1f else 1f,
-                animationSpec = tween(durationMillis = 200),
-                label = "scale"
-            )
-            
-            val iconColor by animateColorAsState(
-                targetValue = if (isSelected) 
-                    androidx.compose.material3.MaterialTheme.colorScheme.primary 
-                else 
-                    androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant,
-                animationSpec = tween(durationMillis = 200),
-                label = "iconColor"
-            )
-            
-            val textColor by animateColorAsState(
-                targetValue = if (isSelected) 
-                    androidx.compose.material3.MaterialTheme.colorScheme.primary 
-                else 
-                    androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant,
-                animationSpec = tween(durationMillis = 200),
-                label = "textColor"
-            )
-
-            NavigationBarItem(
-                icon = {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Box(
-                            modifier = Modifier
-                                .size(36.dp)
-                                .scale(scale),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            if (isSelected) {
-                                androidx.compose.material3.Surface(
-                                    modifier = Modifier.size(36.dp),
-                                    shape = CircleShape,
-                                    color = androidx.compose.material3.MaterialTheme.colorScheme.primary.copy(alpha = 0.1f)
-                                ) {}
+    val route = navController.currentBackStackEntryAsState().value?.destination?.route
+    val tabs = AppScreens.screens
+    val view = LocalView.current
+    val colors = MaterialTheme.colorScheme
+    Surface(color = colors.surface, shadowElevation = 6.dp) {
+        BoxWithConstraints(Modifier.fillMaxWidth().navigationBarsPadding().padding(vertical = 5.dp)) {
+            val width = maxWidth / tabs.size
+            val left by animateDpAsState(width * tabs.indexOfFirst { it.route == route }.coerceAtLeast(0),
+                tween(Cinema.enter), label = "tab")
+            Box(Modifier.offset(x = left).width(width).padding(horizontal = 5.dp)
+                .height(32.dp).background(colors.primary.copy(alpha = .16f), CircleShape))
+            Row(Modifier.fillMaxWidth()) {
+                tabs.forEach { screen ->
+                    val active = route == screen.route
+                    val tint by animateColorAsState(if (active) colors.primary else colors.onSurfaceVariant,
+                        tween(Cinema.motion), label = "tint")
+                    val zoom by animateFloatAsState(if (active) 1.08f else .94f, tween(Cinema.motion), label = "zoom")
+                    Column(Modifier.weight(1f).heightIn(min = 54.dp)
+                        .selectable(active, role = Role.Tab) {
+                            if (!active) {
+                                view.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY)
+                                navController.navigate(screen.route) {
+                                    popUpTo(AppScreens.Home.route) { saveState = true }
+                                    launchSingleTop = true
+                                    restoreState = true
+                                }
                             }
-                            Icon(
-                                imageVector = screen.icon ?: Icons.Default.Movie, // Provide a fallback icon
-                                contentDescription = stringResource(screen.resourceId),
-                                tint = iconColor,
-                                modifier = Modifier.size(24.dp)
-                            )
+                        }, horizontalAlignment = Alignment.CenterHorizontally) {
+                        Box(Modifier.height(32.dp), contentAlignment = Alignment.Center) {
+                            screen.icon?.let { Icon(it, null, Modifier.size(Cinema.icon).scale(zoom), tint = tint) }
                         }
-                        if (isSelected || androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp >= 400)
-                        Text(
-                            text = stringResource(screen.resourceId),
-                            color = textColor,
-                            fontSize = androidx.compose.material3.MaterialTheme.typography.labelMedium.fontSize,
-                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
-                            maxLines = 1
-                        )
+                        Text(stringResource(screen.resourceId), color = tint,
+                            style = MaterialTheme.typography.labelSmall,
+                            textAlign = androidx.compose.ui.text.style.TextAlign.Center)
                     }
-                },
-                label = null, // We're using custom label in icon
-                selected = isSelected,
-                onClick = {
-                    // Only navigate if we're not already on the selected screen
-                    if (currentRoute != screen.route) {
-                        navController.navigate(screen.route) {
-                            // Avoid multiple copies of the same destination when
-                            // reselecting the same item
-                            launchSingleTop = true
-                            // Restore state when reselecting a previously selected item
-                            restoreState = true
-                            // Pop up to the current destination to avoid building up a large stack
-                            popUpTo(AppScreens.Home.route) {
-                                saveState = true
-                            }
-                        }
-                    }
-                },
-                colors = NavigationBarItemDefaults.colors(
-                    selectedIconColor = androidx.compose.material3.MaterialTheme.colorScheme.primary,
-                    unselectedIconColor = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant,
-                    selectedTextColor = androidx.compose.material3.MaterialTheme.colorScheme.primary,
-                    unselectedTextColor = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant,
-                    indicatorColor = androidx.compose.material3.MaterialTheme.colorScheme.primary.copy(alpha = 0.14f)
-                )
-            )
+                }
+            }
         }
     }
 }
