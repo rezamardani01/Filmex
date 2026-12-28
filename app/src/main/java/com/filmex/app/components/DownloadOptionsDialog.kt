@@ -43,7 +43,7 @@ fun DownloadOptionsDialog(
                     onDismiss()
                     open()
                 }, modifier = Modifier.fillMaxWidth(), shape = Cinema.corner) {
-                    Image(painterResource(R.drawable.filmex_mark), null, Modifier.size(26.dp))
+                    Image(painterResource(R.drawable.filmex_symbol), null, Modifier.size(26.dp))
                     Spacer(Modifier.width(10.dp))
                     Text(stringResource(R.string.fx_save))
                 }

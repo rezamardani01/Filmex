@@ -125,7 +125,7 @@ fun HomeScreen(films: MoviesViewModel, shows: SeriesViewModel, nav: NavControlle
             }
             Row(Modifier.fillMaxWidth().background(Brush.verticalGradient(listOf(Color.Black.copy(.84f), Color.Transparent)))
                 .padding(horizontal = 14.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                Image(painterResource(R.drawable.filmex_mark), null, Modifier.size(32.dp))
+                Image(painterResource(R.drawable.filmex_symbol), null, Modifier.size(32.dp))
                 Text(stringResource(R.string.app_name), Modifier.weight(1f).padding(horizontal = 6.dp),
                     color = Color.White, style = MaterialTheme.typography.titleLarge)
                 IconButton({ nav.navigate("search") { launchSingleTop = true } }) {

@@ -11,7 +11,7 @@
     </style>
     <style name="Theme.Filmex.Start" parent="Theme.SplashScreen">
         <item name="windowSplashScreenBackground">@color/cinema</item>
-        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_logo</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/filmex_safe</item>
         <item name="postSplashScreenTheme">@style/Theme.Filmex</item>
     </style>
 </resources>
