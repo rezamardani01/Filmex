@@ -60,6 +60,10 @@ fun HomeScreen(films: MoviesViewModel, shows: SeriesViewModel, nav: NavControlle
             StorageUtils.loadAllFavorites(context)
         }
     }
+    val genreTiles = remember(films.genres) {
+        films.genres.distinctBy { it.id }.filter { it.id > 0 && !isYearTile(it.title) }
+            .sortedBy { it.title.any { c -> c.isDigit() } }
+    }
     val year = java.util.Calendar.getInstance().get(java.util.Calendar.YEAR)
     val shelves = listOf(
         Shelf(stringResource(R.string.new_movies)),
@@ -70,7 +74,7 @@ fun HomeScreen(films: MoviesViewModel, shows: SeriesViewModel, nav: NavControlle
             order = FilterType.BY_YEAR, year = year),
         Shelf(stringResource(R.string.year_shelf, stringResource(R.string.series), digits(year.toString())),
             true, order = FilterType.BY_YEAR, year = year)
-    ) + films.genres.distinctBy { it.id }.filter { it.id > 0 }.flatMap {
+    ) + genreTiles.flatMap {
         listOf(Shelf(it.title, genre = it.id), Shelf(stringResource(R.string.series) + " • " + it.title, true, it.id))
     } + countries.distinctBy { it.id }.filter { it.id > 0 && it.title.isNotBlank() }.map {
         Shelf(regions[it.title.trim().lowercase()] ?: it.title, region = it.id)
@@ -93,10 +97,18 @@ fun HomeScreen(films: MoviesViewModel, shows: SeriesViewModel, nav: NavControlle
                     Column(Modifier.align(Alignment.BottomStart).padding(horizontal = Cinema.gutter, vertical = 24.dp)) {
                         FilmexRatingBadge(m.imdb)
                         Text(m.title, color = Color.White, style = MaterialTheme.typography.headlineSmall,
-                            maxLines = 2, overflow = TextOverflow.Ellipsis)
+                            maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.fillMaxWidth())
                         Text((m.genres.take(2).map { it.title } + listOfNotNull(m.year.takeIf { it > 0 }?.let { com.filmex.app.utils.LanguageUtils.digits(it.toString()) }))
                             .joinToString(" • "), color = Color.White, maxLines = 1)
-                        FilmexButton(stringResource(R.string.details)) { open(m) }
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            FilmexButton(stringResource(R.string.details)) { open(m) }
+                            if (m.sources.isNotEmpty()) IconButton(onClick = {
+                                com.filmex.app.VideoPlayerActivity.play(context,
+                                    com.filmex.app.WatchPoint(m.id, m.title, m.image), m.sources.first(), m.sources)
+                            }) {
+                                Icon(Icons.Default.PlayArrow, stringResource(R.string.ui_play), tint = Color.White)
+                            }
+                        }
                     }
                 }
             }
@@ -133,7 +145,7 @@ fun HomeScreen(films: MoviesViewModel, shows: SeriesViewModel, nav: NavControlle
                     films.selectGenre(0)
                     nav.navigate("movies")
                 } }
-                items(films.genres.distinctBy { it.id }, key = { it.id }) { genre ->
+                items(genreTiles, key = { it.id }) { genre ->
                     GenreTile(genre.title, films.selectedGenreId == genre.id) { films.selectGenre(genre.id); nav.navigate("movies") }
                 }
             }
@@ -203,19 +215,33 @@ fun GenreBrowser(films: MoviesViewModel, shows: SeriesViewModel, nav: NavControl
             }
         }
         FilmTabs(listOf(stringResource(R.string.movies), stringResource(R.string.series)), if (series) 1 else 0) { series = it == 1 }
+        val (years, rows) = remember(genres) {
+            genres.distinctBy { it.id }.filter { it.id > 0 }.partition { isYearTile(it.title) }
+        }
+        fun pick(id: Int) {
+            if (series) shows.selectGenre(id) else films.selectGenre(id)
+            nav.navigate(if (series) "series" else "movies") { launchSingleTop = true }
+        }
+        if (years.isNotEmpty()) LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp),
+            contentPadding = PaddingValues(vertical = 8.dp)) {
+            items(years.asReversed(), key = { it.id }) { year ->
+                FilmexFilterChip(digits(year.title), false) { pick(year.id) }
+            }
+        }
         androidx.compose.foundation.lazy.grid.LazyVerticalGrid(
             columns = androidx.compose.foundation.lazy.grid.GridCells.Adaptive(144.dp),
             horizontalArrangement = Arrangement.spacedBy(10.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            val rows = genres.distinctBy { it.id }.filter { it.id > 0 }
+
             items(rows.size, key = { rows[it].id }) { i ->
                 val genre = rows[i]
                 GenreTile(genre.title, false) {
-                    if (series) shows.selectGenre(genre.id) else films.selectGenre(genre.id)
-                    nav.navigate(if (series) "series" else "movies") { launchSingleTop = true }
+                    pick(genre.id)
                 }
             }
         }
     }
 }
+
+private fun isYearTile(title: String) = title.count { it.isDigit() } == 4 && "سال" in title
