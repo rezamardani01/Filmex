@@ -244,4 +244,11 @@
     <string name="no_more">پایان مجموعه</string>
     <string name="seasons_total">%1$s فصل</string>
     <string name="episode_number">قسمت %1$s</string>
+    <string name="volume">صدا</string>
+    <string name="brightness">روشنایی</string>
+    <string name="lock_controls">قفل کنترل‌ها</string>
+    <string name="unlock_controls">باز کردن قفل</string>
+    <string name="aspect_ratio">تغییر نسبت تصویر</string>
+    <string name="remaining">مانده %1$s</string>
+    <string name="gesture_value">%1$s٪</string>
 </resources>

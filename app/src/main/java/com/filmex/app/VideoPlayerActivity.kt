@@ -23,6 +23,9 @@ import android.widget.FrameLayout
 import kotlin.math.abs
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.material.icons.filled.LockOpen
+import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.AspectRatio
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
@@ -354,6 +357,9 @@ fun VideoPlayerScreen(
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     var buffering by remember { mutableStateOf(false) }
     var retryCount by remember { mutableStateOf(0) }
+    var locked by remember { mutableStateOf(false) }
+    var fit by remember { mutableStateOf(AspectRatioFrameLayout.RESIZE_MODE_FIT) }
+    var buffered by remember { mutableStateOf(0L) }
     var showControls by remember { mutableStateOf(true) }
     var isSeeking by remember { mutableStateOf(false) }
     var playerError by remember { mutableStateOf<String?>(null) }
@@ -636,10 +642,11 @@ fun VideoPlayerScreen(
         
         try {
             while (true) {
-                delay(100) // Update every 100ms for smooth progress tracking
-                if (isPlaying && !isSeeking) {
+                delay(if (showControls) 250 else 1000)
+                if (!isSeeking) {
                     try {
                         exoPlayer?.let { player ->
+                            buffered = player.bufferedPosition
                             if (player.isPlaying) {
                                 currentPosition = player.currentPosition
                                 duration = player.duration
@@ -656,9 +663,9 @@ fun VideoPlayerScreen(
     }
     
     // Hide controls after a delay
-    LaunchedEffect(showControls, isPlaying) {
+    LaunchedEffect(showControls, isPlaying, isSeeking, showTrackSelectionDialog, showSpeedDropdown) {
         try {
-            if (showControls && isPlaying) {
+            if (showControls && isPlaying && !isSeeking && !showTrackSelectionDialog && !showSpeedDropdown) {
                 delay(3000) // Hide controls after 3 seconds
                 showControls = false
             }
@@ -705,84 +712,6 @@ fun VideoPlayerScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(Color.Black)
-            .pointerInput(Unit) {
-                try {
-                    detectTapGestures(
-                        onDoubleTap = { offset -> 
-                            // Calculate if the tap is on the left or right side
-                            val screenWidth = size.width
-                            val tapX = offset.x
-                            
-                            // Store the playing state before seeking
-                            wasPlayingBeforeSeek = isPlaying
-                            isSeeking = true
-                            
-                            if (tapX < screenWidth / 2) {
-                                // Left side - rewind specified seconds
-                                try {
-                                    exoPlayer?.let { player ->
-                                        val seekTimeMs = videoPlayerSettings.seekTimeSeconds * 1000L
-                                        val newPosition = (player.currentPosition - seekTimeMs).coerceAtLeast(0L)
-                                        player.seekTo(newPosition)
-                                        currentPosition = newPosition
-                                        showRewindIndicator = true
-                                        // Keep the player playing during seeking if it was playing before
-                                        if (wasPlayingBeforeSeek) {
-                                            player.playWhenReady = true
-                                        }
-                                    }
-                                } catch (e: Exception) {
-                                    // Ignore seek errors
-                                }
-                            } else {
-                                // Right side - forward specified seconds
-                                try {
-                                    exoPlayer?.let { player ->
-                                        val seekTimeMs = videoPlayerSettings.seekTimeSeconds * 1000L
-                                        val newPosition = (player.currentPosition + seekTimeMs).coerceAtMost(player.duration)
-                                        player.seekTo(newPosition)
-                                        currentPosition = newPosition
-                                        showForwardIndicator = true
-                                        // Keep the player playing during seeking if it was playing before
-                                        if (wasPlayingBeforeSeek) {
-                                            player.playWhenReady = true
-                                        }
-                                    }
-                                } catch (e: Exception) {
-                                    // Ignore seek errors
-                                }
-                            }
-                            
-                            // Reset seeking state after a short delay using a coroutine scope
-                            scope.launch {
-                                try {
-                                    delay(500) // Reset after 500ms
-                                    isSeeking = false
-                                    // Restore the playing state after seeking is finished
-                                    try {
-                                        exoPlayer?.playWhenReady = wasPlayingBeforeSeek
-                                        // Update isPlaying state to match the player's actual state
-                                        isPlaying = wasPlayingBeforeSeek
-                                    } catch (e: Exception) {
-                                        // Ignore errors
-                                    }
-                                } catch (e: Exception) {
-                                    // Ignore delay errors
-                                }
-                            }
-                        },
-                        onTap = {
-                            showControls = !showControls
-                            // Reset the auto-hide timer when controls are shown
-                            if (showControls && isPlaying) {
-                                // The LaunchedEffect above will handle the auto-hide
-                            }
-                        }
-                    )
-                } catch (e: Exception) {
-                    // Ignore gesture detection errors
-                }
-            }
     ) {
         // Check if player is initialized
         if (exoPlayer == null) {
@@ -831,6 +760,7 @@ fun VideoPlayerScreen(
                     // Update the player view when subtitle settings change
                     // Update subtitle styling when settings change
                     if (playerView is PlayerView) {
+                        playerView.resizeMode = fit
                         playerView.setSubtitleTextSize(subtitleSettings.textSize)
                         playerView.setSubtitleColors(subtitleSettings, customTypeface)
                     }
@@ -840,6 +770,20 @@ fun VideoPlayerScreen(
             }
         )
         
+        GestureSurface(!locked, showControls, { showControls = !showControls }) { forward ->
+            if (exoPlayer.duration > 0) {
+                val step = videoPlayerSettings.seekTimeSeconds * 1000L
+                val target = (exoPlayer.currentPosition + if (forward) step else -step).coerceIn(0L, exoPlayer.duration)
+                exoPlayer.seekTo(target)
+                currentPosition = target
+                showForwardIndicator = forward
+                showRewindIndicator = !forward
+            }
+        }
+        if (locked) IconButton(onClick = { locked = false; showControls = true },
+            modifier = Modifier.align(Alignment.TopStart).padding(14.dp)) {
+            Icon(Icons.Default.LockOpen, androidx.compose.ui.res.stringResource(R.string.unlock_controls), tint = Color.White)
+        }
         // Rewind indicator
         if (showRewindIndicator) {
             Box(
@@ -894,19 +838,19 @@ fun VideoPlayerScreen(
         
         // Custom controls overlay
         if (buffering) {
-            androidx.compose.material3.CircularProgressIndicator(
-                Modifier.align(Alignment.Center), color = Color.White
-            )
+            Box(Modifier.align(Alignment.Center).padding(bottom = 84.dp)) {
+                com.filmex.app.components.FilmexLoading(34.dp)
+            }
         }
         androidx.compose.animation.AnimatedVisibility(
-            visible = showControls || playerError != null,
+            visible = !locked && (showControls || playerError != null),
             enter = androidx.compose.animation.fadeIn(),
             exit = androidx.compose.animation.fadeOut()
         ) {
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .background(Color.Black.copy(alpha = 0.5f))
+                    .background(Color.Black.copy(alpha = 0.28f))
             ) {
                 // Top bar with back button and settings
                 Box(
@@ -932,10 +876,21 @@ fun VideoPlayerScreen(
                     
                     Text(
                         text = title,
-                        modifier = Modifier.align(Alignment.Center).padding(horizontal = 60.dp),
+                        modifier = Modifier.align(Alignment.Center).padding(start = 54.dp, end = 150.dp),
                         maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                         color = Color.White, style = MaterialTheme.typography.titleMedium
                     )
+                    Row(Modifier.align(Alignment.CenterEnd).padding(end = 46.dp)) {
+                        IconButton(onClick = { locked = true }) {
+                            Icon(Icons.Default.Lock, androidx.compose.ui.res.stringResource(R.string.lock_controls), tint = Color.White)
+                        }
+                        IconButton(onClick = {
+                            fit = if (fit == AspectRatioFrameLayout.RESIZE_MODE_FIT) AspectRatioFrameLayout.RESIZE_MODE_ZOOM
+                                else AspectRatioFrameLayout.RESIZE_MODE_FIT
+                        }) {
+                            Icon(Icons.Default.AspectRatio, androidx.compose.ui.res.stringResource(R.string.aspect_ratio), tint = Color.White)
+                        }
+                    }
                     // Settings button in top right corner
                     IconButton(
                         onClick = { showTrackSelectionDialog = true },
@@ -987,54 +942,13 @@ fun VideoPlayerScreen(
                         .background(Color.Black.copy(alpha = 0.7f))
                         .padding(16.dp)
                 ) {
-                    // Progress slider with retry animation
-                    if (isRetrying) {
-                        // Show animated progress bar when retrying
-                        androidx.compose.material3.LinearProgressIndicator(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(vertical = 8.dp)
-                        )
-                    } else {
-                        androidx.compose.runtime.CompositionLocalProvider(
-                            androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Ltr
-                        ) {
-                            Slider(
-                                value = if (duration > 0) currentPosition.toFloat() / duration.toFloat() else 0f,
-                                onValueChange = { progress ->
-                                    // Store the playing state before seeking
-                                    if (!isSeeking) {
-                                        wasPlayingBeforeSeek = isPlaying
-                                    }
-                                    isSeeking = true
-                                    val newPosition = (progress * duration).toLong()
-                                    try {
-                                        exoPlayer?.seekTo(newPosition)
-                                        currentPosition = newPosition
-                                        // Keep the player playing during seeking if it was playing before
-                                        if (wasPlayingBeforeSeek) {
-                                            exoPlayer?.playWhenReady = true
-                                        }
-                                    } catch (e: Exception) {
-                                        // Ignore seek errors
-                                    }
-                                },
-                                onValueChangeFinished = {
-                                    isSeeking = false
-                                    // Restore the playing state after seeking is finished
-                                    try {
-                                        exoPlayer?.playWhenReady = wasPlayingBeforeSeek
-                                        // Update isPlaying state to match the player's actual state
-                                        isPlaying = wasPlayingBeforeSeek
-                                    } catch (e: Exception) {
-                                        // Ignore errors
-                                    }
-                                },
-                                modifier = Modifier.fillMaxWidth()
-                            )
-                        }
-                    }
-                    
+                    Timeline(currentPosition, duration, buffered, isSeeking, preview = {
+                        isSeeking = true
+                        currentPosition = it
+                    }, commit = {
+                        if (duration > 0) exoPlayer.seekTo(currentPosition.coerceIn(0L, duration))
+                        isSeeking = false
+                    })
                     // Time and controls row
                     Row(
                         modifier = Modifier.fillMaxWidth(),
