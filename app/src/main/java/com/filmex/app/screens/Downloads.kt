@@ -1,6 +1,11 @@
 package com.filmex.app.screens
 
 import android.net.Uri
+import androidx.compose.foundation.*
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.Alignment
+import com.filmex.app.components.Cinema
 import android.text.format.Formatter
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.*
@@ -39,6 +44,7 @@ fun Downloads() {
                             "space" -> R.string.dl_space
                             else -> R.string.dl_fail
                         }
+                        work?.state == androidx.work.WorkInfo.State.RUNNING && work.progress.getLong("rate", 0L) > 0 -> R.string.fx_running
                         work == null -> R.string.dl_fail
                         else -> R.string.dl_wait
                     }
@@ -47,7 +53,7 @@ fun Downloads() {
                         total, work?.progress?.getLong("rate", 0L) ?: 0L)
                 }
             }
-            delay(1000)
+            delay(if (value.any { it.state == R.string.fx_running || it.state == R.string.dl_wait }) 1000 else 1800)
         }
     }
     LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -58,17 +64,43 @@ fun Downloads() {
                 Switch(wifi, { wifi = it; p.edit().putBoolean("wifi", it).apply() })
             }
         }
-        if (rows.isEmpty()) item { Text(stringResource(R.string.dl_empty)) }
-        items(rows, key = { it.id }) { row ->
-            Card(Modifier.fillMaxWidth()) {
-                Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(row.title, style = MaterialTheme.typography.titleMedium)
-                    val progress = (row.bytes.toFloat() / row.total.coerceAtLeast(1)).coerceIn(0f, 1f)
-                    LinearProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth())
+        if (rows.isEmpty()) item {
+            Box(Modifier.fillMaxWidth().aspectRatio(2f).clip(Cinema.corner)) {
+                Scene(21, Modifier.matchParentSize())
+                Text(stringResource(R.string.dl_empty), Modifier.align(Alignment.BottomCenter)
+                    .background(androidx.compose.ui.graphics.Color.Black.copy(.76f), Cinema.corner).padding(10.dp),
+                    color = androidx.compose.ui.graphics.Color.White)
+            }
+        }
+        listOf(R.string.fx_running, R.string.dl_wait, R.string.dl_pause, R.string.dl_done, R.string.dl_fail).forEach { group ->
+            val batch = rows.filter { it.state == group || (group == R.string.dl_fail && it.state == R.string.dl_space) }
+            if (batch.isNotEmpty()) item("section-$group") {
+                Text(stringResource(group), style = MaterialTheme.typography.titleLarge)
+            }
+            items(batch, key = { it.id }) { row ->
+                Row(Modifier.fillMaxWidth().animateItem(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    coil.compose.AsyncImage(p.getString("${row.id}.poster", null), null,
+                        Modifier.width(78.dp).aspectRatio(.68f).clip(Cinema.corner),
+                        error = androidx.compose.ui.res.painterResource(R.drawable.cover_stub), contentScale = ContentScale.Crop)
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(row.title, style = MaterialTheme.typography.titleMedium, maxLines = 2,
+                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                    val progress by androidx.compose.animation.core.animateFloatAsState(
+                        (row.bytes.toFloat() / row.total.coerceAtLeast(1)).coerceIn(0f, 1f), label = "download")
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(p.getString("${row.id}.quality", "").orEmpty(), style = MaterialTheme.typography.labelSmall)
+                        Box(Modifier.weight(1f).padding(horizontal = 8.dp).height(5.dp)
+                            .clip(Cinema.corner).background(MaterialTheme.colorScheme.surfaceVariant)) {
+                            Box(Modifier.fillMaxHeight().fillMaxWidth(progress).background(MaterialTheme.colorScheme.primary))
+                        }
+                        Text(com.filmex.app.utils.LanguageUtils.digits((progress * 100).toInt().toString()) + "٪",
+                            style = MaterialTheme.typography.labelMedium)
+                    }
                     fun size(bytes: Long) = Formatter.formatShortFileSize(c, bytes)
-                    Text(if (row.rate > 0) stringResource(R.string.dl_rate, size(row.bytes), size(row.total),
+                    Text(if (row.rate > 0 && row.state == R.string.fx_running) stringResource(R.string.dl_rate, size(row.bytes), size(row.total),
                         size(row.rate), ((row.total - row.bytes) / row.rate).toString())
-                        else stringResource(row.state) + " • " + size(row.bytes) + " / " + size(row.total))
+                        else if (row.total > 0) size(row.bytes) + " / " + size(row.total) else stringResource(row.state),
+                        style = MaterialTheme.typography.bodySmall)
                     Row {
                         TextButton(onClick = {
                             when (row.state) {
@@ -77,13 +109,13 @@ fun Downloads() {
                                     VideoPlayerActivity.play(c, WatchPoint(row.id.hashCode() or Int.MIN_VALUE, row.title, ""),
                                         source, listOf(source))
                                 }
-                                R.string.dl_wait -> Transfers.stop(c, row.id, false)
+                                R.string.fx_running, R.string.dl_wait -> Transfers.stop(c, row.id, false)
                                 else -> Transfers.start(c, row.id)
                             }
                         }) {
                             Text(stringResource(when (row.state) {
                                 R.string.dl_done -> R.string.ui_play
-                                R.string.dl_wait -> R.string.ui_pause
+                                R.string.fx_running, R.string.dl_wait -> R.string.ui_pause
                                 R.string.dl_pause -> R.string.dl_resume
                                 else -> R.string.ui_retry
                             }))
@@ -91,9 +123,10 @@ fun Downloads() {
                         TextButton(onClick = { Transfers.stop(c, row.id, true) }) {
                             Text(stringResource(R.string.dl_cancel))
                         }
-                        Text(com.filmex.app.utils.LanguageUtils.digits((progress * 100).toInt().toString()) + "٪")
+                    }
                     }
                 }
+                HorizontalDivider()
             }
         }
     }
