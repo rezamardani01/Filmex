@@ -104,13 +104,14 @@ fun HomeScreen(films: MoviesViewModel, shows: SeriesViewModel, nav: NavControlle
             else FilmexEmptyState()
         }
         item {
+            FilmexSectionHeader(stringResource(R.string.genres_list))
             LazyRow(contentPadding = PaddingValues(horizontal = Cinema.gutter), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                item { FilmexFilterChip(stringResource(R.string.ui_all_genres), films.selectedGenreId == 0) {
+                item { GenreTile(stringResource(R.string.ui_all_genres), films.selectedGenreId == 0) {
                     films.selectGenre(0)
                     nav.navigate("movies")
                 } }
                 items(films.genres) { genre ->
-                    FilmexFilterChip(genre.title, films.selectedGenreId == genre.id) { films.selectGenre(genre.id); nav.navigate("movies") }
+                    GenreTile(genre.title, films.selectedGenreId == genre.id) { films.selectGenre(genre.id); nav.navigate("movies") }
                 }
             }
         }
@@ -118,7 +119,7 @@ fun HomeScreen(films: MoviesViewModel, shows: SeriesViewModel, nav: NavControlle
             FilmexSectionHeader(stringResource(R.string.country_list))
             LazyRow(contentPadding = PaddingValues(horizontal = Cinema.gutter), horizontalArrangement = Arrangement.spacedBy(Cinema.gap)) {
                 items(countries) { country ->
-                    FilmexFilterChip(country.title, false) { nav.navigate("country/${country.id}") }
+                    FlagCard(country) { nav.navigate("country/${country.id}") }
                 }
             }
         }
