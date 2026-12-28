@@ -1,6 +1,7 @@
 package com.filmex.app.screens
 
 import androidx.compose.animation.*
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.*
@@ -142,4 +143,22 @@ fun HomeScreen(films: MoviesViewModel, shows: SeriesViewModel, nav: NavControlle
             }
         }
     }
+}
+
+@Composable
+fun FilmexLoadingIndicator() {
+    CircularProgressIndicator(Modifier.size(36.dp), strokeWidth = 3.dp)
+}
+
+@Composable
+fun FilmexSkeleton() {
+    val transition = androidx.compose.animation.core.rememberInfiniteTransition(label = "loading")
+    val alpha by transition.animateFloat(
+        initialValue = .45f, targetValue = .9f,
+        animationSpec = androidx.compose.animation.core.infiniteRepeatable(
+            androidx.compose.animation.core.tween(750), androidx.compose.animation.core.RepeatMode.Reverse
+        ), label = "pulse"
+    )
+    Box(Modifier.fillMaxWidth().aspectRatio(.54f).clip(Cinema.corner)
+        .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = alpha)))
 }
