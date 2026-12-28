@@ -28,14 +28,15 @@ fun FilmexBottomNavigation(navController: NavController) {
     val colors = MaterialTheme.colorScheme
     Surface(modifier = Modifier.navigationBarsPadding().padding(horizontal = 12.dp, vertical = 8.dp),
         shape = androidx.compose.foundation.shape.RoundedCornerShape(26.dp),
-        border = BorderStroke(1.dp, colors.primary.copy(alpha = .24f)),
+        border = BorderStroke(1.dp, colors.onSurface.copy(alpha = .18f)),
         color = colors.surface, shadowElevation = 8.dp) {
         BoxWithConstraints(Modifier.fillMaxWidth().padding(vertical = 5.dp)) {
             val width = maxWidth / tabs.size
             val left by animateDpAsState(width * tabs.indexOfFirst { it.route == route }.coerceAtLeast(0),
                 tween(if (motion) Cinema.enter else 0), label = "tab")
-            if (tabs.any { it.route == route }) Box(Modifier.offset(x = left).width(width).padding(horizontal = 5.dp)
-                .height(32.dp).background(colors.primary.copy(alpha = .16f), CircleShape))
+            if (tabs.any { it.route == route }) Box(Modifier.align(Alignment.BottomStart).offset(x = left).width(width), contentAlignment = Alignment.Center) {
+                Box(Modifier.width(15.dp).height(2.dp).background(colors.primary, CircleShape))
+            }
             Row(Modifier.fillMaxWidth()) {
                 tabs.forEach { screen ->
                     val active = route == screen.route
@@ -43,7 +44,7 @@ fun FilmexBottomNavigation(navController: NavController) {
                         tween(if (motion) Cinema.motion else 0), label = "tint")
                     val zoom by animateFloatAsState(if (active) 1.08f else .94f, tween(if (motion) Cinema.motion else 0), label = "zoom")
                     Column(Modifier.weight(1f).heightIn(min = 54.dp)
-                        .selectable(active, role = Role.Tab) {
+                        .selectable(active, interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, indication = null, role = Role.Tab) {
                             if (!active) {
                                 if (view.context.getSharedPreferences("experience", 0).getBoolean("haptic", true))
                                     view.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY)
