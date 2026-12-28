@@ -1,3 +1,32 @@
+# فاز دوم فیلمکس
+
+مبنای فاز دوم 06dde67 است. این تغییرات هنوز انتشار عمومی نیستند.
+
+| شناسه | فایل یا مسیر | نتیجه |
+| --- | --- | --- |
+| e7cded0 | SplashScreen، MainActivity و AppNavigation | لوگوی وسط، نام فارسی و شعار، عبور خودکار بدون دکمه |
+| ca53715 | Theme، FilmexLoading و navigation | خط خواناتر، حرکت رفت و برگشت و بارگذاری با نشان فیلمکس |
+| b244e6d | BottomNavigation | عنوان همهٔ تب‌ها، نشانگر متحرک و بازخورد لمسی |
+| e18e691 | Artwork و res/drawable | تصویرهای برداری ژانر و کارت پرچم کشورها |
+| c90b06c | ContentCard و فهرست‌ها | کارت مشترک، امتیاز، ژانر، علاقه و تازه‌سازی کشیدنی |
+| d496d64 | Refinement، Filters و SearchScreen | ترکیب فیلتر و مرتب‌سازی نتایج موجود |
+| d7fe445 | HomeScreen و Collections | ردیف‌های تنبل و مشاهدهٔ همه با صفحه‌بندی |
+| a8fdf27 | Metadata، SingleMovieScreen و SingleSeriesScreen | اطلاعات معتبر، تغییر فصل و نمایش خلاصه |
+| eba0aaa | VideoPlayerActivity و PlayerControls | حرکت صدا و نور، قفل، زوم و نوار زمان |
+| 16bc008 | WatchHistory و صفحات جزئیات | ثبت موقعیت و حذف پس از ۹۵ درصد |
+| c167949 | VideoPlayerActivity | تغییر منبع، رفتن به قسمت بعدی و پخش خودکار اختیاری |
+| 024eb13 | Preferences و SettingsScreen | سرعت، بازخورد منو، حافظه و سابقهٔ محلی |
+| 3b071d1 | AboutScreen و SettingsScreen | معرفی رضا مردانی، مخزن رسمی، مجوز و بررسی انتشار |
+| 8abbdbb | screenshots.yml و capture.py | اجرای شبیه‌ساز و ثبت عکس‌ها در پوشهٔ مستقل |
+| 95eba8a | StorageUtils، xml و gitignore | حذف دادهٔ حساس از لاگ، محدود کردن پشتیبان و حفاظت از فایل امضا |
+| 67d9f20 | Theme و Preferences | مقیاس نوشته، ترجیح کیفیت و کنترل حرکت |
+| 96dcbdb | SingleSeriesScreen | باز شدن تصویر قسمت |
+| d96f13a | SingleMovieScreen و SingleSeriesScreen | پیشنهاد بر اساس ژانر مشترک و حذف دکمهٔ پخش بدون منبع |
+| 1e18e58 | کنترل‌های پلیر | هماهنگی وضعیت پخش و نمایش پرش زمانی با مدت معتبر |
+| 1c5a958 | README و docs/screenshots | گالری ۲۰ تصویر واقعی |
+
+نتیجهٔ تست‌ها و محدودیت‌ها در [گزارش آزمون](TESTING.md) آمده‌اند. مدل‌های سرویس، مسیرهای دریافت، جایگزینی سرورها و تنظیمات امضای انتشار دست‌نخورده‌اند.
+
 # گزارش تغییرات 1.0.0
 
 مبنای مقایسه 965b0fa است. هر شناسه در تاریخچهٔ development به تغییر مستقل اشاره دارد.
