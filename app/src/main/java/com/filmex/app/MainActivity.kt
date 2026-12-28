@@ -161,7 +161,9 @@ fun MainScreen(
         Row(if (launch) Modifier.fillMaxSize() else Modifier.fillMaxSize().padding(innerPadding)) {
             if (!launch && isTv && currentScreen.showSidebar) SidebarNavigation(navController)
             Box(Modifier.weight(1f).then(if (!launch && isTv) Modifier.padding(16.dp) else Modifier)) {
-                AppNavigation(navController, onThemeSettingsChanged, onFontSettingsChanged)
+                androidx.compose.runtime.CompositionLocalProvider(
+                    com.filmex.app.components.LocalDownloads provides { navController.navigate("downloads") { launchSingleTop = true } }
+                ) { AppNavigation(navController, onThemeSettingsChanged, onFontSettingsChanged) }
             }
         }
     }

@@ -23,16 +23,18 @@ internal object Transfers {
     fun supported(url: String): Boolean {
         val uri = Uri.parse(url)
         return uri.scheme == "https" && !uri.host.isNullOrBlank() && uri.userInfo == null &&
-            uri.path?.substringAfterLast('.')?.lowercase() in listOf("mp4", "mkv", "webm", "m4v")
+            uri.path?.substringAfterLast('/')?.substringAfterLast('.', "")?.lowercase() in
+                listOf("mp4", "mkv", "webm", "m4v", "mov", "", "php")
     }
-    fun add(c: Context, url: String, title: String) {
-        if (!supported(url)) return
+    fun add(c: Context, url: String, title: String, quality: String, poster: String): Boolean {
+        if (!supported(url)) return false
         val id = UUID.nameUUIDFromBytes(url.toByteArray()).toString()
         val p = prefs(c)
-        if (p.contains(id)) return
-        p.edit().putString(id, title).putString("$id.url", url)
+        if (p.contains(id)) return false
+        p.edit().putString(id, title).putString("$id.poster", poster).putString("$id.quality", quality).putString("$id.url", url)
             .putBoolean("$id.wifi", p.getBoolean("wifi", false)).apply()
         start(c, id)
+        return true
     }
     fun start(c: Context, id: String) {
         val p = prefs(c)
@@ -95,7 +97,7 @@ class FilmWorker(private val c: Context, params: WorkerParameters) : CoroutineWo
                     if (response.code == 416) part.delete()
                     val body = checkNotNull(response.body)
                     val mime = response.header("Content-Type").orEmpty().substringBefore(';')
-                    check(mime.startsWith("video/") || mime == "application/octet-stream")
+                    check(mime in setOf("video/mp4", "video/quicktime", "video/webm", "video/x-matroska", "video/x-m4v", "application/octet-stream"))
                     val append = response.code == 206 && offset > 0
                     check(append || response.code == 200)
                     val size = body.contentLength()

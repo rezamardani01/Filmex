@@ -168,6 +168,7 @@ fun MovieDetailsContent(
     if (showSourceDialog && selectedSource != null) {
         SourceOptionsDialog(
             label = movie.title,
+            poster = movie.image,
             source = selectedSource!!,
             onDismiss = { showSourceDialog = false },
             onDownload = { source ->
@@ -410,19 +411,28 @@ fun MovieDetailsContent(
             }
         }
         
+        var downloading by remember { mutableStateOf(false) }
+        if (downloading) DownloadMenu(movie.image, movie.title, movie.sources, { downloading = false }) {}
         movie.sources.firstOrNull()?.let { first ->
+            Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Button(
                 onClick = {
                     if (movie.sources.size == 1) onPlayClick(first)
                     else showQualities = true
                 },
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)
+                modifier = Modifier.weight(1f), shape = RoundedCornerShape(12.dp)
             ) {
                 Icon(Icons.Default.PlayArrow, null)
                 Text(androidx.compose.ui.res.stringResource(
                     if (movie.sources.size == 1) com.filmex.app.R.string.play_now
                     else com.filmex.app.R.string.play_options
                 ))
+            }
+            androidx.compose.material3.OutlinedButton({ downloading = true }, Modifier.weight(1f),
+                shape = RoundedCornerShape(12.dp)) {
+                Icon(Icons.Default.Download, null, Modifier.size(18.dp))
+                Text(androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_download))
+            }
             }
         }
         if (showQualities) {
@@ -513,6 +523,7 @@ fun MovieDetailsContent(
 
 @Composable
 fun SourceOptionsDialog(
+    poster: String,
     label: String,
     source: Source,
     onDismiss: () -> Unit,
@@ -525,8 +536,9 @@ fun SourceOptionsDialog(
     if (showDownloadOptions) {
         DownloadOptionsDialog(
             title = label,
+            poster = poster,
             source = source,
-            onDismiss = { showDownloadOptions = false },
+            onDismiss = onDismiss,
             onCopyLink = { DownloadUtils.copyToClipboard(context, source.url) },
             onDownloadWithBrowser = { DownloadUtils.openUrl(context, source.url) },
             onDownloadWithADM = { DownloadUtils.openWithADM(context, source.url) },
@@ -536,7 +548,7 @@ fun SourceOptionsDialog(
         )
     }
     
-    AlertDialog(
+    if (!showDownloadOptions) AlertDialog(
         onDismissRequest = onDismiss,
         title = {
             Text(

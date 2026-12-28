@@ -137,6 +137,7 @@ fun SingleSeriesScreen(
     if (showDownloadMenu && downloadSources.isNotEmpty()) {
         DownloadMenu(
             label = downloadTitle,
+            poster = series?.image.orEmpty(),
             sources = downloadSources,
             onDismiss = { showDownloadMenu = false },
             onDownload = { source ->
@@ -228,6 +229,7 @@ fun SourceOptionsDialog(
     if (showDownloadOptions && selectedSource != null) {
         DownloadOptionsDialog(
             title = episode.title,
+            poster = series.image,
             source = selectedSource!!,
             onDismiss = { showDownloadOptions = false },
             onCopyLink = { DownloadUtils.copyToClipboard(context, selectedSource!!.url) },
@@ -296,6 +298,7 @@ fun SourceOptionsDialog(
 
 @Composable
 fun DownloadMenu(
+    poster: String,
     label: String,
     sources: List<Source>,
     onDismiss: () -> Unit,
@@ -316,14 +319,9 @@ fun DownloadMenu(
     if (showDownloadOptions && selectedSource != null) {
         DownloadOptionsDialog(
             title = label,
+            poster = poster,
             source = selectedSource!!,
-            onDismiss = { 
-                showDownloadOptions = false
-                // If we only had one source, also dismiss the menu
-                if (sources.size == 1) {
-                    onDismiss()
-                }
-            },
+            onDismiss = onDismiss,
             onCopyLink = { DownloadUtils.copyToClipboard(context, selectedSource!!.url) },
             onDownloadWithBrowser = { DownloadUtils.openUrl(context, selectedSource!!.url) },
             onDownloadWithADM = { DownloadUtils.openWithADM(context, selectedSource!!.url) },
@@ -334,7 +332,7 @@ fun DownloadMenu(
     }
     
     // Only show the quality selection if there are multiple sources
-    if (sources.size > 1) {
+    if (sources.size > 1 && !showDownloadOptions) {
         AlertDialog(
             onDismissRequest = onDismiss,
             title = {
