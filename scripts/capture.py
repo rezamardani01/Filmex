@@ -65,6 +65,12 @@ def details():
         return
     tap(button)
     capture("movie-details")
+    download = find("دانلود", 1)
+    if download:
+        tap(download)
+        capture("download-choice")
+        shell("input", "keyevent", 4)
+        time.sleep(2)
     heart = find("علاقه‌مندی", 1)
     if heart:
         tap(heart)
@@ -115,7 +121,11 @@ def inspect_series():
 
 
 def inspect_search():
-    shell("input", "tap", 500, 140)
+    field = find("نام فیلم یا سریال", 1)
+    if field:
+        tap(field)
+    else:
+        shell("input", "tap", 500, 310)
     shell("input", "text", "Love")
     time.sleep(5)
     if "mInputShown=true" in shell("dumpsys", "input_method"):
@@ -203,3 +213,18 @@ for label in ("فیلم‌ها", "سریال‌ها", "ژانرها", "علاق�
     assert find("جستجو"), label
     print("Returned from", label, flush=True)
 capture("returned-home")
+shell("dumpsys", "gfxinfo", APP, "reset")
+for _ in range(4):
+    scroll(690)
+stats = shell("dumpsys", "gfxinfo", APP)
+for line in stats.splitlines():
+    if any(t in line for t in ("Total frames rendered", "Janky frames:", "90th percentile", "95th percentile")):
+        print(line)
+for line in shell("dumpsys", "meminfo", APP).splitlines():
+    if "TOTAL PSS" in line:
+        print(line)
+for width, height, density in [(720, 1280, 360), (1920, 1200, 240)]:
+    shell("wm", "size", f"{width}x{height}")
+    shell("wm", "density", density)
+    launch(8)
+    capture(f"home-{width}")
