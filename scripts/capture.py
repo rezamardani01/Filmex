@@ -128,7 +128,7 @@ def inspect_search():
 
 
 launch(1.0)
-capture("splash", 0)
+capture("launch", 0)
 time.sleep(9)
 WIDTH, HEIGHT = struct.unpack(">II", adb("exec-out", "screencap", "-p")[16:24])
 print("Display", WIDTH, HEIGHT, flush=True)
@@ -156,9 +156,9 @@ if more:
 
 for name, label, slot in [("movies", "فیلم‌ها", 4), ("series", "سریال‌ها", 3),
                           ("favorites", "علاقه‌ها", 1), ("settings", "تنظیمات", 0),
-                          ("search", "جستجو", 2)]:
+                          ("genre-browser", "ژانرها", 2), ("search", "جستجو", 2)]:
     try:
-        tab = find(label, attempts=1, bottom=True)
+        tab = find(label, attempts=1, bottom=name != "search")
         if tab:
             tap(tab)
         else:
@@ -171,6 +171,12 @@ for name, label, slot in [("movies", "فیلم‌ها", 4), ("series", "سریا
         if name == "series":
             inspect_series()
         if name == "settings":
+            downloads = find("دانلودها", 1)
+            if downloads:
+                tap(downloads)
+                capture("downloads")
+                shell("input", "keyevent", 4)
+                time.sleep(2)
             for _ in range(3):
                 about = find("دربارهٔ فیلمکس", 1)
                 if about:
@@ -185,3 +191,15 @@ for name, label, slot in [("movies", "فیلم‌ها", 4), ("series", "سریا
     except Exception as error:
         print(name, type(error).__name__, flush=True)
         launch()
+
+launch()
+for label in ("فیلم‌ها", "سریال‌ها", "ژانرها", "علاقه‌ها", "تنظیمات"):
+    tab = find(label, bottom=True)
+    assert tab, label
+    tap(tab)
+    home = find("خانه", bottom=True)
+    assert home, label
+    tap(home)
+    assert find("جستجو"), label
+    print("Returned from", label, flush=True)
+capture("returned-home")
