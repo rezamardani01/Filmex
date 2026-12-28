@@ -18,6 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -161,9 +162,9 @@ fun HomeScreen(films: MoviesViewModel, shows: SeriesViewModel, nav: NavControlle
         itemsIndexed(shelves, key = { index, shelf -> "shelf-${shelf.shows}-${shelf.order}-${shelf.year}-${shelf.genre}-${shelf.region}" }) { index, shelf ->
             val seed = when {
                 index == 0 && films.selectedGenreId == 0 && films.selectedFilterType == FilterType.DEFAULT && films.currentPage == 0 ->
-                    if (films.isLoading) emptyList() else movies
+                    if (films.isLoading) emptyList() else movies.takeIf { it.isNotEmpty() }
                 index == 1 && shows.selectedGenreId == 0 && shows.selectedFilterType == FilterType.DEFAULT && shows.currentPage == 0 ->
-                    if (shows.isLoading) emptyList() else series
+                    if (shows.isLoading) emptyList() else series.takeIf { it.isNotEmpty() }
                 else -> null
             }
             ShelfRow(shelf, book, nav, seed)
@@ -180,14 +181,14 @@ fun FilmexLoadingIndicator() {
 @Composable
 fun FilmexSkeleton() {
     val transition = androidx.compose.animation.core.rememberInfiniteTransition(label = "loading")
-    val alpha by transition.animateFloat(
+    val pulse by transition.animateFloat(
         initialValue = .45f, targetValue = .9f,
         animationSpec = androidx.compose.animation.core.infiniteRepeatable(
             androidx.compose.animation.core.tween(750), androidx.compose.animation.core.RepeatMode.Reverse
         ), label = "pulse"
     )
     Box(Modifier.fillMaxWidth().aspectRatio(.54f).clip(Cinema.corner)
-        .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = alpha)))
+        .graphicsLayer { alpha = pulse }.background(MaterialTheme.colorScheme.surfaceVariant))
 }
 
 @Composable

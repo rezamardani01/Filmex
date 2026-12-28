@@ -44,8 +44,8 @@ fun FilmexContentCard(movie: Movie, compact: Boolean = false, onClick: () -> Uni
     val series = movie.type == "serie" || movie.type == "series"
     val saved = ((if (series) "series" else "movie") to movie.id) in LocalSaved.current
     val context = LocalContext.current
-    val poster = remember(movie.image, context) {
-        ImageRequest.Builder(context).data(movie.image).crossfade(Cinema.motion).build()
+    val poster = remember(movie.image, compact, context) {
+        ImageRequest.Builder(context).data(movie.image).crossfade(if (compact) 0 else Cinema.motion).build()
     }
     Column(Modifier.fillMaxWidth().cinemaTap(onClick)) {
         Box(Modifier.clip(Cinema.corner)) {

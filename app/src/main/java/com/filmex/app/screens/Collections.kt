@@ -57,11 +57,15 @@ class ShelfBook : ViewModel() {
     private val regions = com.filmex.app.data.repository.CountryPostersRepository()
     private val movies = MovieRepository()
     private val series = SeriesRepository()
-    private val pages = mutableStateMapOf<Shelf, Page>()
+    private val pages = mutableMapOf<Shelf, MutableState<Page>>()
+    private fun state(key: Shelf) = pages.getOrPut(key) { mutableStateOf(Page()) }
     var generation by mutableIntStateOf(0)
         private set
 
-    operator fun get(key: Shelf) = pages[key] ?: Page()
+    operator fun get(key: Shelf): Page {
+        generation
+        return state(key).value
+    }
 
     fun refresh() {
         pages.clear()
@@ -72,7 +76,7 @@ class ShelfBook : ViewModel() {
         val old = get(key)
         if (old.busy || old.end || (!more && old.next > 0)) return
         val token = generation
-        pages[key] = old.copy(busy = true, failed = false)
+        state(key).value = old.copy(busy = true, failed = false)
         try {
             val result = seed ?: slots.withPermit {
                 if (key.region > 0) regions.getPostersByCountry(key.region, old.next, key.order)
@@ -87,9 +91,9 @@ class ShelfBook : ViewModel() {
                 it.title.isNotBlank() && (key.year == 0 || it.year == key.year) &&
                     (key.order != FilterType.BY_IMDB || it.imdb in 0.1..10.0)
             }).distinctBy { it.type to it.id }
-            pages[key] = Page(entries, old.next + 1, end = result.isEmpty() || entries.size == old.entries.size)
+            state(key).value = Page(entries, old.next + 1, end = result.isEmpty() || entries.size == old.entries.size)
         } catch (error: Exception) {
-            if (token == generation) pages[key] = old.copy(failed = currentCoroutineContext().isActive)
+            if (token == generation) state(key).value = old.copy(failed = currentCoroutineContext().isActive)
             currentCoroutineContext().ensureActive()
         }
     }
@@ -110,8 +114,9 @@ fun ShelfRow(key: Shelf, book: ShelfBook, nav: NavController, seed: List<Movie>?
     val page = book[key]
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    LaunchedEffect(key, book.generation, seed != null) {
-        if (seed == null || seed.isNotEmpty()) book.load(key, seed = seed)
+    LaunchedEffect(key, book.generation, seed?.isEmpty()) {
+        if (seed?.isEmpty() == true) return@LaunchedEffect
+        book.load(key, seed = seed)
     }
     when {
         page.failed -> Row(Modifier.fillMaxWidth().padding(horizontal = Cinema.gutter),
@@ -119,8 +124,8 @@ fun ShelfRow(key: Shelf, book: ShelfBook, nav: NavController, seed: List<Movie>?
             Text(stringResource(R.string.retry_shelf, key.title), Modifier.weight(1f))
             TextButton(onClick = { scope.launch { book.load(key) } }) { Text(stringResource(R.string.ui_retry)) }
         }
-        page.busy -> Row(Modifier.fillMaxWidth().padding(Cinema.gutter), horizontalArrangement = Arrangement.spacedBy(Cinema.gap)) {
-            repeat(3) { Box(Modifier.weight(1f)) { FilmexSkeleton() } }
+        page.busy || (page.next == 0 && !page.end) -> Row(Modifier.fillMaxWidth().padding(Cinema.gutter), horizontalArrangement = Arrangement.spacedBy(Cinema.gap)) {
+            repeat(3) { Box(Modifier.width(Cinema.poster)) { FilmexSkeleton() } }
         }
         page.entries.isNotEmpty() -> {
             Row(Modifier.fillMaxWidth().padding(horizontal = Cinema.gutter), verticalAlignment = Alignment.CenterVertically) {
