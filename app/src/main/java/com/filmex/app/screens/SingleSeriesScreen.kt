@@ -407,6 +407,23 @@ fun SeriesDetailsContent(
     var showEpisodeImageDialog by remember { mutableStateOf(false) }
     var episodeImageUrl by remember { mutableStateOf("") }
     
+    val owner = androidx.lifecycle.compose.LocalLifecycleOwner.current
+    var revision by remember { mutableStateOf(0) }
+    var watched by remember(series.id) { mutableStateOf(emptySet<Pair<Int, Int>>()) }
+    androidx.compose.runtime.DisposableEffect(owner) {
+        val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
+            if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME) revision++
+        }
+        owner.lifecycle.addObserver(observer)
+        onDispose { owner.lifecycle.removeObserver(observer) }
+    }
+    LaunchedEffect(series.id, revision) {
+        watched = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            StorageUtils.loadAllWatchedEpisodes(context)
+                .filter { it.seriesId == series.id }.map { it.seasonId to it.episodeId }.toSet()
+        }
+    }
+
     LazyColumn(
         modifier = modifier
             .fillMaxSize()
@@ -759,72 +776,36 @@ fun SeriesDetailsContent(
             }
         }
         
-        // Episodes of selected season
-        item {
-            if (seasonsViewModel.isLoading) {
-                Text(
-                    text = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_loading_seasons),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.padding(16.dp)
-                )
-            } else if (seasonsViewModel.errorMessage != null) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(16.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Text(
-                        text = "دریافت فصل‌ها انجام نشد",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.error,
-                        modifier = Modifier.padding(16.dp)
-                    )
-                    Spacer(modifier = Modifier.height(16.dp))
-                    Button(
-                        onClick = { seasonsViewModel.loadSeasons(series.id) },
-                        modifier = Modifier.padding(16.dp)
-                    ) {
-                        Text(androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_retry))
-                    }
-                }
-            } else if (seasonsViewModel.seasons.isNotEmpty()) {
-                val selectedSeason = seasonsViewModel.seasons.getOrElse(selectedSeasonIndex) { seasonsViewModel.seasons.first() }
-                Column {
-                    Text(
-                        text = selectedSeason.title,
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.padding(start = 16.dp, top = 16.dp, end = 16.dp)
-                    )
-                    
-                    selectedSeason.episodes.forEach { episode ->
-                        val isEpisodeWatched = StorageUtils.isEpisodeWatched(context, series.id, selectedSeason.id, episode.id)
-                        EpisodeItem(
-                            episode = episode,
-                            isWatched = isEpisodeWatched,
-                            onPlayClick = { onEpisodeClick(episode) },
-                            onDownloadClick = { onDownloadClick(episode) },
-                            onImageClick = { imageUrl ->
-                                episodeImageUrl = imageUrl
-                                showEpisodeImageDialog = true
-                            }
-                        )
-                    }
-                }
-            } else {
-                Text(
-                    text = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_no_seasons_available),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(16.dp)
+        val season = seasonsViewModel.seasons.getOrNull(selectedSeasonIndex)
+        when {
+            seasonsViewModel.isLoading -> item { FilmexLoadingIndicator() }
+            seasonsViewModel.errorMessage != null -> item {
+                com.filmex.app.components.FilmexErrorState { seasonsViewModel.loadSeasons(series.id) }
+            }
+            season == null -> item {
+                com.filmex.app.components.FilmexEmptyState(
+                    androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_no_seasons_available)
                 )
             }
+            else -> {
+                item { com.filmex.app.components.FilmexSectionHeader(season.title) }
+                if (season.episodes.isEmpty()) item { com.filmex.app.components.FilmexEmptyState() }
+                items(season.episodes.size, key = { index -> "${season.id}:${season.episodes[index].id}:$index" }) { index ->
+                    val episode = season.episodes[index]
+                    EpisodeItem(
+                        episode = episode,
+                        isWatched = (season.id to episode.id) in watched,
+                        onPlayClick = { onEpisodeClick(episode) },
+                        onDownloadClick = { onDownloadClick(episode) },
+                        onImageClick = { imageUrl ->
+                            episodeImageUrl = imageUrl
+                            showEpisodeImageDialog = true
+                        }
+                    )
+                }
+            }
         }
-        
+
         item {
             Spacer(modifier = Modifier.height(16.dp))
         }

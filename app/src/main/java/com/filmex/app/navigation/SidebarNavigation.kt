@@ -1,5 +1,8 @@
 package com.filmex.app.navigation
 
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
+
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -46,16 +49,18 @@ fun SidebarNavigation(navController: NavController) {
             .padding(top = 24.dp, bottom = 24.dp), // Add padding top and bottom
         containerColor = androidx.compose.material3.MaterialTheme.colorScheme.surface,
         header = {
-            // Optional header content
-            Spacer(modifier = Modifier.height(16.dp))
+            androidx.compose.foundation.Image(
+                androidx.compose.ui.res.painterResource(com.filmex.app.R.drawable.splash_logo),
+                null, Modifier.size(52.dp)
+            )
         }
     ) {
         Column(
-            modifier = Modifier.fillMaxHeight(),
+            modifier = Modifier.fillMaxHeight().verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.SpaceBetween
         ) {
             Column(
-                verticalArrangement = Arrangement.spacedBy(28.dp) // Increased spacing between items
+                verticalArrangement = Arrangement.spacedBy(12.dp) // Increased spacing between items
             ) {
                 AppScreens.screens.filter { it.showSidebar }.forEach { screen ->
                     val isSelected = currentRoute == screen.route
@@ -87,11 +92,11 @@ fun SidebarNavigation(navController: NavController) {
                         icon = {
                             Column(
                                 horizontalAlignment = Alignment.CenterHorizontally,
-                                modifier = Modifier.padding(horizontal = 22.dp) // Add horizontal padding
+                                modifier = Modifier.padding(horizontal = 8.dp) // Add horizontal padding
                             ) {
                                 Box(
                                     modifier = Modifier
-                                        .size(64.dp) // Increased size for better TV experience
+                                        .size(46.dp) // Increased size for better TV experience
                                         .scale(scale),
                                     contentAlignment = Alignment.Center
                                 ) {
