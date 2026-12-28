@@ -1,6 +1,7 @@
 """Capture the installed app on a fresh 1080 x 2340 CI emulator."""
 import re
 import subprocess
+import struct
 import time
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -28,7 +29,7 @@ def ui():
 def find(label, attempts=3, bottom=False):
     for _ in range(attempts):
         for text, box in ui():
-            if text == label and (not bottom or box[1] > 1900):
+            if text == label and (not bottom or box[1] > HEIGHT * .86):
                 return box
         time.sleep(1)
 
@@ -80,6 +81,10 @@ def details():
             if "VideoPlayerActivity" in shell("dumpsys", "activity", "top"):
                 shell("input", "tap", 950, 330)
                 capture("player")
+                time.sleep(20)
+                shell("input", "keyevent", 127)
+                shell("input", "tap", 950, 330)
+                capture("player-paused")
             break
         shell("input", "swipe", 550, 1700, 550, 850, 500)
         time.sleep(1)
@@ -87,6 +92,8 @@ def details():
 
 
 launch()
+WIDTH, HEIGHT = struct.unpack(">II", adb("exec-out", "screencap", "-p")[16:24])
+print("Display", WIDTH, HEIGHT, flush=True)
 skip = find("رد کردن", 5)
 if skip:
     capture("welcome")
@@ -98,17 +105,16 @@ try:
 except Exception as error:
     print("Details unavailable", type(error).__name__)
     launch()
-for name, label in [("movies", "فیلم"), ("series", "سریال"), ("favorites", "علاقه‌ها"),
-                    ("settings", "تنظیمات"), ("search", "جستجو")]:
-    tab = find(label, bottom=True)
-    if not tab:
-        launch()
-        tab = find(label, bottom=True)
+for name, label, slot in [("movies", "فیلم", 4), ("series", "سریال", 3),
+                          ("favorites", "علاقه‌ها", 1), ("settings", "تنظیمات", 0),
+                          ("search", "جستجو", 2)]:
+    tab = find(label, attempts=1, bottom=True)
     if tab:
         tap(tab)
-        if name == "search":
-            shell("input", "keyevent", 4)
-            time.sleep(1)
-        capture(name)
     else:
-        print("Missing tab", name)
+        shell("input", "tap", round(WIDTH * (slot + .5) / 6), HEIGHT - 113)
+        time.sleep(2)
+    if name == "search" and "mInputShown=true" in shell("dumpsys", "input_method"):
+        shell("input", "keyevent", 4)
+    time.sleep(4)
+    capture(name)
