@@ -76,7 +76,7 @@ android {
     
     splits {
         abi {
-            isEnable = true
+            isEnable = !providers.gradleProperty("filmexUniversalDebug").isPresent
             isUniversalApk = true
         }
     }
