@@ -4,5 +4,6 @@
     <include domain="file" path="subtitle_settings.json" />
     <include domain="file" path="video_player_settings.json" />
     <exclude domain="sharedpref" path="continue_playback.xml" />
-    <exclude domain="sharedpref" path="search_history.xml" />
+    <exclude domain="sharedpref" path="offline_index.xml" />
+        <exclude domain="sharedpref" path="search_history.xml" />
 </full-backup-content>
