@@ -1,5 +1,7 @@
 package com.filmex.app
 
+import androidx.compose.ui.graphics.luminance
+
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 
 import android.content.pm.ActivityInfo
@@ -104,10 +106,6 @@ fun MainScreen(
     onFontSettingsChanged: (FontSettings) -> Unit = {}
 ) {
     val navController = rememberNavController()
-    val themeManager = ThemeManager(androidx.compose.ui.platform.LocalContext.current)
-    val themeSettings = themeManager.loadThemeSettings()
-    val context = androidx.compose.ui.platform.LocalContext.current
-    val fontSettings = StorageUtils.loadFontSettings(context)
     val configuration = LocalConfiguration.current
     val isTv = configuration.screenWidthDp >= 840 || DeviceUtils.isTv(androidx.compose.ui.platform.LocalContext.current)
     
@@ -126,9 +124,9 @@ fun MainScreen(
     
     // System UI controller for edge-to-edge support
     val systemUiController = rememberSystemUiController()
-    val useDarkIcons = themeSettings.themeMode != com.filmex.app.ui.theme.ThemeMode.DARK
+    val useDarkIcons = androidx.compose.material3.MaterialTheme.colorScheme.background.luminance() > .5f
     
-    LaunchedEffect(themeSettings) {
+    LaunchedEffect(useDarkIcons) {
         systemUiController.setStatusBarColor(
             color = androidx.compose.ui.graphics.Color.Transparent,
             darkIcons = useDarkIcons

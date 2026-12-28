@@ -11,7 +11,7 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.TextStyle
@@ -112,46 +112,6 @@ fun appTypography(fontFamily: FontFamily?): androidx.compose.material3.Typograph
     )
 }
 
-private val DarkColorScheme = darkColorScheme(
-    primary = Purple80,
-    secondary = PurpleGrey80,
-    tertiary = Pink80,
-    background = Color(0xFF121212),
-    surface = Color(0xFF1E1E1E),
-    surfaceVariant = Color(0xFF2D2D2D),
-    onPrimary = Color.White,
-    onSecondary = Color.White,
-    onTertiary = Color.White,
-    onBackground = Color.White,
-    onSurface = Color.White,
-    onSurfaceVariant = Color(0xFFE0E0E0)
-)
-
-private val LightColorScheme = lightColorScheme(
-    primary = Purple40,
-    secondary = PurpleGrey40,
-    tertiary = Pink40,
-    background = Color(0xFFFFFBFE),
-    surface = Color(0xFFFFFBFE),
-    surfaceVariant = Color(0xFFE7E0EC),
-    onPrimary = Color.White,
-    onSecondary = Color.White,
-    onTertiary = Color.White,
-    onBackground = Color(0xFF1C1B1F),
-    onSurface = Color(0xFF1C1B1F),
-    onSurfaceVariant = Color(0xFF49454F)
-
-    /* Other default colors to override
-    background = Color(0xFFFFFBFE),
-    surface = Color(0xFFFFFBFE),
-    onPrimary = Color.White,
-    onSecondary = Color.White,
-    onTertiary = Color.White,
-    onBackground = Color(0xFF1C1B1F),
-    onSurface = Color(0xFF1C1B1F),
-    */
-)
-
 @Composable
 fun FilmexTheme(
     themeSettings: ThemeSettings = ThemeSettings(),
@@ -170,7 +130,7 @@ fun FilmexTheme(
     
     val accent = themeSettings.primaryColor
     val colorScheme = if (darkTheme) darkColorScheme(
-        primary = accent, onPrimary = Color.Black, secondary = accent,
+        primary = accent, onPrimary = if (accent.luminance() > .18f) Color.Black else Color.White, secondary = accent,
         primaryContainer = Color(0xFFB91C1C), onPrimaryContainer = Color.White,
         background = Color(0xFF0B0B0F), surface = Color(0xFF15151B),
         surfaceContainer = Color(0xFF202028), surfaceVariant = Color(0xFF202028),
@@ -184,6 +144,6 @@ fun FilmexTheme(
     androidx.compose.runtime.CompositionLocalProvider(
         androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Rtl
     ) {
-        MaterialTheme(colorScheme = colorScheme, typography = appTypography(fontFamily), content = content)
+        MaterialTheme(colorScheme = colorScheme, typography = androidx.compose.runtime.remember(fontFamily) { appTypography(fontFamily) }, content = content)
     }
 }

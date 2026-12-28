@@ -69,7 +69,11 @@ fun HomeScreen(films: MoviesViewModel, shows: SeriesViewModel, nav: NavControlle
         nav.navigate(if (show) "single_series/${m.id}" else "single_movie/${m.id}")
     }
     val featured = remember(movies) { movies.take(6) }
-    val favorites = remember { StorageUtils.loadAllFavorites(context) }
+    val favorites by produceState(emptyList<com.filmex.app.data.model.FavoriteItem>(), context) {
+        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            StorageUtils.loadAllFavorites(context)
+        }
+    }
     val posterWidth = if (DeviceUtils.isTv(context)) 178.dp else 142.dp
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
         item {

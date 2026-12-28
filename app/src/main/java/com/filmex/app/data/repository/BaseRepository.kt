@@ -8,10 +8,12 @@ import okhttp3.Request
 import java.util.concurrent.TimeUnit
 
 open class BaseRepository {
-    protected val client = OkHttpClient.Builder()
-        .connectTimeout(30, TimeUnit.SECONDS)
-        .readTimeout(30, TimeUnit.SECONDS)
-        .build()
+    private companion object {
+        val client = OkHttpClient.Builder()
+            .connectTimeout(30, TimeUnit.SECONDS)
+            .readTimeout(30, TimeUnit.SECONDS)
+            .build()
+    }
     
     protected val API_KEY = "4F5A9C3D9A86FA54EACEDDD635185"
     

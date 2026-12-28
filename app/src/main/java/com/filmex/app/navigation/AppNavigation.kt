@@ -33,10 +33,6 @@ fun AppNavigation(
     onThemeSettingsChanged: (ThemeSettings) -> Unit = {},
     onFontSettingsChanged: (FontSettings) -> Unit = {} // Add this parameter
 ) {
-    val context = LocalContext.current
-    val themeManager = ThemeManager(context)
-    val themeSettings = themeManager.loadThemeSettings()
-    
     // Create ViewModels here to preserve their state across navigation
     val moviesViewModel = viewModel<MoviesViewModel>()
     val seriesViewModel = viewModel<SeriesViewModel>()
@@ -45,10 +41,11 @@ fun AppNavigation(
     
     NavHost(
         navController = navController,
+        enterTransition = { androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(180)) },
+        exitTransition = { androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(140)) },
         startDestination = AppScreens.Splash.route
     ) {
         composable(route = AppScreens.Splash.route) {
-            val isSystemInDarkMode = isSystemInDarkTheme()
             SplashScreen(
                 onTimeout = {
                     navController.navigate(AppScreens.Home.route) {
@@ -57,21 +54,7 @@ fun AppNavigation(
                         launchSingleTop = true
                     }
                 },
-                backgroundColor = when (themeSettings.themeMode) {
-                    com.filmex.app.ui.theme.ThemeMode.DARK -> {
-                        androidx.compose.ui.graphics.Color(0xFF121212)
-                    }
-                    com.filmex.app.ui.theme.ThemeMode.LIGHT -> {
-                        androidx.compose.ui.graphics.Color(0xFFFFFBFE)
-                    }
-                    com.filmex.app.ui.theme.ThemeMode.SYSTEM -> {
-                        if (isSystemInDarkMode) {
-                            androidx.compose.ui.graphics.Color(0xFF121212)
-                        } else {
-                            androidx.compose.ui.graphics.Color(0xFFFFFBFE)
-                        }
-                    }
-                }
+                backgroundColor = androidx.compose.material3.MaterialTheme.colorScheme.background
             )
         }
         
