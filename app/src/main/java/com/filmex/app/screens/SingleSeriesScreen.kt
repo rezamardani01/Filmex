@@ -456,7 +456,7 @@ fun SeriesDetailsContent(
                     .fillMaxWidth()
                     .heightIn(min = 274.dp, max = 480.dp).aspectRatio(1.45f)
             ) {
-                // Background cover image (blurred)
+                var showImageDialog by remember { mutableStateOf(false) }
                 Image(
                     painter = rememberAsyncImagePainter(
                         ImageRequest.Builder(LocalContext.current)
@@ -465,10 +465,11 @@ fun SeriesDetailsContent(
                             .crossfade(true)
                             .build()
                     ),
-                    contentDescription = null,
+                    contentDescription = series.title,
                     modifier = Modifier
                         .fillMaxSize()
-                        .background(MaterialTheme.colorScheme.surface),
+                        .background(MaterialTheme.colorScheme.surface)
+                    .clickable { showImageDialog = true },
                     contentScale = ContentScale.Crop
                 )
                 
@@ -479,41 +480,14 @@ fun SeriesDetailsContent(
                         .background(
                             androidx.compose.ui.graphics.Brush.verticalGradient(
                                 colors = listOf(
-                                    MaterialTheme.colorScheme.surface.copy(alpha = 0.08f),
-                                    MaterialTheme.colorScheme.surface
+                                    androidx.compose.ui.graphics.Color.Transparent, androidx.compose.ui.graphics.Color.Transparent,
+                                    MaterialTheme.colorScheme.background
                                 )
                             )
                         )
                 )
                 
-                // Row to contain poster and series details side by side
-                Row(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(16.dp),
-                    verticalAlignment = Alignment.Bottom
-                ) {
-                    // Foreground series poster
-                    var showImageDialog by remember { mutableStateOf(false) }
-                    
-                    Image(
-                        painter = rememberAsyncImagePainter(
-                            ImageRequest.Builder(LocalContext.current)
-                                .data(series.image)
-                            .error(com.filmex.app.R.drawable.poster_stub)
-                                .crossfade(true)
-                                .build()
-                        ),
-                        contentDescription = series.title,
-                        modifier = Modifier
-                            .height(150.dp)
-                            .clip(RoundedCornerShape(8.dp))
-                            .clickable { showImageDialog = true },
-                        contentScale = ContentScale.Fit
-                    )
-                    
-                    // Image URL dialog
-                    if (showImageDialog) {
+                if (showImageDialog) {
                         AlertDialog(
                             onDismissRequest = { showImageDialog = false },
                             title = { Text(androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_image_options)) },
@@ -538,40 +512,16 @@ fun SeriesDetailsContent(
                         )
                     }
                     
-                    // Series details to the right of the poster
-                    Column(
-                        modifier = Modifier
-                            .padding(start = 16.dp)
-                            .weight(1f)
-                    ) {
-                        // Series title
-                        Text(
-                            text = series.title,
-                        maxLines = 2,
-                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-                            style = MaterialTheme.typography.headlineSmall,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                        
-                        // Country and year
-                        val countryText = if (series.country.isNotEmpty()) {
-                            "${series.country.joinToString("، ") { it.title }} (${series.year})"
-                        } else {
-                            "(${series.year})"
-                        }
-                        
-                        Text(
-                            text = countryText,
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                        
-                        // Rating
-                        com.filmex.app.components.FilmexRatingBadge(series.imdb)
-                    }
-                }
-                
+                    Text(
+                    text = series.title,
+                    modifier = Modifier.align(Alignment.BottomStart).padding(horizontal = 16.dp, vertical = 14.dp),
+                    maxLines = 2,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                    style = MaterialTheme.typography.headlineMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onBackground
+                )
+
                 // Back button
                 IconButton(
                     onClick = onBackClick,

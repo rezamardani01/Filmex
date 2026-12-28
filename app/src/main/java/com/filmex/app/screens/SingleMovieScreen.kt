@@ -194,7 +194,7 @@ fun MovieDetailsContent(
                 .fillMaxWidth()
                 .heightIn(min = 274.dp, max = 480.dp).aspectRatio(1.45f)
         ) {
-            // Background cover image (blurred)
+            var showImageDialog by remember { mutableStateOf(false) }
             Image(
                 painter = rememberAsyncImagePainter(
                     ImageRequest.Builder(LocalContext.current)
@@ -203,10 +203,11 @@ fun MovieDetailsContent(
                         .crossfade(true)
                         .build()
                 ),
-                contentDescription = null,
+                contentDescription = movie.title,
                 modifier = Modifier
                     .fillMaxSize()
-                    .background(MaterialTheme.colorScheme.surface),
+                    .background(MaterialTheme.colorScheme.surface)
+                    .clickable { showImageDialog = true },
                 contentScale = ContentScale.Crop
             )
             
@@ -217,41 +218,14 @@ fun MovieDetailsContent(
                     .background(
                         androidx.compose.ui.graphics.Brush.verticalGradient(
                             colors = listOf(
-                                MaterialTheme.colorScheme.surface.copy(alpha = 0.08f),
-                                MaterialTheme.colorScheme.surface
+                                androidx.compose.ui.graphics.Color.Transparent, androidx.compose.ui.graphics.Color.Transparent,
+                                MaterialTheme.colorScheme.background
                             )
                         )
                     )
             )
             
-            // Row to contain poster and movie details side by side
-            Row(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(16.dp),
-                verticalAlignment = Alignment.Bottom
-            ) {
-                // Foreground movie poster
-                var showImageDialog by remember { mutableStateOf(false) }
-                
-                Image(
-                    painter = rememberAsyncImagePainter(
-                        ImageRequest.Builder(LocalContext.current)
-                            .data(movie.image)
-                            .error(com.filmex.app.R.drawable.poster_stub)
-                            .crossfade(true)
-                            .build()
-                    ),
-                    contentDescription = movie.title,
-                    modifier = Modifier
-                        .height(150.dp)
-                        .clip(RoundedCornerShape(8.dp))
-                        .clickable { showImageDialog = true },
-                    contentScale = ContentScale.Fit
-                )
-                
-                // Image URL dialog
-                if (showImageDialog) {
+            if (showImageDialog) {
                     AlertDialog(
                         onDismissRequest = { showImageDialog = false },
                         title = { Text(androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_image_options)) },
@@ -276,41 +250,17 @@ fun MovieDetailsContent(
                     )
                 }
                 
-                // Movie details to the right of the poster
-                Column(
-                    modifier = Modifier
-                        .padding(start = 16.dp)
-                        .weight(1f)
-                ) {
-                    // Movie title
-                    Text(
-                        text = movie.title,
-                        maxLines = 2,
-                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-                        style = MaterialTheme.typography.headlineSmall,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                    
-                    // Country and year
-                    val countryText = if (movie.country.isNotEmpty()) {
-                        "${movie.country.joinToString("، ") { it.title }} (${movie.year})"
-                    } else {
-                        "(${movie.year})"
-                    }
-                    
-                    Text(
-                        text = countryText,
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    
-                    // Rating
-                    com.filmex.app.components.FilmexRatingBadge(movie.imdb)
-                }
-            }
-            
-            // Back button
+                Text(
+                    text = movie.title,
+                    modifier = Modifier.align(Alignment.BottomStart).padding(horizontal = 16.dp, vertical = 14.dp),
+                    maxLines = 2,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                    style = MaterialTheme.typography.headlineMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onBackground
+                )
+
+                // Back button
             IconButton(
                 onClick = onBackClick,
                 modifier = Modifier
