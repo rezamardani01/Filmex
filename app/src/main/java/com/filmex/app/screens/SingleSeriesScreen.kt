@@ -876,43 +876,48 @@ fun EpisodeItem(
             progress?.let { fraction ->
                 androidx.compose.material3.LinearProgressIndicator(progress = { fraction }, modifier = Modifier.fillMaxWidth())
             }
-            // Action buttons
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 12.dp, vertical = 8.dp),
-                horizontalArrangement = Arrangement.End
-            ) {
-                // Download button
-                if (episode.sources.isNotEmpty()) {
+            if (episode.sources.isEmpty()) {
+                Text(androidx.compose.ui.res.stringResource(com.filmex.app.R.string.unavailable_episode),
+                    Modifier.padding(12.dp), style = MaterialTheme.typography.bodySmall)
+            } else {
+                // Action buttons
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 12.dp, vertical = 2.dp),
+                    horizontalArrangement = Arrangement.End
+                ) {
+                    // Download button
+                    if (episode.sources.isNotEmpty()) {
+                        IconButton(
+                            onClick = { onDownloadClick() },
+                            modifier = Modifier
+                                .size(48.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Download,
+                                contentDescription = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_download),
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(20.dp)
+                            )
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.width(8.dp))
+
+                    // Play button
                     IconButton(
-                        onClick = { onDownloadClick() },
+                        onClick = { onPlayClick() },
                         modifier = Modifier
-                            .size(36.dp)
+                            .size(48.dp)
                     ) {
                         Icon(
-                            imageVector = Icons.Default.Download,
-                            contentDescription = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_download),
+                            imageVector = Icons.Default.PlayArrow,
+                            contentDescription = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_play),
                             tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(20.dp)
                         )
                     }
-                }
-                
-                Spacer(modifier = Modifier.width(8.dp))
-                
-                // Play button
-                IconButton(
-                    onClick = { onPlayClick() },
-                    modifier = Modifier
-                        .size(36.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.PlayArrow,
-                        contentDescription = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_play),
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(20.dp)
-                    )
                 }
             }
         }

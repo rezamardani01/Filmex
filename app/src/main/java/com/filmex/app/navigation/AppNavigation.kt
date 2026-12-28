@@ -101,7 +101,7 @@ fun AppNavigation(
             arguments = listOf(navArgument("movieId") { defaultValue = "0" })
         ) { backStackEntry ->            
             val movieId = backStackEntry.arguments?.getString("movieId")?.toIntOrNull() ?: 0
-            SingleMovieScreen(movieId = movieId, navController = navController)
+            SingleMovieScreen(movieId = movieId, navController = navController, candidates = moviesViewModel.movies)
         }
         composable(
             route = AppScreens.SingleSeries.route,

@@ -283,4 +283,6 @@
     <string name="reuse_quality">ترجیح کیفیت قبلی برای ادامه و قسمت بعد</string>
     <string name="profile_display">نمایش و پخش</string>
     <string name="image_preview">پیش‌نمایش قسمت</string>
+    <string name="related_titles">فیلم‌هایی با ژانر مشترک</string>
+    <string name="unavailable_episode">منبع پخش موجود نیست</string>
 </resources>

@@ -74,25 +74,41 @@ import com.filmex.app.data.model.Source
 import com.filmex.app.utils.DownloadUtils
 import com.filmex.app.utils.StorageUtils
 
+class MovieDetailState : androidx.lifecycle.ViewModel() {
+    var entry by mutableStateOf<Movie?>(null)
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SingleMovieScreen(
     movieId: Int,
-    navController: NavController
+    navController: NavController,
+    candidates: List<Movie>
 ) {
-    var movie by remember { mutableStateOf<Movie?>(null) }
+    val state = androidx.lifecycle.viewmodel.compose.viewModel<MovieDetailState>()
+    val movie = state.entry
     val context = LocalContext.current
     
     var resolving by remember { mutableStateOf(true) }
     LaunchedEffect(movieId) {
-        movie = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { StorageUtils.loadMovieFromFile(context, movieId) }
+        if (state.entry == null) state.entry = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { StorageUtils.loadMovieFromFile(context, movieId) }
         resolving = false
     }
     
     // Directly render content without Scaffold since it's already in MainScreen's Scaffold
     if (movie != null) {
         MovieDetailsContent(
-            movie = movie!!,
+            movie = movie,
+            related = remember(movie, candidates) {
+                val genres = movie.genres.map { it.id }.filter { it > 0 }.toSet()
+                candidates.filter { candidate ->
+                    candidate.id != movie.id && candidate.genres.any { it.id in genres }
+                }.sortedByDescending { candidate -> candidate.genres.count { it.id in genres } }.take(8)
+            },
+            onRelated = { entry ->
+                StorageUtils.saveMovieToFile(context, entry)
+                navController.navigate("single_movie/${entry.id}")
+            },
             onBackClick = { navController.popBackStack() },
             onPlayClick = { source ->
                 // Launch video player activity
@@ -135,6 +151,8 @@ fun SingleMovieScreen(
 
 @Composable
 fun MovieDetailsContent(
+    related: List<Movie>,
+    onRelated: (Movie) -> Unit,
     movie: Movie,
     onBackClick: () -> Unit,
     onPlayClick: (Source) -> Unit,
@@ -500,6 +518,18 @@ fun MovieDetailsContent(
             }
         }
         
+        if (related.isNotEmpty()) {
+            com.filmex.app.components.FilmexSectionHeader(
+                androidx.compose.ui.res.stringResource(com.filmex.app.R.string.related_titles))
+            LazyRow(contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 14.dp),
+                horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                items(related, key = { it.id }) { candidate ->
+                    Box(Modifier.width(com.filmex.app.components.Cinema.poster)) {
+                        FilmexContentCard(candidate, compact = true) { onRelated(candidate) }
+                    }
+                }
+            }
+        }
         Spacer(modifier = Modifier.height(16.dp))
     }
 }
