@@ -1,5 +1,8 @@
 package com.filmex.app.screens
 
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.*
+
 import com.filmex.app.data.model.FilterType
 import com.filmex.app.utils.LanguageUtils.digits
 import androidx.compose.animation.*
@@ -76,18 +79,17 @@ fun HomeScreen(films: MoviesViewModel, shows: SeriesViewModel, nav: NavControlle
         onRefresh = { book.refresh(); films.refresh(); shows.refresh() }
     ) {
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
-        item {
-            FilmexTopBar { nav.navigate("search") }
-        }
-        if (featured.isNotEmpty()) item {
+        item("spotlight") {
+            Box(Modifier.fillMaxWidth()) {
+            if (featured.isNotEmpty()) {
             val pager = rememberPagerState { featured.size }
             HorizontalPager(pager) { i ->
                 val m = featured[i]
-                Box(Modifier.fillMaxWidth().heightIn(min = 260.dp, max = 420.dp).aspectRatio(1.55f)) {
+                Box(Modifier.fillMaxWidth().heightIn(min = 325.dp, max = 460.dp).aspectRatio(1.13f)) {
                     AsyncImage(m.cover.ifBlank { m.image }, null, Modifier.matchParentSize(),
                         error = painterResource(R.drawable.cover_stub), contentScale = ContentScale.Crop)
                     Box(Modifier.matchParentSize().background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black))))
-                    Column(Modifier.align(Alignment.BottomStart).padding(Cinema.gutter)) {
+                    Column(Modifier.align(Alignment.BottomStart).padding(horizontal = Cinema.gutter, vertical = 24.dp)) {
                         FilmexRatingBadge(m.imdb)
                         Text(m.title, color = Color.White, style = MaterialTheme.typography.headlineSmall,
                             maxLines = 2, overflow = TextOverflow.Ellipsis)
@@ -95,14 +97,34 @@ fun HomeScreen(films: MoviesViewModel, shows: SeriesViewModel, nav: NavControlle
                             .joinToString(" • "), color = Color.White, maxLines = 1)
                         FilmexButton(stringResource(R.string.details)) { open(m) }
                     }
-                    Text(androidx.compose.ui.res.stringResource(com.filmex.app.R.string.page_of, com.filmex.app.utils.LanguageUtils.digits((i + 1).toString()), com.filmex.app.utils.LanguageUtils.digits(featured.size.toString())), Modifier.align(Alignment.TopEnd).padding(16.dp), color = Color.White)
                 }
             }
-        } else item {
-            if (films.isLoading) Box(Modifier.fillMaxWidth().height(220.dp), contentAlignment = Alignment.Center) { FilmexLoading() }
-            else if (films.errorMessage != null) FilmexErrorState { films.retry() }
-            else FilmexEmptyState()
+            Row(Modifier.align(Alignment.BottomCenter).padding(8.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                repeat(featured.size) { i ->
+                    Box(Modifier.width(if (pager.currentPage == i) 22.dp else 9.dp).height(3.dp)
+                        .background(if (pager.currentPage == i) MaterialTheme.colorScheme.primary else Color.Gray, Cinema.corner))
+                }
+            }
+            } else Box(Modifier.fillMaxWidth().height(300.dp), contentAlignment = Alignment.Center) {
+                if (films.isLoading) FilmexLoading()
+                else if (films.errorMessage != null) FilmexErrorState { films.retry() }
+                else FilmexEmptyState()
+            }
+            Row(Modifier.fillMaxWidth().background(Brush.verticalGradient(listOf(Color.Black.copy(.84f), Color.Transparent)))
+                .padding(horizontal = 14.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                Image(painterResource(R.drawable.filmex_mark), null, Modifier.size(32.dp))
+                Text(stringResource(R.string.app_name), Modifier.weight(1f).padding(horizontal = 6.dp),
+                    color = Color.White, style = MaterialTheme.typography.titleLarge)
+                IconButton({ nav.navigate("search") { launchSingleTop = true } }) {
+                    Icon(Icons.Default.Search, stringResource(R.string.search), tint = Color.White)
+                }
+                IconButton({ nav.navigate("downloads") { launchSingleTop = true } }) {
+                    Icon(Icons.Default.Download, stringResource(R.string.dl_title), tint = Color.White)
+                }
+            }
+            }
         }
+        item("resume") { com.filmex.app.ResumeRow() }
         item {
             FilmexSectionHeader(stringResource(R.string.genres_list))
             LazyRow(contentPadding = PaddingValues(horizontal = Cinema.gutter), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -123,7 +145,7 @@ fun HomeScreen(films: MoviesViewModel, shows: SeriesViewModel, nav: NavControlle
                 }
             }
         }
-        item("resume") { com.filmex.app.ResumeRow() }
+
         if (favorites.isNotEmpty()) item {
             FilmexSectionHeader(stringResource(R.string.favorites))
             LazyRow(contentPadding = PaddingValues(horizontal = Cinema.gutter), horizontalArrangement = Arrangement.spacedBy(Cinema.gap)) {
