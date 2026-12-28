@@ -41,6 +41,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -90,7 +92,7 @@ fun SingleSeriesScreen(
     var showSourceDialog by remember { mutableStateOf(false) }
     var showDownloadMenu by remember { mutableStateOf(false) }
     var downloadSources by remember { mutableStateOf<List<Source>>(emptyList()) }
-    var selectedSeasonIndex by remember { mutableStateOf(0) }
+    var selectedSeasonIndex by androidx.compose.runtime.saveable.rememberSaveable(seriesId) { mutableStateOf(0) }
     
     LaunchedEffect(seriesId) {
         series = StorageUtils.loadSeriesFromFile(context, seriesId)
@@ -98,8 +100,8 @@ fun SingleSeriesScreen(
     }
     
     // Source selection dialog
-    if (showSourceDialog && selectedEpisode != null && series != null) {
-        val selectedSeason = seasonsViewModel.seasons[selectedSeasonIndex]
+    if (showSourceDialog && selectedEpisode != null && series != null && seasonsViewModel.seasons.isNotEmpty()) {
+        val selectedSeason = seasonsViewModel.seasons.getOrElse(selectedSeasonIndex) { seasonsViewModel.seasons.first() }
         SourceOptionsDialog(
             episode = selectedEpisode!!,
             series = series!!,
@@ -140,10 +142,12 @@ fun SingleSeriesScreen(
         SeriesDetailsContent(
             series = series!!,
             seasonsViewModel = seasonsViewModel,
+            selectedSeasonIndex = selectedSeasonIndex.coerceIn(0, seasonsViewModel.seasons.lastIndex.coerceAtLeast(0)),
+            onSeasonSelected = { selectedSeasonIndex = it },
             onBackClick = { navController.popBackStack() },
             onEpisodeClick = { episode ->
                 if (episode.sources.isNotEmpty() && series != null) {
-                    val selectedSeason = seasonsViewModel.seasons[selectedSeasonIndex]
+                    val selectedSeason = seasonsViewModel.seasons.getOrElse(selectedSeasonIndex) { seasonsViewModel.seasons.first() }
                     if (episode.sources.size > 1) {
                         // Show source selection dialog if there are multiple sources
                         selectedEpisode = episode
@@ -389,6 +393,8 @@ fun DownloadMenu(
 fun SeriesDetailsContent(
     series: Series,
     seasonsViewModel: SeasonsViewModel,
+    selectedSeasonIndex: Int,
+    onSeasonSelected: (Int) -> Unit,
     onBackClick: () -> Unit,
     onEpisodeClick: (Episode) -> Unit,
     onDownloadClick: (Episode) -> Unit,
@@ -396,7 +402,6 @@ fun SeriesDetailsContent(
 ) {
     val context = LocalContext.current
     val layoutDirection = LocalLayoutDirection.current
-    var selectedSeasonIndex by remember { mutableStateOf(0) }
     var showEpisodeImageDialog by remember { mutableStateOf(false) }
     var episodeImageUrl by remember { mutableStateOf("") }
     
@@ -409,13 +414,14 @@ fun SeriesDetailsContent(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(300.dp)
+                    .heightIn(min = 332.dp, max = 480.dp).aspectRatio(1.45f)
             ) {
                 // Background cover image (blurred)
                 Image(
                     painter = rememberAsyncImagePainter(
                         ImageRequest.Builder(LocalContext.current)
-                            .data(series.cover)
+                            .data(series.cover.ifBlank { series.image })
+                        .error(com.filmex.app.R.drawable.cover_stub)
                             .crossfade(true)
                             .build()
                     ),
@@ -433,7 +439,7 @@ fun SeriesDetailsContent(
                         .background(
                             androidx.compose.ui.graphics.Brush.verticalGradient(
                                 colors = listOf(
-                                    MaterialTheme.colorScheme.surface.copy(alpha = 0.5f),
+                                    MaterialTheme.colorScheme.surface.copy(alpha = 0.08f),
                                     MaterialTheme.colorScheme.surface
                                 )
                             )
@@ -454,6 +460,7 @@ fun SeriesDetailsContent(
                         painter = rememberAsyncImagePainter(
                             ImageRequest.Builder(LocalContext.current)
                                 .data(series.image)
+                            .error(com.filmex.app.R.drawable.poster_stub)
                                 .crossfade(true)
                                 .build()
                         ),
@@ -500,6 +507,8 @@ fun SeriesDetailsContent(
                         // Series title
                         Text(
                             text = series.title,
+                        maxLines = 2,
+                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                             style = MaterialTheme.typography.headlineSmall,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onSurface
@@ -507,7 +516,7 @@ fun SeriesDetailsContent(
                         
                         // Country and year
                         val countryText = if (series.country.isNotEmpty()) {
-                            "${series.country.joinToString(", ") { it.title }} (${series.year})"
+                            "${series.country.joinToString("، ") { it.title }} (${series.year})"
                         } else {
                             "(${series.year})"
                         }
@@ -519,25 +528,7 @@ fun SeriesDetailsContent(
                         )
                         
                         // Rating
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Star,
-                                contentDescription = "Rating",
-                                tint = Color.Yellow,
-                                modifier = Modifier.size(24.dp)
-                            )
-                            
-                            Spacer(modifier = Modifier.width(8.dp))
-                            
-                            Text(
-                                text = String.format("%.1f", series.imdb),
-                                style = MaterialTheme.typography.headlineSmall,
-                                fontWeight = FontWeight.Medium,
-                                color = MaterialTheme.colorScheme.onSurface
-                            )
-                        }
+                        com.filmex.app.components.FilmexRatingBadge(series.imdb)
                     }
                 }
                 
@@ -736,7 +727,7 @@ fun SeriesDetailsContent(
                         val season = seasonsViewModel.seasons[index]
                         Card(
                             modifier = Modifier
-                                .clickable { selectedSeasonIndex = index },
+                                .clickable { onSeasonSelected(index) },
                             colors = CardDefaults.cardColors(
                                 containerColor = if (selectedSeasonIndex == index) 
                                     MaterialTheme.colorScheme.primary 
@@ -798,7 +789,7 @@ fun SeriesDetailsContent(
                     }
                 }
             } else if (seasonsViewModel.seasons.isNotEmpty()) {
-                val selectedSeason = seasonsViewModel.seasons[selectedSeasonIndex]
+                val selectedSeason = seasonsViewModel.seasons.getOrElse(selectedSeasonIndex) { seasonsViewModel.seasons.first() }
                 Column {
                     Text(
                         text = selectedSeason.title,
