@@ -185,16 +185,20 @@ class VideoPlayerActivity : ComponentActivity() {
         
         if (videoUrl != null) {
             setContent {
-                VideoPlayerScreen(
-                    title = intent.getStringExtra("filmex_title").orEmpty(),
-                    videoUrl = videoUrl!!, 
-                    seriesId = seriesId,
-                    seasonId = seasonId,
-                    episodeId = episodeId,
-                    onBack = this::finish
-                ) { player ->
-                    exoPlayer = player
-                    playerInitialized = true
+                val settings = remember { com.filmex.app.ui.theme.ThemeManager(this).loadThemeSettings() }
+                val font = remember { StorageUtils.loadFontSettings(this) }
+                com.filmex.app.ui.theme.FilmexTheme(settings, font) {
+                    VideoPlayerScreen(
+                        title = intent.getStringExtra("filmex_title").orEmpty(),
+                        videoUrl = videoUrl!!,
+                        seriesId = seriesId,
+                        seasonId = seasonId,
+                        episodeId = episodeId,
+                        onBack = this::finish
+                    ) { player ->
+                        exoPlayer = player
+                        playerInitialized = true
+                    }
                 }
             }
         } else {
@@ -992,39 +996,43 @@ fun VideoPlayerScreen(
                                 .padding(vertical = 8.dp)
                         )
                     } else {
-                        Slider(
-                            value = if (duration > 0) currentPosition.toFloat() / duration.toFloat() else 0f,
-                            onValueChange = { progress ->
-                                // Store the playing state before seeking
-                                if (!isSeeking) {
-                                    wasPlayingBeforeSeek = isPlaying
-                                }
-                                isSeeking = true
-                                val newPosition = (progress * duration).toLong()
-                                try {
-                                    exoPlayer?.seekTo(newPosition)
-                                    currentPosition = newPosition
-                                    // Keep the player playing during seeking if it was playing before
-                                    if (wasPlayingBeforeSeek) {
-                                        exoPlayer?.playWhenReady = true
+                        androidx.compose.runtime.CompositionLocalProvider(
+                            androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Ltr
+                        ) {
+                            Slider(
+                                value = if (duration > 0) currentPosition.toFloat() / duration.toFloat() else 0f,
+                                onValueChange = { progress ->
+                                    // Store the playing state before seeking
+                                    if (!isSeeking) {
+                                        wasPlayingBeforeSeek = isPlaying
                                     }
-                                } catch (e: Exception) {
-                                    // Ignore seek errors
-                                }
-                            },
-                            onValueChangeFinished = {
-                                isSeeking = false
-                                // Restore the playing state after seeking is finished
-                                try {
-                                    exoPlayer?.playWhenReady = wasPlayingBeforeSeek
-                                    // Update isPlaying state to match the player's actual state
-                                    isPlaying = wasPlayingBeforeSeek
-                                } catch (e: Exception) {
-                                    // Ignore errors
-                                }
-                            },
-                            modifier = Modifier.fillMaxWidth()
-                        )
+                                    isSeeking = true
+                                    val newPosition = (progress * duration).toLong()
+                                    try {
+                                        exoPlayer?.seekTo(newPosition)
+                                        currentPosition = newPosition
+                                        // Keep the player playing during seeking if it was playing before
+                                        if (wasPlayingBeforeSeek) {
+                                            exoPlayer?.playWhenReady = true
+                                        }
+                                    } catch (e: Exception) {
+                                        // Ignore seek errors
+                                    }
+                                },
+                                onValueChangeFinished = {
+                                    isSeeking = false
+                                    // Restore the playing state after seeking is finished
+                                    try {
+                                        exoPlayer?.playWhenReady = wasPlayingBeforeSeek
+                                        // Update isPlaying state to match the player's actual state
+                                        isPlaying = wasPlayingBeforeSeek
+                                    } catch (e: Exception) {
+                                        // Ignore errors
+                                    }
+                                },
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                        }
                     }
                     
                     // Time and controls row
