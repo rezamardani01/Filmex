@@ -122,6 +122,15 @@ fun AboutScreen(navController: NavController?) {
         }
         item {
             Surface(shape = Cinema.corner) {
+                Column(Modifier.fillMaxWidth().padding(14.dp)) {
+                    Text(stringResource(R.string.original_role), color = MaterialTheme.colorScheme.primary)
+                    Text(stringResource(R.string.original_name), style = MaterialTheme.typography.titleLarge)
+                    AboutLink(Icons.Default.Code, R.string.original_link, "https://github.com/code3-dev/CCloud")
+                }
+            }
+        }
+        item {
+            Surface(shape = Cinema.corner) {
                 Column {
                     Text(stringResource(R.string.official_owner), Modifier.padding(start = 14.dp, top = 14.dp),
                         style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)

@@ -267,13 +267,13 @@
     <string name="done_clear">داده‌ها پاک شدند</string>
     <string name="speed_value">%1$s برابر</string>
     <string name="official_dev">رضا مردانی  •  Reza Mardani</string>
-    <string name="official_owner">مالک و توسعه‌دهندهٔ فیلمکس</string>
+    <string name="official_owner">بازطراح و توسعه‌دهندهٔ فیلمکس</string>
     <string name="dev_mail">mardanireza58@gmail.com</string>
     <string name="profile_label">پروفایل GitHub • rezamardani01</string>
     <string name="report_bug">گزارش مشکل</string>
     <string name="suggest">پیشنهاد قابلیت</string>
     <string name="no_release">هنوز نسخهٔ عمومی منتشر نشده است.</string>
-    <string name="about_intro">مرور فیلم و سریال، ساخت فهرست شخصی و ادامهٔ تماشا در یک برنامهٔ فارسی.</string>
+    <string name="about_intro">فیلمکس نسخهٔ بازطراحی‌شده و توسعه‌یافتهٔ پروژهٔ متن‌باز CCloud است.</string>
     <string name="open_licenses">مجوزهای متن‌باز</string>
     <string name="release_open">مشاهدهٔ نسخهٔ جدید</string>
     <string name="release_unknown">نسخهٔ منتشرشده را در گیت‌هاب ببینید.</string>
@@ -285,4 +285,9 @@
     <string name="image_preview">پیش‌نمایش قسمت</string>
     <string name="related_titles">فیلم‌هایی با ژانر مشترک</string>
     <string name="unavailable_episode">منبع پخش موجود نیست</string>
+    <string name="original_role">سازندهٔ پروژهٔ اصلی CCloud</string>
+    <string name="original_name">حسین پیرا • Hossein Pira</string>
+    <string name="original_link">مخزن اصلی CCloud</string>
+    <string name="runtime_label">مدت زمان</string>
+    <string name="score_label">امتیاز IMDb</string>
 </resources>

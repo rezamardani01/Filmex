@@ -40,7 +40,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 fun Metadata(entry: Movie) {
     val facts = remember(entry) {
         buildList<Pair<ImageVector, String>> {
-            if (entry.imdb in .1..10.0) add(Icons.Default.Star to "IMDb ${entry.imdb}")
+            if (entry.imdb in .1..10.0) add(Icons.Default.Star to digits(entry.imdb.toString()))
             if (entry.year > 0) add(Icons.Default.DateRange to digits(entry.year.toString()))
             entry.duration?.takeUnless { it.isBlank() || it == "null" }?.let { add(Icons.Default.Schedule to digits(it)) }
             entry.country.filter { it.title.isNotBlank() }.forEach { add(Icons.Default.Flag to it.title) }
@@ -56,7 +56,19 @@ fun Metadata(entry: Movie) {
                 Row(Modifier.padding(horizontal = 10.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
                     Icon(icon, null, Modifier.size(16.dp), tint = MaterialTheme.colorScheme.primary)
                     Spacer(Modifier.width(5.dp))
-                    Text(value, style = MaterialTheme.typography.labelLarge)
+                    Column {
+                        val label = when (icon) {
+                            Icons.Default.Star -> com.filmex.app.R.string.score_label
+                            Icons.Default.DateRange -> com.filmex.app.R.string.years_label
+                            Icons.Default.Schedule -> com.filmex.app.R.string.runtime_label
+                            Icons.Default.Flag -> com.filmex.app.R.string.country
+                            Icons.Default.Movie -> com.filmex.app.R.string.genres_list
+                            else -> com.filmex.app.R.string.quality_label
+                        }
+                        Text(androidx.compose.ui.res.stringResource(label), style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(value, style = MaterialTheme.typography.titleSmall)
+                    }
                 }
             }
         }
