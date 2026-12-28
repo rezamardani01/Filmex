@@ -278,4 +278,9 @@
     <string name="release_open">مشاهدهٔ نسخهٔ جدید</string>
     <string name="release_unknown">نسخهٔ منتشرشده را در گیت‌هاب ببینید.</string>
     <string name="no_internet">اتصال اینترنت در دسترس نیست</string>
+    <string name="interface_size">اندازهٔ نوشته‌های برنامه</string>
+    <string name="motion_pref">حرکت منو و صفحه‌ها</string>
+    <string name="reuse_quality">ترجیح کیفیت قبلی برای ادامه و قسمت بعد</string>
+    <string name="profile_display">نمایش و پخش</string>
+    <string name="image_preview">پیش‌نمایش قسمت</string>
 </resources>

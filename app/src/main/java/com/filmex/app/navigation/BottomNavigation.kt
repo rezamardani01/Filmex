@@ -22,6 +22,7 @@ import com.filmex.app.components.Cinema
 @Composable
 fun FilmexBottomNavigation(navController: NavController) {
     val route = navController.currentBackStackEntryAsState().value?.destination?.route
+    val motion = com.filmex.app.ui.theme.LocalMotion.current
     val tabs = AppScreens.screens
     val view = LocalView.current
     val colors = MaterialTheme.colorScheme
@@ -29,15 +30,15 @@ fun FilmexBottomNavigation(navController: NavController) {
         BoxWithConstraints(Modifier.fillMaxWidth().navigationBarsPadding().padding(vertical = 5.dp)) {
             val width = maxWidth / tabs.size
             val left by animateDpAsState(width * tabs.indexOfFirst { it.route == route }.coerceAtLeast(0),
-                tween(Cinema.enter), label = "tab")
+                tween(if (motion) Cinema.enter else 0), label = "tab")
             Box(Modifier.offset(x = left).width(width).padding(horizontal = 5.dp)
                 .height(32.dp).background(colors.primary.copy(alpha = .16f), CircleShape))
             Row(Modifier.fillMaxWidth()) {
                 tabs.forEach { screen ->
                     val active = route == screen.route
                     val tint by animateColorAsState(if (active) colors.primary else colors.onSurfaceVariant,
-                        tween(Cinema.motion), label = "tint")
-                    val zoom by animateFloatAsState(if (active) 1.08f else .94f, tween(Cinema.motion), label = "zoom")
+                        tween(if (motion) Cinema.motion else 0), label = "tint")
+                    val zoom by animateFloatAsState(if (active) 1.08f else .94f, tween(if (motion) Cinema.motion else 0), label = "zoom")
                     Column(Modifier.weight(1f).heightIn(min = 54.dp)
                         .selectable(active, role = Role.Tab) {
                             if (!active) {

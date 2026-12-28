@@ -44,12 +44,13 @@ fun AppNavigation(
     val searchViewModel = viewModel<SearchViewModel>()
     val countryViewModel = viewModel<CountryViewModel>()
     
+    val motion = com.filmex.app.ui.theme.LocalMotion.current
     NavHost(
         navController = navController,
-        enterTransition = { fadeIn(tween(Cinema.enter)) + slideInHorizontally(tween(Cinema.enter)) { -it / 10 } },
-        exitTransition = { fadeOut(tween(Cinema.exit)) + slideOutHorizontally(tween(Cinema.exit)) { it / 14 } },
-        popEnterTransition = { fadeIn(tween(Cinema.enter)) + slideInHorizontally(tween(Cinema.enter)) { it / 10 } },
-        popExitTransition = { fadeOut(tween(Cinema.exit)) + slideOutHorizontally(tween(Cinema.exit)) { -it / 14 } },
+        enterTransition = { fadeIn(tween(if (motion) Cinema.enter else 0)) + slideInHorizontally(tween(if (motion) Cinema.enter else 0)) { -it / 10 } },
+        exitTransition = { fadeOut(tween(if (motion) Cinema.exit else 0)) + slideOutHorizontally(tween(if (motion) Cinema.exit else 0)) { it / 14 } },
+        popEnterTransition = { fadeIn(tween(if (motion) Cinema.enter else 0)) + slideInHorizontally(tween(if (motion) Cinema.enter else 0)) { it / 10 } },
+        popExitTransition = { fadeOut(tween(if (motion) Cinema.exit else 0)) + slideOutHorizontally(tween(if (motion) Cinema.exit else 0)) { -it / 14 } },
         startDestination = AppScreens.Splash.route
     ) {
         composable(route = AppScreens.Splash.route) {

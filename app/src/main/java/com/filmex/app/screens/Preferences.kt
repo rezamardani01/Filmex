@@ -49,7 +49,7 @@ fun Preferences(reset: Int) {
         }
     }
     Column(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
-        listOf(R.string.player_preferences, R.string.storage_management).forEach { section ->
+        listOf(R.string.profile_display, R.string.storage_management).forEach { section ->
             TextButton(onClick = { selected = if (selected == section) 0 else section },
                 modifier = Modifier.fillMaxWidth()) {
                 Text(stringResource(section), Modifier.weight(1f), textAlign = TextAlign.Start)
@@ -57,8 +57,9 @@ fun Preferences(reset: Int) {
             }
             AnimatedVisibility(visible = selected == section) {
                 Column(Modifier.padding(horizontal = 8.dp)) {
-                    if (section == R.string.player_preferences) {
-                        listOf("gestures" to R.string.gestures, "autoplay" to R.string.autoplay,
+                    if (section == R.string.profile_display) {
+                        listOf("motion" to R.string.motion_pref, "reuse_quality" to R.string.reuse_quality,
+                            "gestures" to R.string.gestures, "autoplay" to R.string.autoplay,
                             "continue" to R.string.continue_enabled, "haptic" to R.string.haptic).forEach { (key, title) ->
                             var enabled by remember(reset, key) { mutableStateOf(prefs.getBoolean(key, key != "autoplay")) }
                             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -69,6 +70,10 @@ fun Preferences(reset: Int) {
                                 })
                             }
                         }
+                        var size by remember(reset) { mutableFloatStateOf(prefs.getFloat("font_scale", 1f)) }
+                        Text(stringResource(R.string.interface_size) + " • " + digits("${(size * 100).toInt()}٪"))
+                        Slider(size, { size = it }, valueRange = .9f..1.3f, steps = 3,
+                            onValueChangeFinished = { prefs.edit().putFloat("font_scale", size).apply() })
                         var speed by remember(reset) { mutableFloatStateOf(prefs.getFloat("speed", 1f)) }
                         Text(stringResource(R.string.default_speed) + " • " +
                             stringResource(R.string.speed_value, digits(speed.toString())))

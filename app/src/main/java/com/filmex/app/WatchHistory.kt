@@ -91,7 +91,10 @@ object History {
                         .find { it.isMovie() && it.id == point.id }?.sources
             }
         }.orEmpty()
-        val picked = sources.find { it.id == point.source } ?: sources.firstOrNull() ?: error("missing")
+        val prefs = context.getSharedPreferences("experience", 0)
+        val preferred = if (prefs.getBoolean("reuse_quality", true)) prefs.getString("quality", null) else null
+        val picked = sources.find { it.id == point.source } ?: sources.find { it.quality == preferred }
+            ?: sources.firstOrNull() ?: error("missing")
         VideoPlayerActivity.play(context, point, picked, sources)
     }
 }

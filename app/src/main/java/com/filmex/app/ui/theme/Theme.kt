@@ -8,7 +8,9 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
 import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
@@ -22,7 +24,7 @@ import androidx.core.view.WindowCompat
 import com.filmex.app.data.model.FontSettings
 import com.filmex.app.utils.StorageUtils
 
-// Set of Material typography styles to start with
+val LocalMotion = staticCompositionLocalOf { true }
 fun appTypography(fontFamily: FontFamily?): androidx.compose.material3.Typography {
     return androidx.compose.material3.Typography(
         bodyLarge = TextStyle(
@@ -141,7 +143,22 @@ fun FilmexTheme(
         secondary = accent
     )
 
+    val preferences = remember(context) { context.getSharedPreferences("experience", 0) }
+    var scale by remember { mutableFloatStateOf(preferences.getFloat("font_scale", 1f)) }
+    var motion by remember { mutableStateOf(preferences.getBoolean("motion", true)) }
+    DisposableEffect(preferences) {
+        val listener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { prefs, _ ->
+            scale = prefs.getFloat("font_scale", 1f)
+            motion = prefs.getBoolean("motion", true)
+        }
+        preferences.registerOnSharedPreferenceChangeListener(listener)
+        onDispose { preferences.unregisterOnSharedPreferenceChangeListener(listener) }
+    }
+    val density = LocalDensity.current
+    val tvScale = if (com.filmex.app.utils.DeviceUtils.isTv(context)) 1.14f else 1f
     androidx.compose.runtime.CompositionLocalProvider(
+        LocalMotion provides motion,
+        LocalDensity provides Density(density.density, density.fontScale * scale * tvScale),
         androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Rtl
     ) {
         MaterialTheme(colorScheme = colorScheme, typography = androidx.compose.runtime.remember(fontFamily) { appTypography(fontFamily) }, content = content)

@@ -357,6 +357,9 @@ fun VideoPlayerScreen(
             activity.intent.getStringExtra("choices") ?: "[]")
     }
     var selected by remember { mutableStateOf(choices.firstOrNull { it.url == videoUrl }) }
+    LaunchedEffect(selected) {
+        selected?.quality?.takeIf { it.isNotBlank() }?.let { options.edit().putString("quality", it).apply() }
+    }
     var qualityOpen by remember { mutableStateOf(false) }
     var ended by remember { mutableStateOf(false) }
     var next by remember { mutableStateOf<Pair<WatchPoint, List<com.filmex.app.data.model.Source>>?>(null) }
@@ -527,7 +530,8 @@ fun VideoPlayerScreen(
 
     fun playNext() {
         val (item, sources) = next ?: return
-        val choice = sources.firstOrNull { it.quality == selected?.quality } ?: sources.firstOrNull() ?: return
+        val preferred = selected?.quality.takeIf { options.getBoolean("reuse_quality", true) }
+        val choice = sources.firstOrNull { it.quality == preferred } ?: sources.firstOrNull() ?: return
         VideoPlayerActivity.play(context, item, choice, sources)
         activity.finish()
     }
