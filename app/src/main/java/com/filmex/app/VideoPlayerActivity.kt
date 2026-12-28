@@ -140,27 +140,25 @@ class VideoPlayerActivity : ComponentActivity() {
         const val EXTRA_EPISODE_ID = "episode_id"
         const val REQUEST_WRITE_SETTINGS = 1001
         
-        fun start(context: Context, videoUrl: String, title: String = "") {
-            val intent = Intent(context, VideoPlayerActivity::class.java).apply {
-                putExtra(EXTRA_VIDEO_URL, videoUrl)
-                putExtra("filmex_title", title)
-            }
-            context.startActivity(intent)
-        }
-        
-        fun startWithEpisodeInfo(context: Context, videoUrl: String, seriesId: Int, seasonId: Int, episodeId: Int, title: String = "") {
-            val intent = Intent(context, VideoPlayerActivity::class.java).apply {
-                putExtra(EXTRA_VIDEO_URL, videoUrl)
-                putExtra("filmex_title", title)
-                putExtra(EXTRA_SERIES_ID, seriesId)
-                putExtra(EXTRA_SEASON_ID, seasonId)
-                putExtra(EXTRA_EPISODE_ID, episodeId)
-            }
-            context.startActivity(intent)
+        fun play(context: Context, point: WatchPoint, source: com.filmex.app.data.model.Source,
+            choices: List<com.filmex.app.data.model.Source>) {
+            val item = point.copy(source = source.id)
+            context.startActivity(Intent(context, VideoPlayerActivity::class.java).apply {
+                putExtra(EXTRA_VIDEO_URL, source.url)
+                putExtra("watch", kotlinx.serialization.json.Json.encodeToString(WatchPoint.serializer(), item))
+                putExtra("choices", kotlinx.serialization.json.Json.encodeToString(
+                    kotlinx.serialization.builtins.ListSerializer(com.filmex.app.data.model.Source.serializer()), choices))
+                if (item.episode >= 0) {
+                    putExtra(EXTRA_SERIES_ID, item.id)
+                    putExtra(EXTRA_SEASON_ID, item.season)
+                    putExtra(EXTRA_EPISODE_ID, item.episode)
+                }
+            })
         }
     }
     
     private var exoPlayer: ExoPlayer? = null
+    private lateinit var watch: WatchPoint
     private var videoUrl: String? = null
     private var seriesId: Int? = null
     private var seasonId: Int? = null
@@ -181,6 +179,8 @@ class VideoPlayerActivity : ComponentActivity() {
         // Keep screen on while in video player
         window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         
+        watch = kotlinx.serialization.json.Json.decodeFromString(WatchPoint.serializer(),
+            intent.getStringExtra("watch") ?: return finish())
         videoUrl = intent.getStringExtra(EXTRA_VIDEO_URL)
         seriesId = intent.getIntExtra(EXTRA_SERIES_ID, -1).takeIf { it != -1 }
         seasonId = intent.getIntExtra(EXTRA_SEASON_ID, -1).takeIf { it != -1 }
@@ -192,7 +192,9 @@ class VideoPlayerActivity : ComponentActivity() {
                 val font = remember { StorageUtils.loadFontSettings(this) }
                 com.filmex.app.ui.theme.FilmexTheme(settings, font) {
                     VideoPlayerScreen(
-                        title = intent.getStringExtra("filmex_title").orEmpty(),
+                        title = if (watch.episode < 0) watch.title else watch.title + " • " +
+                            getString(R.string.resume_episode, watch.seasonNumber.toString(), watch.episodeNumber.toString()),
+                        watch = watch,
                         videoUrl = videoUrl!!,
                         seriesId = seriesId,
                         seasonId = seasonId,
@@ -286,11 +288,6 @@ class VideoPlayerActivity : ComponentActivity() {
     
     override fun onDestroy() {
         super.onDestroy()
-        try {
-            exoPlayer?.release()
-        } catch (e: Exception) {
-            // Ignore any exceptions during release
-        }
         exoPlayer = null
         playerInitialized = false
         
@@ -342,6 +339,7 @@ class VideoPlayerActivity : ComponentActivity() {
 
 @Composable
 fun VideoPlayerScreen(
+    watch: WatchPoint,
     title: String,
     videoUrl: String,
     seriesId: Int?,
@@ -352,7 +350,7 @@ fun VideoPlayerScreen(
 ) {
     val context = LocalContext.current
     var isPlaying by remember { mutableStateOf(true) }
-    var currentPosition by remember { mutableStateOf(0L) }
+    var currentPosition by remember { mutableStateOf(History.read(context, watch)) }
     var duration by remember { mutableStateOf(0L) }
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     var buffering by remember { mutableStateOf(false) }
@@ -441,7 +439,7 @@ fun VideoPlayerScreen(
                         setMediaItem(MediaItem.fromUri(Uri.parse(videoUrl)))
                         prepare()
                         // If we're retrying, seek to the current position
-                        if (isRetrying && currentPosition > 0) {
+                        if (currentPosition > 0) {
                             seekTo(currentPosition)
                         }
                         playWhenReady = isPlaying // Start with current play state
@@ -498,30 +496,24 @@ fun VideoPlayerScreen(
         }
     }
     
-    // Update player state and mark episode as watched
-    LaunchedEffect(isPlaying, exoPlayer) {
-        try {
-            exoPlayer?.playWhenReady = isPlaying
-            
-            // Mark episode as watched when playback starts (only once)
-            if (isPlaying && !hasMarkedAsWatched && seriesId != null && seasonId != null && episodeId != null) {
-                try {
-                    val watchedEpisode = WatchedEpisode(
-                        seriesId = seriesId!!,
-                        seasonId = seasonId!!,
-                        episodeId = episodeId!!
-                    )
-                    StorageUtils.saveWatchedEpisode(context, watchedEpisode)
-                    hasMarkedAsWatched = true
-                } catch (e: Exception) {
-                    // Ignore storage errors
-                }
-            }
-        } catch (e: Exception) {
-            // Ignore player state errors
+    fun checkpoint() {
+        val player = exoPlayer ?: return
+        if (player.duration <= 0 || !player.isCurrentMediaItemSeekable) return
+        val point = watch.copy(position = player.currentPosition, duration = player.duration,
+            updated = System.currentTimeMillis())
+        History.save(context, point)
+        if (point.completed && !hasMarkedAsWatched && seriesId != null && seasonId != null && episodeId != null) {
+            StorageUtils.saveWatchedEpisode(context, WatchedEpisode(seriesId, seasonId, episodeId))
+            hasMarkedAsWatched = true
         }
     }
-    
+    LaunchedEffect(exoPlayer) {
+        while (exoPlayer != null) {
+            delay(5000)
+            if (exoPlayer.isPlaying) checkpoint()
+        }
+    }
+
     // Update playback speed when it changes
     LaunchedEffect(playbackSpeed, exoPlayer) {
         try {
@@ -535,6 +527,7 @@ fun VideoPlayerScreen(
     val playerListener = remember(exoPlayer) {
         object : Player.Listener {
             override fun onIsPlayingChanged(playing: Boolean) {
+                if (!playing && !isSeeking) checkpoint()
                 // Only update isPlaying if we're not currently seeking
                 if (!isSeeking) {
                     isPlaying = playing
@@ -553,7 +546,7 @@ fun VideoPlayerScreen(
                         duration = exoPlayer?.duration ?: 0L
                         
                     } else if (playbackState == Player.STATE_ENDED) {
-                        // Video ended, pause the player
+                        checkpoint()
                         isPlaying = false
                     }
                 } catch (e: Exception) {
@@ -701,6 +694,7 @@ fun VideoPlayerScreen(
     DisposableEffect(exoPlayer) {
         onDispose {
             try {
+                checkpoint()
                 exoPlayer?.release()
             } catch (e: Exception) {
                 // Ignore release errors
@@ -918,7 +912,10 @@ fun VideoPlayerScreen(
                     contentAlignment = Alignment.Center
                 ) {
                     IconButton(
-                        onClick = { isPlaying = !isPlaying },
+                        onClick = {
+                            if (exoPlayer.playbackState == Player.STATE_ENDED) exoPlayer.seekTo(0)
+                            exoPlayer.playWhenReady = !exoPlayer.playWhenReady
+                        },
                         modifier = Modifier
                             .size(64.dp)
                             .background(

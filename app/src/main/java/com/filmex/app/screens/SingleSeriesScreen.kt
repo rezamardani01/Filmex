@@ -103,6 +103,15 @@ fun SingleSeriesScreen(
         seasonsViewModel.loadSeasons(seriesId)
     }
     
+    fun launchEpisode(episode: Episode, selected: Source) {
+        val entry = series ?: return
+        val seasons = seasonsViewModel.seasons
+        val season = seasons.getOrNull(selectedSeasonIndex) ?: seasons.firstOrNull() ?: return
+        VideoPlayerActivity.play(context, com.filmex.app.WatchPoint(entry.id, entry.title, entry.image,
+            season.id, episode.id, seasons.indexOf(season) + 1, season.episodes.indexOf(episode) + 1),
+            selected, episode.sources)
+    }
+
     // Source selection dialog
     if (showSourceDialog && selectedEpisode != null && series != null && seasonsViewModel.seasons.isNotEmpty()) {
         val selectedSeason = seasonsViewModel.seasons.getOrElse(selectedSeasonIndex) { seasonsViewModel.seasons.first() }
@@ -118,14 +127,7 @@ fun SingleSeriesScreen(
             onPlay = { source ->
                 showSourceDialog = false
                 // Launch video player activity with the selected source URL and episode info
-                VideoPlayerActivity.startWithEpisodeInfo(
-                    context,
-                    source.url,
-                    series!!.id,
-                    selectedSeason.id,
-                    selectedEpisode!!.id,
-                    "${series!!.title} • ${selectedEpisode!!.title}"
-                )
+                launchEpisode(selectedEpisode!!, source)
             }
         )
     }
@@ -159,14 +161,7 @@ fun SingleSeriesScreen(
                         showSourceDialog = true
                     } else {
                         // Directly play if there's only one source
-                        VideoPlayerActivity.startWithEpisodeInfo(
-                            context, 
-                            episode.sources[0].url,
-                            series!!.id,
-                            selectedSeason.id,
-                            episode.id,
-                            "${series!!.title} • ${episode.title}"
-                        )
+                        launchEpisode(episode, episode.sources.first())
                     }
                 }
             },
@@ -414,6 +409,7 @@ fun SeriesDetailsContent(
     var episodeImageUrl by remember { mutableStateOf("") }
     
     val owner = androidx.lifecycle.compose.LocalLifecycleOwner.current
+    var progress by remember(series.id) { mutableStateOf(emptyMap<Pair<Int, Int>, Float>()) }
     var revision by remember { mutableStateOf(0) }
     var watched by remember(series.id) { mutableStateOf(emptySet<Pair<Int, Int>>()) }
     androidx.compose.runtime.DisposableEffect(owner) {
@@ -424,6 +420,10 @@ fun SeriesDetailsContent(
         onDispose { owner.lifecycle.removeObserver(observer) }
     }
     LaunchedEffect(series.id, revision) {
+        progress = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            com.filmex.app.History.list(context).filter { it.id == series.id && it.episode >= 0 }
+                .associate { (it.season to it.episode) to it.fraction }
+        }
         watched = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
             StorageUtils.loadAllWatchedEpisodes(context)
                 .filter { it.seriesId == series.id }.map { it.seasonId to it.episodeId }.toSet()
@@ -726,6 +726,7 @@ fun SeriesDetailsContent(
                 items(season.episodes.size, key = { index -> "${season.id}:${season.episodes[index].id}:$index" }) { index ->
                     val episode = season.episodes[index]
                     EpisodeItem(
+                        progress = progress[season.id to episode.id],
                         number = index + 1,
                         episode = episode,
                         isWatched = (season.id to episode.id) in watched,
@@ -748,6 +749,7 @@ fun SeriesDetailsContent(
 
 @Composable
 fun EpisodeItem(
+    progress: Float?,
     number: Int,
     episode: Episode,
     isWatched: Boolean,
@@ -860,6 +862,9 @@ fun EpisodeItem(
                 }
             }
             
+            progress?.let { fraction ->
+                androidx.compose.material3.LinearProgressIndicator(progress = { fraction }, modifier = Modifier.fillMaxWidth())
+            }
             // Action buttons
             Row(
                 modifier = Modifier

@@ -119,6 +119,7 @@ fun HomeScreen(films: MoviesViewModel, shows: SeriesViewModel, nav: NavControlle
                 }
             }
         }
+        item("resume") { com.filmex.app.ResumeRow() }
         if (favorites.isNotEmpty()) item {
             FilmexSectionHeader(stringResource(R.string.favorites))
             LazyRow(contentPadding = PaddingValues(horizontal = Cinema.gutter), horizontalArrangement = Arrangement.spacedBy(Cinema.gap)) {

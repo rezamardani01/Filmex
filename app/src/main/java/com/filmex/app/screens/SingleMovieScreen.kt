@@ -96,7 +96,10 @@ fun SingleMovieScreen(
             onBackClick = { navController.popBackStack() },
             onPlayClick = { source ->
                 // Launch video player activity
-                VideoPlayerActivity.start(context, source.url, movie!!.title)
+                movie?.let { entry ->
+                    VideoPlayerActivity.play(context, com.filmex.app.WatchPoint(entry.id, entry.title, entry.image),
+                        source, entry.sources)
+                }
             },
             // Remove any padding from parent Scaffold to use full screen
             modifier = Modifier.fillMaxSize()
