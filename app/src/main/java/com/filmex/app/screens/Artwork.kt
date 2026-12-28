@@ -15,6 +15,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -71,24 +72,41 @@ fun Modifier.cinemaTap(action: () -> Unit): Modifier {
         .clickable(interactionSource = source, indication = LocalIndication.current, onClick = action)
 }
 
+private val scenes = listOf("اکشن","ترس","کمدی","عاشق","علمی","جنایی","انیمیشن","جنگ",
+    "ماجرا","فانتزی","درام","مستند","انیمه","تاریخ","وسترن","ورزش","موسیقی","معما","خانواد","هیجان","250","همه","سال","دریا")
+
+@Composable
+fun Scene(index: Int, modifier: Modifier) {
+    val atlas = androidx.compose.ui.graphics.ImageBitmap.imageResource(R.drawable.genre_atlas)
+    Canvas(modifier) {
+        val w = atlas.width / 4
+        val h = atlas.height / 6
+        val ratio = size.width / size.height
+        val sw = minOf(w - 6, ((h - 6) * ratio).toInt()).coerceAtLeast(1)
+        val sh = minOf(h - 6, ((w - 6) / ratio).toInt()).coerceAtLeast(1)
+        drawImage(atlas, srcOffset = androidx.compose.ui.unit.IntOffset(index % 4 * w + (w - sw)/2,
+            index / 4 * h + (h - sh)/2), srcSize = androidx.compose.ui.unit.IntSize(sw, sh),
+            dstSize = androidx.compose.ui.unit.IntSize(size.width.toInt(), size.height.toInt()))
+    }
+}
+
 @Composable
 fun GenreTile(label: String, selected: Boolean, action: () -> Unit) {
-    val (icon, hue) = remember(label) {
-        val normalized = label.replace("۲۵۰", "250").replace("ي", "ی")
-        styles.firstOrNull { it.first in normalized }?.second ?: styles.last().second
+    val normalized = label.replace("۲۵۰", "250").replace("ي","ی").replace("ك","ک")
+    val index = when {
+        "250" in normalized -> 20
+        normalized.any { it.isDigit() } -> 22
+        else -> scenes.indexOfFirst { it in normalized }.takeIf { it >= 0 } ?: 21
     }
-    val opacity by animateFloatAsState(if (selected) 1f else .68f, tween(Cinema.motion), label = "genre")
-    Box(Modifier.width(126.dp).heightIn(min = 78.dp).cinemaTap(action).clip(Cinema.corner)
-        .background(Color(0xFF16151F))
-        .background(Brush.linearGradient(listOf(hue.copy(alpha = opacity), Color.Transparent)))
-        .border(if (selected) 2.dp else 1.dp, if (selected) Color.White else hue.copy(alpha = .46f), Cinema.corner)) {
-        Image(painterResource(icon), null, Modifier.size(74.dp).align(Alignment.TopEnd)
-            .graphicsLayer { alpha = .12f; rotationZ = -18f })
-        Column(Modifier.padding(10.dp)) {
-            Image(painterResource(icon), null, Modifier.size(24.dp))
-            Spacer(Modifier.height(6.dp))
+    val (icon, hue) = styles.firstOrNull { it.first == scenes[index] }?.second ?: styles.last().second
+    Box(Modifier.width(156.dp).heightIn(min = 88.dp).cinemaTap(action).clip(Cinema.corner)
+        .border(if (selected) 2.dp else 1.dp, if (selected) Color.White else hue.copy(alpha=.45f), Cinema.corner)) {
+        Scene(index, Modifier.matchParentSize())
+        Box(Modifier.matchParentSize().background(Brush.horizontalGradient(listOf(Color.Transparent, Color.Black.copy(.83f)))))
+        Column(Modifier.align(Alignment.BottomStart).padding(10.dp)) {
+            Image(painterResource(icon), null, Modifier.size(22.dp))
             Text(label, color = Color.White, maxLines = 2, overflow = TextOverflow.Ellipsis,
-                style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
+                style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
         }
     }
 }
