@@ -185,4 +185,11 @@
     <string name="customize">ظاهر، صدا و تجربهٔ تماشا</string>
     <string name="new_movies">تازه‌ترین فیلم‌ها</string>
     <string name="new_shows">تازه‌ترین سریال‌ها</string>
+    <string name="cannot_open">باز کردن پیوند ممکن نیست</string>
+    <string name="video_link">پیوند ویدئو</string>
+    <string name="copied_link">پیوند کپی شد</string>
+    <string name="missing_adm">برنامهٔ ADM نصب نیست</string>
+    <string name="missing_vlc">برنامهٔ VLC نصب نیست</string>
+    <string name="missing_mx">برنامهٔ MX Player نصب نیست</string>
+    <string name="missing_km">برنامهٔ KM Player نصب نیست</string>
 </resources>

@@ -84,14 +84,14 @@ fun CountryScreen(
     LaunchedEffect(countryId) {
         viewModel.setCountryId(countryId)
     }
-    
+
     val posters = viewModel.posters
     val countryName = viewModel.countryName
     val isLoading = viewModel.isLoading
     val isLoadingMore = viewModel.isLoadingMore
     val errorMessage = viewModel.errorMessage
     val selectedFilterType = viewModel.selectedFilterType
-    
+
     Column(
         modifier = Modifier.fillMaxSize()
     ) {
@@ -108,7 +108,7 @@ fun CountryScreen(
                     contentDescription = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_back)
                 )
             }
-            
+
             Text(
                 text = countryName,
                 style = MaterialTheme.typography.headlineSmall,
@@ -116,7 +116,7 @@ fun CountryScreen(
                     .weight(1f)
                     .padding(start = 16.dp)
             )
-            
+
             // Filter icon button
             var filterMenuExpanded by remember { mutableStateOf(false) }
             Box {
@@ -127,7 +127,7 @@ fun CountryScreen(
                         modifier = Modifier.size(24.dp)
                     )
                 }
-                
+
                 DropdownMenu(
                     expanded = filterMenuExpanded,
                     onDismissRequest = { filterMenuExpanded = false }
@@ -156,7 +156,7 @@ fun CountryScreen(
                 }
             }
         }
-        
+
         // Show selected filter type
         if (selectedFilterType != FilterType.DEFAULT) {
             Row(
@@ -168,15 +168,15 @@ fun CountryScreen(
                 Text(
                     text = when (selectedFilterType) {
                         FilterType.DEFAULT -> ""
-                        FilterType.BY_YEAR -> "Sorted by Year"
-                        FilterType.BY_IMDB -> "Sorted by IMDB"
+                        FilterType.BY_YEAR -> androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_by_year)
+                        FilterType.BY_IMDB -> androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_by_imdb)
                     },
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.primary
                 )
             }
         }
-        
+
         // Content
         when {
             isLoading && posters.isEmpty() -> {
@@ -209,7 +209,7 @@ fun CountryScreen(
 fun CountryLoadingScreen() {
     val shimmerColor = MaterialTheme.colorScheme.surfaceVariant
     val shimmerColorShade = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.2f)
-    
+
     Column(
         modifier = Modifier.fillMaxSize(),
         horizontalAlignment = Alignment.CenterHorizontally
@@ -222,7 +222,7 @@ fun CountryLoadingScreen() {
             modifier = Modifier.padding(16.dp),
             fontWeight = FontWeight.Bold
         )
-        
+
         AnimatedVisibility(
             visible = true,
             enter = fadeIn(initialAlpha = 0.3f),
@@ -264,7 +264,7 @@ fun CountryPosterGrid(
 ) {
     val postersList = posters.toList()
     val context = LocalContext.current
-    
+
     LazyVerticalGrid(
         columns = GridCells.Adaptive(if (DeviceUtils.isTv(LocalContext.current)) 170.dp else 136.dp),
         modifier = Modifier.fillMaxSize(),
@@ -272,7 +272,7 @@ fun CountryPosterGrid(
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        itemsIndexed(postersList) { index, poster ->            
+        itemsIndexed(postersList) { index, poster ->
             CountryPosterItem(
                 poster = poster,
                 onClick = {
@@ -287,7 +287,7 @@ fun CountryPosterGrid(
                     }
                 }
             )
-            
+
             // Load more when we're near the end of the list
             if (index >= postersList.size - 3) {
                 LaunchedEffect(Unit) {
@@ -295,7 +295,7 @@ fun CountryPosterGrid(
                 }
             }
         }
-        
+
         if (isLoadingMore) {
             item {
                 Box(
@@ -309,7 +309,7 @@ fun CountryPosterGrid(
                 }
             }
         }
-        
+
         if (errorMessage != null) {
             item {
                 CountryErrorItem(
@@ -318,7 +318,7 @@ fun CountryPosterGrid(
                 )
             }
         }
-        
+
         // Add a small spacer at the bottom to avoid excessive padding
         item {
             Spacer(modifier = Modifier.height(8.dp))

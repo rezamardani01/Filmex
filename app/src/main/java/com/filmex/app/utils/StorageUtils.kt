@@ -287,18 +287,18 @@ object StorageUtils {
                 Json.decodeFromString<List<FavoriteGroup>>(jsonString)
             } else {
                 // Return a default group if no groups exist
-                listOf(FavoriteGroup(id = "default", name = "Favorites", isDefault = true))
+                listOf(FavoriteGroup(id = "default", name = context.getString(com.filmex.app.R.string.ui_favorites), isDefault = true))
             }
         } catch (e: Exception) {
             Log.e(TAG, "Error loading all favorite groups", e)
             // Return a default group if there's an error
-            listOf(FavoriteGroup(id = "default", name = "Favorites", isDefault = true))
+            listOf(FavoriteGroup(id = "default", name = context.getString(com.filmex.app.R.string.ui_favorites), isDefault = true))
         }
     }
     
     fun getDefaultGroup(context: Context): FavoriteGroup {
         val groups = loadAllFavoriteGroups(context)
-        return groups.find { it.isDefault } ?: FavoriteGroup(id = "default", name = "Favorites", isDefault = true)
+        return groups.find { it.isDefault } ?: FavoriteGroup(id = "default", name = context.getString(com.filmex.app.R.string.ui_favorites), isDefault = true)
     }
     
     fun addFavoriteToGroup(context: Context, groupId: String, favoriteId: Int, type: String) {

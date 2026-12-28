@@ -14,15 +14,15 @@ open class BaseRepository {
             .readTimeout(30, TimeUnit.SECONDS)
             .build()
     }
-    
+
     protected val API_KEY = "4F5A9C3D9A86FA54EACEDDD635185"
-    
+
     // Helper servers array
     protected val helperServers = arrayOf(
         "https://hostinnegar.com",
         "https://windowsdiba.info"
     )
-    
+
     private suspend fun fetch(request: Request): String =
         kotlinx.coroutines.suspendCancellableCoroutine { continuation ->
             val call = client.newCall(request)

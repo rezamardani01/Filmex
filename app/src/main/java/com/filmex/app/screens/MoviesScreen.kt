@@ -83,13 +83,13 @@ fun MoviesScreen(
     val genres = viewModel.genres
     val selectedGenreId = viewModel.selectedGenreId
     val selectedFilterType = viewModel.selectedFilterType
-    
+
     LaunchedEffect(Unit) {
         if (movies.isEmpty()) {
             viewModel.loadMovies()
         }
     }
-    
+
     Column(modifier = Modifier.fillMaxSize()) {
         // Genre filter section
         GenreFilterSection(
@@ -99,7 +99,7 @@ fun MoviesScreen(
             onGenreSelected = { genreId -> viewModel.selectGenre(genreId) },
             onFilterTypeSelected = { filterType -> viewModel.selectFilterType(filterType) }
         )
-        
+
         when {
             isLoading && movies.isEmpty() -> {
                 // Show modern loading animation when initial movies are loading
@@ -132,7 +132,7 @@ fun MoviesScreen(
 fun LoadingScreen() {
     val shimmerColor = MaterialTheme.colorScheme.surfaceVariant
     val shimmerColorShade = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.2f)
-    
+
     Column(
         modifier = Modifier.fillMaxSize(),
         horizontalAlignment = Alignment.CenterHorizontally
@@ -145,7 +145,7 @@ fun LoadingScreen() {
             modifier = Modifier.padding(16.dp),
             fontWeight = FontWeight.Bold
         )
-        
+
         AnimatedVisibility(
             visible = true,
             enter = fadeIn(initialAlpha = 0.3f),
@@ -187,7 +187,7 @@ fun MovieGrid(
 ) {
     val moviesList = movies
     val context = LocalContext.current
-    
+
     LazyVerticalGrid(
         columns = GridCells.Adaptive(if (DeviceUtils.isTv(LocalContext.current)) 170.dp else 136.dp),
         modifier = Modifier.fillMaxSize(),
@@ -205,7 +205,7 @@ fun MovieGrid(
                     navController?.navigate("single_movie/${movie.id}")
                 }
             )
-            
+
             // Load more when we're near the end of the list
             if (index >= moviesList.size - 3) {
                 LaunchedEffect(Unit) {
@@ -213,7 +213,7 @@ fun MovieGrid(
                 }
             }
         }
-        
+
         if (isLoadingMore) {
             item {
                 Box(
@@ -227,7 +227,7 @@ fun MovieGrid(
                 }
             }
         }
-        
+
         if (errorMessage != null) {
             item {
                 ErrorItem(
@@ -236,7 +236,7 @@ fun MovieGrid(
                 )
             }
         }
-        
+
         // Add a small spacer at the bottom to avoid excessive padding
         item {
             Spacer(modifier = Modifier.height(8.dp))

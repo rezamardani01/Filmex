@@ -82,13 +82,13 @@ fun SeriesScreen(
     val genres = viewModel.genres
     val selectedGenreId = viewModel.selectedGenreId
     val selectedFilterType = viewModel.selectedFilterType
-    
+
     LaunchedEffect(Unit) {
         if (series.isEmpty()) {
             viewModel.loadSeries()
         }
     }
-    
+
     Column(modifier = Modifier.fillMaxSize()) {
         // Genre filter section
         GenreFilterSection(
@@ -98,7 +98,7 @@ fun SeriesScreen(
             onGenreSelected = { genreId -> viewModel.selectGenre(genreId) },
             onFilterTypeSelected = { filterType -> viewModel.selectFilterType(filterType) }
         )
-        
+
         // Remove Column wrapper to use full screen space
         when {
             isLoading && series.isEmpty() -> {
@@ -132,7 +132,7 @@ fun SeriesScreen(
 fun LoadingScreenSeries() {
     val shimmerColor = MaterialTheme.colorScheme.surfaceVariant
     val shimmerColorShade = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.2f)
-    
+
     Column(
         modifier = Modifier.fillMaxSize(),
         horizontalAlignment = Alignment.CenterHorizontally
@@ -145,7 +145,7 @@ fun LoadingScreenSeries() {
             modifier = Modifier.padding(16.dp),
             fontWeight = FontWeight.Bold
         )
-        
+
         AnimatedVisibility(
             visible = true,
             enter = fadeIn(initialAlpha = 0.3f),
@@ -187,7 +187,7 @@ fun SeriesGrid(
 ) {
     val seriesList = series
     val context = LocalContext.current
-    
+
     LazyVerticalGrid(
         columns = GridCells.Adaptive(if (DeviceUtils.isTv(LocalContext.current)) 170.dp else 136.dp),
         modifier = Modifier.fillMaxSize(),
@@ -205,7 +205,7 @@ fun SeriesGrid(
                     navController?.navigate("single_series/${seriesItem.id}")
                 }
             )
-            
+
             // Load more when we're near the end of the list
             if (index >= seriesList.size - 3) {
                 LaunchedEffect(Unit) {
@@ -213,7 +213,7 @@ fun SeriesGrid(
                 }
             }
         }
-        
+
         if (isLoadingMore) {
             item {
                 Box(
@@ -227,7 +227,7 @@ fun SeriesGrid(
                 }
             }
         }
-        
+
         if (errorMessage != null) {
             item {
                 ErrorItemSeries(
@@ -236,7 +236,7 @@ fun SeriesGrid(
                 )
             }
         }
-        
+
         // Add a small spacer at the bottom to avoid excessive padding
         item {
             Spacer(modifier = Modifier.height(8.dp))

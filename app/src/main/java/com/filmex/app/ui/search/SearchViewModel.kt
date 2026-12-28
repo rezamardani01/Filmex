@@ -19,35 +19,35 @@ import kotlinx.coroutines.launch
 class SearchViewModel : ViewModel() {
     private val repository = SearchRepository()
     private val countryRepository = CountryRepository()
-    
+
     var searchResults by mutableStateOf<List<Poster>>(emptyList())
         private set
-    
+
     var countries by mutableStateOf<List<Country>>(emptyList())
         private set
-    
+
     var isLoading by mutableStateOf(false)
         private set
-    
+
     var isCountriesLoading by mutableStateOf(false)
         private set
-    
+
     var errorMessage by mutableStateOf<String?>(null)
         private set
-    
+
     var searchQuery by mutableStateOf("")
         private set
-    
+
     // New state to track if a search has been performed
     var hasSearched by mutableStateOf(false)
         private set
-    
+
     private var searchJob: Job? = null
-    
+
     init {
         loadCountries()
     }
-    
+
     private var submitted: String? = null
     var completedQuery by mutableStateOf<String?>(null)
         private set
@@ -113,6 +113,6 @@ class SearchViewModel : ViewModel() {
             }
         }
     }
-    
+
     fun clearSearch() = updateSearchQuery("")
 }
