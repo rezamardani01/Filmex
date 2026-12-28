@@ -6,6 +6,26 @@
 
 ![نور پروژکتور فیلمکس](app/src/main/res/drawable/theater.jpg)
 
+## گالری تصاویر برنامه
+
+این تصاویر مستقیماً از اجرای نسخهٔ آزمایشی فیلمکس روی Android Emulator با Android 14 گرفته شده‌اند. برای دیدن هر تصویر در اندازهٔ اصلی، روی آن بزنید.
+
+| ورود و خوشامدگویی | خانه | فیلم‌ها |
+|:---:|:---:|:---:|
+| [![ورود و خوشامدگویی](docs/screenshots/welcome.png)](docs/screenshots/welcome.png) | [![خانه](docs/screenshots/home.png)](docs/screenshots/home.png) | [![فیلم‌ها](docs/screenshots/movies.png)](docs/screenshots/movies.png) |
+
+| سریال‌ها | جزئیات فیلم | جستجو |
+|:---:|:---:|:---:|
+| [![سریال‌ها](docs/screenshots/series.png)](docs/screenshots/series.png) | [![جزئیات فیلم](docs/screenshots/movie-details.png)](docs/screenshots/movie-details.png) | [![جستجو](docs/screenshots/search.png)](docs/screenshots/search.png) |
+
+| علاقه‌مندی‌ها | تنظیمات |
+|:---:|:---:|
+| [![علاقه‌مندی‌ها](docs/screenshots/favorites.png)](docs/screenshots/favorites.png) | [![تنظیمات](docs/screenshots/settings.png)](docs/screenshots/settings.png) |
+
+| پخش‌کننده هنگام انتظار برای شروع ویدئو |
+|:---:|
+| [![پخش‌کننده](docs/screenshots/player.png)](docs/screenshots/player.png) |
+
 ## نصب نسخهٔ آزمایشی
 
 در [ساخت‌های شاخهٔ development](https://github.com/rezamardani01/Filmex/actions/workflows/build-filmex.yml?query=branch%3Adevelopment) یک اجرای سبز را باز کنید. پس از ورود به GitHub، از قسمت Artifacts بستهٔ Filmex-debug را بگیرید. فایل ZIP شامل یک فایل Filmex-debug.apk است.
