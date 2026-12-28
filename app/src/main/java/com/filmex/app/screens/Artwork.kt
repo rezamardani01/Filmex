@@ -93,7 +93,7 @@ fun GenreTile(label: String, selected: Boolean, action: () -> Unit) {
     }
 }
 
-private val regions by lazy {
+internal val regions by lazy {
     val fa = java.util.Locale("fa")
     java.util.Locale.getISOCountries().flatMap { code ->
         val locale = java.util.Locale("", code)

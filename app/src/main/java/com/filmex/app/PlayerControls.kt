@@ -152,8 +152,7 @@ fun Timeline(position: Long, duration: Long, buffered: Long, seeking: Boolean,
                     val down = awaitFirstDown()
                     val inset = 8.dp.toPx()
                     fun update(x: Float) {
-                        latestPreview((((x - inset) / (size.width - 2 * inset).coerceAtLeast(1f))
-                            .coerceIn(0f, 1f) * duration.toDouble()).toLong())
+                        latestPreview(seekPosition(x, size.width, inset, duration))
                     }
                     down.consume()
                     update(down.position.x)

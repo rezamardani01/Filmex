@@ -100,8 +100,8 @@ class FilmWorker(private val c: Context, params: WorkerParameters) : CoroutineWo
                     check(size > 0)
                     var done = if (append) offset else 0L
                     val total = size + done
-                    if (append) check(response.header("Content-Range") == "bytes $offset-${total - 1}/$total" &&
-                        (response.header("ETag") ?: response.header("Last-Modified")) == tag)
+                    if (append) check(validRange(offset, size, response.header("Content-Range"), tag,
+                        response.header("ETag")?.takeUnless { it.startsWith("W/") } ?: response.header("Last-Modified")))
                     if (part.parentFile!!.usableSpace < size + 8388608L) {
                         reason = R.string.dl_space
                         error("space")

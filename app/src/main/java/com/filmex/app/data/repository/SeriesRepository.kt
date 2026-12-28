@@ -22,9 +22,9 @@ class SeriesRepository : BaseRepository() {
                 
                 val jsonData = executeRequest(url) { Request.Builder().url(it).build() }
                 
-                parseSeries(jsonData) .filter { entry ->
-                    entry.id > 0 && entry.type == "serie" && entry.title.isNotBlank() &&
-                        (genreId == 0 || entry.genres.any { it.id == genreId })
+                parseSeries(jsonData).filter { entry ->
+                    entry.type == "serie" &&
+                        com.filmex.app.catalogMatch(entry.id, entry.type, entry.title, genreId, entry.genres)
                 }.distinctBy { it.id }
             } catch (e: Exception) {
                 throw Exception("Error fetching series: ${e.message}")

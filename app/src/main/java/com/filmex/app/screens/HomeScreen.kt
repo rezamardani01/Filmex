@@ -69,7 +69,7 @@ fun HomeScreen(films: MoviesViewModel, shows: SeriesViewModel, nav: NavControlle
     ) + films.genres.distinctBy { it.id }.filter { it.id > 0 }.flatMap {
         listOf(Shelf(it.title, genre = it.id), Shelf(stringResource(R.string.series) + " • " + it.title, true, it.id))
     } + countries.distinctBy { it.id }.filter { it.id > 0 && it.title.isNotBlank() }.map {
-        Shelf(it.title, region = it.id)
+        Shelf(regions[it.title.trim().lowercase()] ?: it.title, region = it.id)
     }
     androidx.compose.material3.pulltorefresh.PullToRefreshBox(
         isRefreshing = films.isLoading && movies.isNotEmpty(),
@@ -118,7 +118,7 @@ fun HomeScreen(films: MoviesViewModel, shows: SeriesViewModel, nav: NavControlle
         if (countries.isNotEmpty()) item {
             FilmexSectionHeader(stringResource(R.string.country_list))
             LazyRow(contentPadding = PaddingValues(horizontal = Cinema.gutter), horizontalArrangement = Arrangement.spacedBy(Cinema.gap)) {
-                items(countries) { country ->
+                items(countries.distinctBy { it.id }, key = { it.id }) { country ->
                     FlagCard(country) { nav.navigate("country/${country.id}") }
                 }
             }
@@ -127,7 +127,7 @@ fun HomeScreen(films: MoviesViewModel, shows: SeriesViewModel, nav: NavControlle
         if (favorites.isNotEmpty()) item {
             FilmexSectionHeader(stringResource(R.string.favorites))
             LazyRow(contentPadding = PaddingValues(horizontal = Cinema.gutter), horizontalArrangement = Arrangement.spacedBy(Cinema.gap)) {
-                items(favorites) { f ->
+                items(favorites, key = { "${it.type}:${it.id}" }) { f ->
                     OutlinedButton(onClick = {
                         StorageUtils.saveFavoriteToDatabase(context, f)
                         nav.navigate("single_${f.type}/${f.id}")

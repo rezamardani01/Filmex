@@ -55,13 +55,14 @@ class SearchRepository : BaseRepository() {
                 continue
             }
         }
-        return posters
+        return posters.filter { com.filmex.app.catalogMatch(it.id, it.type, it.title, 0, it.genres) }
+            .distinctBy { it.type to it.id }
     }
     
     private fun parsePoster(posterObj: JSONObject): Poster {
         return Poster(
             id = posterObj.optInt("id", 0),
-            title = posterObj.optString("title", "Unknown Title"),
+            title = posterObj.optString("title", ""),
             type = posterObj.optString("type", ""),
             description = posterObj.optString("description", "No description available"),
             year = posterObj.optInt("year", 0),

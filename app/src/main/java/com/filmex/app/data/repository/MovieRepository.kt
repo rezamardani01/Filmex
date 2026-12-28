@@ -23,9 +23,9 @@ class MovieRepository : BaseRepository() {
                 
                 val jsonData = executeRequest(url) { Request.Builder().url(it).build() }
                 
-                parseMovies(jsonData) .filter { entry ->
-                    entry.id > 0 && entry.type == "movie" && entry.title.isNotBlank() &&
-                        (genreId == 0 || entry.genres.any { it.id == genreId })
+                parseMovies(jsonData).filter { entry ->
+                    entry.type == "movie" &&
+                        com.filmex.app.catalogMatch(entry.id, entry.type, entry.title, genreId, entry.genres)
                 }.distinctBy { it.id }
             } catch (e: Exception) {
                 throw Exception("Error fetching movies: ${e.message}")
