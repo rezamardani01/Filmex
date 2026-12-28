@@ -677,36 +677,9 @@ fun SeriesDetailsContent(
         
         item { Metadata(series.toMovie()) }
 
-        item {
-            // Description
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(start = 16.dp, top = 16.dp, end = 16.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_description),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary
-                )
-            }
-        }
-        
-        item {
-            // Set layout direction to RTL for the description text
-            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-                ExpandableText(
-                    text = series.description,
-                    modifier = Modifier
-                        .padding(start = 16.dp, end = 16.dp)
-                        .fillMaxWidth()
-                )
-            }
-        }
-        
+        item { Story(series.description) }
+        series.trailer?.let { url -> item { InlinePreview(url) } }
+
         if (seasonsViewModel.seasons.isNotEmpty()) {
             item {
                 com.filmex.app.components.FilmexSectionHeader(
@@ -742,6 +715,7 @@ fun SeriesDetailsContent(
                 if (season.episodes.isEmpty()) item { com.filmex.app.components.FilmexEmptyState() }
                 items(season.episodes.size, key = { index -> "${season.id}:${season.episodes[index].id}:$index" }) { index ->
                     val episode = season.episodes[index]
+                    InlinePreview(episode.trailer)
                     EpisodeItem(
                         progress = progress[season.id to episode.id],
                         number = index + 1,

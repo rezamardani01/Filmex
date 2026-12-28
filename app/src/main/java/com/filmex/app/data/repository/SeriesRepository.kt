@@ -67,6 +67,7 @@ class SeriesRepository : BaseRepository() {
             year = seriesObj.optInt("year", 0),
             imdb = seriesObj.optDouble("imdb", 0.0),
             rating = seriesObj.optDouble("rating", 0.0),
+            trailer = seriesObj.videoPreview(),
             duration = seriesObj.optString("duration", null).takeIf { it != "null" && it != "N/A" },
             image = seriesObj.optString("image", ""),
             cover = seriesObj.optString("cover", ""),

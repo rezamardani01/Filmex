@@ -99,7 +99,7 @@ private fun openEntry(context: android.content.Context, nav: NavController, entr
     if (show || entry.type == "serie") {
         with(entry) {
             StorageUtils.saveSeriesToFile(context, Series(id, type, title, description, year, imdb,
-                rating, duration, image, cover, genres, country))
+                rating, duration, image, cover, genres, country, trailer))
         }
     } else StorageUtils.saveMovieToFile(context, entry)
     nav.navigate(if (show || entry.type == "serie") "single_series/${entry.id}" else "single_movie/${entry.id}")

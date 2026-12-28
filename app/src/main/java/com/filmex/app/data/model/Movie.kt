@@ -16,7 +16,8 @@ data class Movie(
     val cover: String,
     val genres: List<Genre>,
     val sources: List<Source>,
-    val country: List<Country>
+    val country: List<Country>,
+    val trailer: String? = null
 )
 
 @Serializable

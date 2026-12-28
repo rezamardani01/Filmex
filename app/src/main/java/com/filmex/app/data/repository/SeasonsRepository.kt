@@ -68,7 +68,8 @@ class SeasonsRepository : BaseRepository() {
                         id = episodeObj.optInt("id", 0),
                         title = episodeObj.optString("title", "Episode ${i + 1}"),
                         description = episodeObj.optString("description", ""),
-                        duration = episodeObj.optString("duration", null).takeIf { it != "null" },
+                        trailer = episodeObj.videoPreview(),
+            duration = episodeObj.optString("duration", null).takeIf { it != "null" },
                         image = episodeObj.optString("image", ""),
                         sources = try {
                             parseSources(episodeObj.getJSONArray("sources"))

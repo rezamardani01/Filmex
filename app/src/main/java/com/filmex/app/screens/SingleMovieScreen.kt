@@ -441,32 +441,9 @@ fun MovieDetailsContent(
         }
         Metadata(movie)
 
-        // Description
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(start = 16.dp, top = 16.dp, end = 16.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                text = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_description),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.primary
-            )
-        }
-        
-        // Set layout direction to RTL for the description text
-        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-            ExpandableText(
-                text = movie.description,
-                modifier = Modifier
-                    .padding(start = 16.dp, end = 16.dp)
-                    .fillMaxWidth()
-            )
-        }
-        
+        Story(movie.description)
+        InlinePreview(movie.trailer)
+
         // Sources/Quality options
         if (movie.sources.isNotEmpty()) {
             Text(

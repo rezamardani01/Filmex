@@ -73,6 +73,7 @@ object History {
     }
 
     fun save(context: Context, point: WatchPoint) {
+        if (point.id < 0) return
         if (point.completed) remove(context, point)
         else if (point.resumable) prefs(context).edit().putString(point.key, Json.encodeToString(point)).apply()
     }

@@ -15,7 +15,8 @@ data class Series(
     val image: String,
     val cover: String,
     val genres: List<Genre>,
-    val country: List<Country>
+    val country: List<Country>,
+    val trailer: String? = null
 ) {
     // Convert Series to Movie for compatibility with existing UI components
     fun toMovie(): Movie {
@@ -32,7 +33,7 @@ data class Series(
             cover = cover,
             genres = genres,
             sources = emptyList(), // Series don't have sources in this model
-            country = country
+            country = country, trailer = trailer
         )
     }
 }
@@ -51,7 +52,8 @@ data class Episode(
     val description: String,
     val duration: String?,
     val image: String,
-    val sources: List<Source>
+    val sources: List<Source>,
+    val trailer: String? = null
 )
 
 @Serializable

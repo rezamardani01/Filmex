@@ -68,6 +68,7 @@ class MovieRepository : BaseRepository() {
             year = movieObj.optInt("year", 0),
             imdb = movieObj.optDouble("imdb", 0.0),
             rating = movieObj.optDouble("rating", 0.0),
+            trailer = movieObj.videoPreview(),
             duration = movieObj.optString("duration", null).takeIf { it != "null" && it != "N/A" },
             image = movieObj.optString("image", ""),
             cover = movieObj.optString("cover", ""),

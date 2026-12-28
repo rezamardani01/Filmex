@@ -302,4 +302,10 @@
     <string name="dl_cancel">لغو و حذف</string>
     <string name="dl_queued">به دانلودها اضافه شد</string>
     <string name="score_label">امتیاز IMDb</string>
+    <string name="preview_play">پخش پیش‌نمایش</string>
+    <string name="preview_mute">قطع صدا</string>
+    <string name="preview_sound">وصل صدا</string>
+    <string name="preview_full">تمام‌صفحه</string>
+    <string name="preview_exit">بازگشت</string>
+    <string name="preview_error">پیش‌نمایش در دسترس نیست</string>
 </resources>
