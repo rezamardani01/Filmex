@@ -1,5 +1,7 @@
 package com.filmex.app.components
 
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -17,6 +19,7 @@ import com.filmex.app.data.model.Source
 @Composable
 fun DownloadOptionsDialog(
     source: Source,
+    title: String,
     onDismiss: () -> Unit,
     onCopyLink: () -> Unit,
     onDownloadWithBrowser: () -> Unit,
@@ -25,6 +28,9 @@ fun DownloadOptionsDialog(
     onOpenInMXPlayer: () -> Unit,
     onOpenInKMPlayer: () -> Unit
 ) {
+    val c = androidx.compose.ui.platform.LocalContext.current
+    val notifications = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) { }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = {
@@ -43,10 +49,20 @@ fun DownloadOptionsDialog(
         },
         confirmButton = {
             Column(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                // Download options
+                if (com.filmex.app.Transfers.supported(source.url)) {
+                    Button(onClick = {
+                        if (android.os.Build.VERSION.SDK_INT >= 33)
+                            notifications.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+                        com.filmex.app.Transfers.add(c, source.url, title + " • " + source.quality)
+                        android.widget.Toast.makeText(c, com.filmex.app.R.string.dl_queued, android.widget.Toast.LENGTH_SHORT).show()
+                        onDismiss()
+                    }, modifier = Modifier.fillMaxWidth()) {
+                        Text(androidx.compose.ui.res.stringResource(com.filmex.app.R.string.dl_add))
+                    }
+                }
                 Text(
                     text = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_download_options),
                     style = MaterialTheme.typography.titleMedium,

@@ -90,6 +90,7 @@ fun AppNavigation(
         composable(route = AppScreens.Search.route) {
             SearchScreen(viewModel = searchViewModel, navController = navController)
         }
+        composable("downloads") { com.filmex.app.screens.Downloads() }
         composable(route = AppScreens.Settings.route) {
             SettingsScreen(onThemeSettingsChanged, onFontSettingsChanged, navController) // Pass font settings callback
         }

@@ -167,6 +167,7 @@ fun MovieDetailsContent(
     // Source selection dialog
     if (showSourceDialog && selectedSource != null) {
         SourceOptionsDialog(
+            label = movie.title,
             source = selectedSource!!,
             onDismiss = { showSourceDialog = false },
             onDownload = { source ->
@@ -536,6 +537,7 @@ fun MovieDetailsContent(
 
 @Composable
 fun SourceOptionsDialog(
+    label: String,
     source: Source,
     onDismiss: () -> Unit,
     onDownload: (Source) -> Unit,
@@ -546,6 +548,7 @@ fun SourceOptionsDialog(
     
     if (showDownloadOptions) {
         DownloadOptionsDialog(
+            title = label,
             source = source,
             onDismiss = { showDownloadOptions = false },
             onCopyLink = { DownloadUtils.copyToClipboard(context, source.url) },

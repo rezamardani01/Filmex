@@ -93,6 +93,7 @@ fun SingleSeriesScreen(
     var selectedEpisode by remember { mutableStateOf<Episode?>(null) }
     var showSourceDialog by remember { mutableStateOf(false) }
     var showDownloadMenu by remember { mutableStateOf(false) }
+    var downloadTitle by remember { mutableStateOf("") }
     var downloadSources by remember { mutableStateOf<List<Source>>(emptyList()) }
     var selectedSeasonIndex by androidx.compose.runtime.saveable.rememberSaveable(seriesId) { mutableStateOf(0) }
     
@@ -135,6 +136,7 @@ fun SingleSeriesScreen(
     // Download menu
     if (showDownloadMenu && downloadSources.isNotEmpty()) {
         DownloadMenu(
+            label = downloadTitle,
             sources = downloadSources,
             onDismiss = { showDownloadMenu = false },
             onDownload = { source ->
@@ -166,6 +168,7 @@ fun SingleSeriesScreen(
                 }
             },
             onDownloadClick = { episode ->
+                    downloadTitle = series!!.title + " • " + episode.title
                 if (episode.sources.isNotEmpty()) {
                     if (episode.sources.size > 1) {
                         // Show download menu if there are multiple sources
@@ -224,6 +227,7 @@ fun SourceOptionsDialog(
     
     if (showDownloadOptions && selectedSource != null) {
         DownloadOptionsDialog(
+            title = episode.title,
             source = selectedSource!!,
             onDismiss = { showDownloadOptions = false },
             onCopyLink = { DownloadUtils.copyToClipboard(context, selectedSource!!.url) },
@@ -292,6 +296,7 @@ fun SourceOptionsDialog(
 
 @Composable
 fun DownloadMenu(
+    label: String,
     sources: List<Source>,
     onDismiss: () -> Unit,
     onDownload: (Source) -> Unit
@@ -310,6 +315,7 @@ fun DownloadMenu(
     
     if (showDownloadOptions && selectedSource != null) {
         DownloadOptionsDialog(
+            title = label,
             source = selectedSource!!,
             onDismiss = { 
                 showDownloadOptions = false

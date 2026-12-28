@@ -731,6 +731,12 @@ fun SettingsScreen(
             }
         }
 
+        item {
+            androidx.compose.material3.FilledTonalButton(
+                onClick = { navController?.navigate("downloads") { launchSingleTop = true } },
+                modifier = Modifier.fillMaxWidth()
+            ) { Text(androidx.compose.ui.res.stringResource(com.filmex.app.R.string.dl_title)) }
+        }
         item { Preferences(resetRevision) }
         // Episode Marks Cache Card
         item {

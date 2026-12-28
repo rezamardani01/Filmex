@@ -48,7 +48,7 @@ internal object Transfers {
         val p = prefs(c)
         val edit = p.edit()
         if (delete) p.all.keys.filter { it.startsWith(id) }.forEach { edit.remove(it) }
-        else edit.putInt("$id.state", R.string.dl_pause)
+        else edit.putString("$id.state", "pause")
         edit.apply()
         WorkManager.getInstance(c).cancelUniqueWork(id)
         if (delete) {
@@ -140,7 +140,7 @@ class FilmWorker(private val c: Context, params: WorkerParameters) : CoroutineWo
                 ensureActive()
                 if (e is java.io.IOException && runAttemptCount < 3) Result.retry()
                 else {
-                    if (p.contains(key) && !p.contains("$key.state")) p.edit().putInt("$key.state", reason).apply()
+                    if (p.contains(key) && !p.contains("$key.state")) p.edit().putString("$key.state", if (reason == R.string.dl_space) "space" else "error").apply()
                     Result.failure()
                 }
             }
