@@ -57,7 +57,7 @@ fun ExpandableText(
                 overflow = TextOverflow.Ellipsis,
                 onTextLayout = { textLayoutResult ->
                     // Check if text is truncated (more lines than maxLines)
-                    showReadMore = textLayoutResult.hasVisualOverflow
+                    if (!expanded) showReadMore = textLayoutResult.hasVisualOverflow
                 }
             )
             
@@ -65,7 +65,7 @@ fun ExpandableText(
             IconButton(
                 onClick = {
                     val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
-                    val clip = android.content.ClipData.newPlainText(androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_description), text)
+                    val clip = android.content.ClipData.newPlainText(context.getString(com.filmex.app.R.string.ui_description), text)
                     clipboard.setPrimaryClip(clip)
                     
                     // Show a toast to indicate success
