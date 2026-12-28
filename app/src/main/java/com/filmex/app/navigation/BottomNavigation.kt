@@ -41,7 +41,8 @@ fun FilmexBottomNavigation(navController: NavController) {
                     Column(Modifier.weight(1f).heightIn(min = 54.dp)
                         .selectable(active, role = Role.Tab) {
                             if (!active) {
-                                view.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY)
+                                if (view.context.getSharedPreferences("experience", 0).getBoolean("haptic", true))
+                                    view.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY)
                                 navController.navigate(screen.route) {
                                     popUpTo(AppScreens.Home.route) { saveState = true }
                                     launchSingleTop = true

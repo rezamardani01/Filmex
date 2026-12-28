@@ -177,7 +177,10 @@ fun SettingsScreen(
     }
     
     // Reset all settings to defaults
+    var resetRevision by remember { mutableStateOf(0) }
     fun resetToDefaults() {
+        context.getSharedPreferences("experience", 0).edit().clear().apply()
+        resetRevision++
         val defaultSettings = ThemeSettings()
         updateThemeSettings(defaultSettings)
         // Reset subtitle settings to default as well
@@ -791,6 +794,7 @@ fun SettingsScreen(
             }
         }
         
+        item { Preferences(resetRevision) }
         // Episode Marks Cache Card
         item {
             val focusRequester = remember { FocusRequester() }
