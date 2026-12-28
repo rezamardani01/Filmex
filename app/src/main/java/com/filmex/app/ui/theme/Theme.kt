@@ -168,61 +168,22 @@ fun FilmexTheme(
     // Load font family based on font settings
     val fontFamily = FontManager.loadFontFamily(context, fontSettings.fontType)
     
-    val colorScheme = when {
-        themeSettings.primaryColor != defaultPrimaryColor -> {
-            // Custom colors - using the same color for primary and secondary since we removed secondary color setting
-            if (darkTheme) {
-                darkColorScheme(
-                    primary = themeSettings.primaryColor,
-                    secondary = themeSettings.primaryColor,
-                    tertiary = Pink80,
-                    background = Color(0xFF121212),
-                    surface = Color(0xFF1E1E1E),
-                    surfaceVariant = Color(0xFF2D2D2D),
-                    onPrimary = Color.White,
-                    onSecondary = Color.White,
-                    onTertiary = Color.White,
-                    onBackground = Color.White,
-                    onSurface = Color.White,
-                    onSurfaceVariant = Color(0xFFE0E0E0)
-                )
-            } else {
-                lightColorScheme(
-                    primary = themeSettings.primaryColor,
-                    secondary = themeSettings.primaryColor,
-                    tertiary = Pink40,
-                    background = Color(0xFFFFFBFE),
-                    surface = Color(0xFFFFFBFE),
-                    surfaceVariant = Color(0xFFE7E0EC),
-                    onPrimary = Color.White,
-                    onSecondary = Color.White,
-                    onTertiary = Color.White,
-                    onBackground = Color(0xFF1C1B1F),
-                    onSurface = Color(0xFF1C1B1F),
-                    onSurfaceVariant = Color(0xFF49454F)
-                )
-            }
-        }
-        Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
-            val context = LocalContext.current
-            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-        }
-        darkTheme -> DarkColorScheme
-        else -> LightColorScheme
-    }
-    
-    val view = LocalView.current
-    if (!view.isInEditMode) {
-        SideEffect {
-            val window = (view.context as Activity).window
-            window.statusBarColor = colorScheme.primary.toArgb()
-            WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = darkTheme
-        }
-    }
-
-    MaterialTheme(
-        colorScheme = colorScheme,
-        typography = appTypography(fontFamily),
-        content = content
+    val accent = themeSettings.primaryColor
+    val colorScheme = if (darkTheme) darkColorScheme(
+        primary = accent, onPrimary = Color.Black, secondary = accent,
+        primaryContainer = Color(0xFFB91C1C), onPrimaryContainer = Color.White,
+        background = Color(0xFF0B0B0F), surface = Color(0xFF15151B),
+        surfaceContainer = Color(0xFF202028), surfaceVariant = Color(0xFF202028),
+        onBackground = Color(0xFFF5F5F5), onSurface = Color(0xFFF5F5F5),
+        onSurfaceVariant = Color(0xFFA1A1AA)
+    ) else lightColorScheme(
+        primary = if (accent == defaultPrimaryColor) Color(0xFFB91C1C) else accent,
+        secondary = accent
     )
+
+    androidx.compose.runtime.CompositionLocalProvider(
+        androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Rtl
+    ) {
+        MaterialTheme(colorScheme = colorScheme, typography = appTypography(fontFamily), content = content)
+    }
 }

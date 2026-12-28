@@ -1,13 +1,24 @@
 <resources>
     <string name="app_name">فیلمکس</string>
-    <string name="movies">Movies</string>
-    <string name="series">Series</string>
-    <string name="search">Search</string>
-    <string name="settings">Settings</string>
-    <string name="about">About</string>
-    <string name="movie_details">Movie Details</string>
-    <string name="series_details">Series Details</string>
-    <string name="video_player">Video Player</string>
-    <string name="favorites">Favorites</string>
-    <string name="country">Country</string>
+    <string name="movies">فیلم</string>
+    <string name="series">سریال</string>
+    <string name="search">جستجو</string>
+    <string name="settings">تنظیمات</string>
+    <string name="about">درباره</string>
+    <string name="movie_details">جزئیات فیلم</string>
+    <string name="series_details">جزئیات سریال</string>
+    <string name="video_player">پخش‌کننده</string>
+    <string name="favorites">علاقه‌ها</string>
+    <string name="country">کشور</string>
+    <string name="slogan">دنیای سینما، بدون مرز</string>
+    <string name="home">خانه</string>
+    <string name="details">مشاهده جزئیات</string>
+    <string name="browse">تماشا را شروع کن</string>
+    <string name="next_slide">بعدی</string>
+    <string name="skip_slide">رد کردن</string>
+    <string name="discover">فیلم و سریال را بر اساس ژانر و کشور پیدا کن</string>
+    <string name="save_watch">با نشان قلب، فهرست تماشای خودت را بساز</string>
+    <string name="retry_action">تلاش دوباره</string>
+    <string name="network_issue">اتصال به سرور برقرار نشد</string>
+    <string name="nothing_here">هنوز چیزی برای نمایش نیست</string>
 </resources>

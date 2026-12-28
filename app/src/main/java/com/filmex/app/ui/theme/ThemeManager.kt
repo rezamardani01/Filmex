@@ -22,7 +22,7 @@ class ThemeManager(private val context: Context) {
     }
     
     fun loadThemeSettings(): ThemeSettings {
-        val themeModeStr = prefs.getString("theme_mode", ThemeMode.SYSTEM.name) ?: ThemeMode.SYSTEM.name
+        val themeModeStr = prefs.getString("theme_mode", ThemeMode.DARK.name) ?: ThemeMode.DARK.name
         val themeMode = try {
             ThemeMode.valueOf(themeModeStr)
         } catch (e: IllegalArgumentException) {

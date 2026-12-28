@@ -42,7 +42,7 @@ import androidx.navigation.compose.rememberNavController
 import com.google.accompanist.systemuicontroller.rememberSystemUiController
 import com.filmex.app.navigation.AppNavigation
 import com.filmex.app.navigation.AppScreens
-import com.filmex.app.navigation.BottomNavigationBar
+import com.filmex.app.navigation.FilmexBottomNavigation
 import com.filmex.app.navigation.SidebarNavigation
 import com.filmex.app.ui.theme.FilmexTheme
 import com.filmex.app.ui.theme.ThemeManager
@@ -103,7 +103,7 @@ fun MainScreen(
     val context = androidx.compose.ui.platform.LocalContext.current
     val fontSettings = StorageUtils.loadFontSettings(context)
     val configuration = LocalConfiguration.current
-    val isTv = DeviceUtils.isTv(androidx.compose.ui.platform.LocalContext.current)
+    val isTv = configuration.screenWidthDp >= 840 || DeviceUtils.isTv(androidx.compose.ui.platform.LocalContext.current)
     
     val currentBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = currentBackStackEntry?.destination?.route
@@ -139,7 +139,7 @@ fun MainScreen(
             // Only show bottom bar if the current screen requires it and we're not on splash
             // and we're not on TV (TV uses sidebar instead)
             if (!isTv && currentScreen.showBottomBar && currentRoute != AppScreens.Splash.route) {
-                BottomNavigationBar(navController)
+                FilmexBottomNavigation(navController)
             }
         }
     ) { innerPadding ->
@@ -151,7 +151,7 @@ fun MainScreen(
                     .padding(innerPadding)
             ) {
                 // Sidebar navigation for TV
-                SidebarNavigation(navController)
+                if (currentScreen.showSidebar && currentRoute != "splash") SidebarNavigation(navController)
                 
                 // Main content area with padding to separate from sidebar
                 Box(

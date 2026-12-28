@@ -32,7 +32,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.NavGraph.Companion.findStartDestination
 
 @Composable
-fun BottomNavigationBar(navController: NavController) {
+fun FilmexBottomNavigation(navController: NavController) {
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
 
@@ -123,7 +123,7 @@ fun BottomNavigationBar(navController: NavController) {
                     unselectedIconColor = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant,
                     selectedTextColor = androidx.compose.material3.MaterialTheme.colorScheme.primary,
                     unselectedTextColor = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant,
-                    indicatorColor = Color.Transparent
+                    indicatorColor = androidx.compose.material3.MaterialTheme.colorScheme.primary.copy(alpha = 0.14f)
                 )
             )
         }
