@@ -109,7 +109,7 @@ object StorageUtils {
                         cover = favorite.cover,
                         genres = favorite.genres,
                         sources = favorite.sources, // Include sources from favorites
-                        country = favorite.country
+                        country = favorite.country, trailer = favorite.trailer, facts = favorite.facts
                     )
                     saveMovieToFile(context, movie)
                 }
@@ -127,7 +127,7 @@ object StorageUtils {
                         image = favorite.image,
                         cover = favorite.cover,
                         genres = favorite.genres,
-                        country = favorite.country
+                        country = favorite.country, trailer = favorite.trailer, facts = favorite.facts
                     )
                     saveSeriesToFile(context, series)
                 }

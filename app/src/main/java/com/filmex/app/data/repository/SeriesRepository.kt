@@ -76,6 +76,7 @@ class SeriesRepository : BaseRepository() {
             } catch (e: Exception) {
                 emptyList()
             },
+            facts = seriesObj.extraFacts(),
             country = try {
                 parseCountries(seriesObj.getJSONArray("country"))
             } catch (e: Exception) {

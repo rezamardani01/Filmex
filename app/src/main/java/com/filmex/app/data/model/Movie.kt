@@ -17,7 +17,8 @@ data class Movie(
     val genres: List<Genre>,
     val sources: List<Source>,
     val country: List<Country>,
-    val trailer: String? = null
+    val trailer: String? = null,
+    val facts: ExtraFacts = ExtraFacts()
 )
 
 @Serializable
@@ -39,4 +40,12 @@ data class Country(
     val id: Int,
     val title: String,
     val image: String
+)
+@Serializable
+data class ExtraFacts(
+    val language: String? = null,
+    val dubbed: Boolean? = null,
+    val subtitles: Boolean? = null,
+    val age: String? = null,
+    val release: String? = null
 )

@@ -82,6 +82,7 @@ class MovieRepository : BaseRepository() {
             } catch (e: Exception) {
                 emptyList()
             },
+            facts = movieObj.extraFacts(),
             country = try {
                 parseCountries(movieObj.getJSONArray("country"))
             } catch (e: Exception) {

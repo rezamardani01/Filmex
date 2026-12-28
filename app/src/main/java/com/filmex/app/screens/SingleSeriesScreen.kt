@@ -648,7 +648,7 @@ fun SeriesDetailsContent(
                                 image = series.image,
                                 cover = series.cover,
                                 genres = series.genres,
-                                country = series.country
+                                facts = series.facts, trailer = series.trailer, country = series.country
                             )
                             StorageUtils.saveFavorite(context, favoriteItem)
                             isFavorite = true

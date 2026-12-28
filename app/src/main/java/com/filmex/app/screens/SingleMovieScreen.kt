@@ -386,7 +386,7 @@ fun MovieDetailsContent(
                             image = movie.image,
                             cover = movie.cover,
                             genres = movie.genres,
-                            country = movie.country,
+                            facts = movie.facts, trailer = movie.trailer, country = movie.country,
                             sources = movie.sources // Include sources in favorites
                         )
                         StorageUtils.saveFavorite(context, favoriteItem)

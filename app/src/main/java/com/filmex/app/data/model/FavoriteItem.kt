@@ -16,5 +16,7 @@ data class FavoriteItem(
     val cover: String,
     val genres: List<Genre>,
     val country: List<Country>,
-    val sources: List<Source> = emptyList() // Add sources for movies
+    val sources: List<Source> = emptyList(),
+    val trailer: String? = null,
+    val facts: ExtraFacts = ExtraFacts()
 )

@@ -81,6 +81,8 @@ class SearchRepository : BaseRepository() {
             } catch (e: Exception) {
                 emptyList()
             },
+            trailer = posterObj.videoPreview(),
+            facts = posterObj.extraFacts(),
             country = try {
                 parseCountries(posterObj.getJSONArray("country"))
             } catch (e: Exception) {

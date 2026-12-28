@@ -97,6 +97,8 @@ class CountryPostersRepository : BaseRepository() {
             } catch (e: Exception) {
                 emptyList()
             },
+            trailer = posterObj.videoPreview(),
+            facts = posterObj.extraFacts(),
             country = try {
                 val countriesArray = posterObj.getJSONArray("country")
                 val countries = mutableListOf<com.filmex.app.data.model.Country>()

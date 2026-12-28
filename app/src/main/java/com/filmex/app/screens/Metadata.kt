@@ -38,7 +38,9 @@ import androidx.compose.ui.graphics.vector.ImageVector
 
 @Composable
 fun Metadata(entry: Movie, seasons: Int = 0) {
-    val facts = remember(entry, seasons) {
+    val yes = stringResource(R.string.fx_yes)
+    val no = stringResource(R.string.fx_no)
+    val facts = remember(entry, seasons, yes, no) {
         buildList<Triple<ImageVector, Int, String>> {
             fun fact(icon: ImageVector, label: Int, value: String?) {
                 value?.trim()?.takeUnless { it.isBlank() || it.lowercase() in listOf("null","unknown","n/a") }
@@ -51,6 +53,13 @@ fun Metadata(entry: Movie, seasons: Int = 0) {
             fact(Icons.Default.Movie, R.string.genres_list, entry.genres.joinToString("، ") { it.title })
             fact(Icons.Default.Hd, R.string.quality_label, entry.sources.map { it.quality }
                 .filter { it.isNotBlank() && it != "Unknown" }.distinct().joinToString(" • "))
+            with(entry.facts) {
+                fact(Icons.Default.Language, R.string.fx_language, language)
+                fact(Icons.Default.Mic, R.string.fx_dub, dubbed?.let { if (it) yes else no })
+                fact(Icons.Default.Subtitles, R.string.fx_sub, subtitles?.let { if (it) yes else no })
+                fact(Icons.Default.Badge, R.string.fx_age, age)
+                if (entry.type != "movie") fact(Icons.Default.Tv, R.string.fx_release, release)
+            }
             if (seasons > 0) fact(Icons.Default.Layers, R.string.fx_seasons, seasons.toString())
         }.chunked(2)
     }

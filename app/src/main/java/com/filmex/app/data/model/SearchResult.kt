@@ -21,7 +21,9 @@ data class Poster(
     val cover: String,
     val genres: List<Genre>,
     val sources: List<Source>,
-    val country: List<Country>
+    val country: List<Country>,
+    val trailer: String? = null,
+    val facts: ExtraFacts = ExtraFacts()
 ) {
     // Convert Poster to Movie for compatibility with existing UI components
     fun toMovie(): Movie {
@@ -38,7 +40,7 @@ data class Poster(
             cover = cover,
             genres = genres,
             sources = sources,
-            country = country
+            country = country, trailer = trailer, facts = facts
         )
     }
     
@@ -56,7 +58,7 @@ data class Poster(
             image = image,
             cover = cover,
             genres = genres,
-            country = country
+            country = country, trailer = trailer, facts = facts
         )
     }
     

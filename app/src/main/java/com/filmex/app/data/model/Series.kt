@@ -16,7 +16,8 @@ data class Series(
     val cover: String,
     val genres: List<Genre>,
     val country: List<Country>,
-    val trailer: String? = null
+    val trailer: String? = null,
+    val facts: ExtraFacts = ExtraFacts()
 ) {
     // Convert Series to Movie for compatibility with existing UI components
     fun toMovie(): Movie {
@@ -33,7 +34,7 @@ data class Series(
             cover = cover,
             genres = genres,
             sources = emptyList(), // Series don't have sources in this model
-            country = country, trailer = trailer
+            country = country, trailer = trailer, facts = facts
         )
     }
 }

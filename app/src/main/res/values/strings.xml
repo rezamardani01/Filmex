@@ -333,4 +333,11 @@
     <string name="fx_cache_desc">حافظهٔ تصاویر و جستجوها</string>
     <string name="fx_history_desc">ادامهٔ تماشا و نشان قسمت‌ها</string>
     <string name="fx_about_desc">نسخه، سازندگان و مجوزها</string>
+    <string name="fx_language">زبان</string>
+    <string name="fx_dub">دوبله</string>
+    <string name="fx_sub">زیرنویس</string>
+    <string name="fx_age">ردهٔ سنی</string>
+    <string name="fx_release">وضعیت انتشار</string>
+    <string name="fx_yes">دارد</string>
+    <string name="fx_no">ندارد</string>
 </resources>
