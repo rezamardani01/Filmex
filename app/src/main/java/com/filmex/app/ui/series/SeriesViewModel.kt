@@ -100,7 +100,7 @@ class SeriesViewModel : ViewModel() {
                 canLoadMore = filteredSeries.isNotEmpty()
                 
                 if (page == 0) {
-                    series = filteredSeries
+                    series = filteredSeries.distinctBy { it.id }
                 } else {
                     series = (series + filteredSeries).distinctBy { it.type to it.id }
                 }

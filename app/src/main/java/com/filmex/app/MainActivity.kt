@@ -137,6 +137,15 @@ fun MainScreen(
         )
     }
     
+    val app = androidx.compose.ui.platform.LocalContext.current.applicationContext
+    val saved by androidx.compose.runtime.produceState(emptySet<Pair<String, Int>>(), currentRoute) {
+        if (currentScreen.showBottomBar && currentRoute != "splash") {
+            value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                StorageUtils.loadAllFavorites(app).map { it.type to it.id }.toSet()
+            }
+        }
+    }
+    androidx.compose.runtime.CompositionLocalProvider(com.filmex.app.screens.LocalSaved provides saved) {
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         bottomBar = {
@@ -154,6 +163,7 @@ fun MainScreen(
                 AppNavigation(navController, onThemeSettingsChanged, onFontSettingsChanged)
             }
         }
+    }
     }
 }
 

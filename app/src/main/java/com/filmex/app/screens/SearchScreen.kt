@@ -252,7 +252,7 @@ fun PosterItem(
     poster: Poster,
     onClick: () -> Unit
 ) {
-    FilmexMovieCard(poster.toMovie(), onClick)
+    FilmexContentCard(poster.toMovie(), onClick = onClick)
 }
 @Composable
 fun FilmexSearchBar(viewModel: SearchViewModel) {

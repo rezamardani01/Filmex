@@ -1,3 +1,5 @@
+@file:OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+
 package com.filmex.app.screens
 
 import androidx.compose.animation.AnimatedVisibility
@@ -83,12 +85,6 @@ fun MoviesScreen(
     val genres = viewModel.genres
     val selectedGenreId = viewModel.selectedGenreId
     val selectedFilterType = viewModel.selectedFilterType
-
-    LaunchedEffect(Unit) {
-        if (movies.isEmpty()) {
-            viewModel.loadMovies()
-        }
-    }
 
     Column(modifier = Modifier.fillMaxSize()) {
         // Genre filter section
@@ -181,6 +177,9 @@ fun MovieGrid(
     val moviesList = movies
     val context = LocalContext.current
 
+    androidx.compose.material3.pulltorefresh.PullToRefreshBox(
+        isRefreshing = isLoading, onRefresh = onRefresh
+    ) {
     LazyVerticalGrid(
         columns = GridCells.Adaptive(if (DeviceUtils.isTv(LocalContext.current)) 170.dp else 136.dp),
         modifier = Modifier.fillMaxSize(),
@@ -188,7 +187,7 @@ fun MovieGrid(
         horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(12.dp),
         verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(12.dp)
     ) {
-        itemsIndexed(moviesList) { index, movie ->
+        itemsIndexed(moviesList, key = { _, item -> item.id }) { index, movie ->
             MovieItem(
                 movie = movie,
                 onClick = {
@@ -235,6 +234,7 @@ fun MovieGrid(
             Spacer(modifier = Modifier.height(8.dp))
         }
     }
+    }
 }
 
 @Composable
@@ -247,7 +247,7 @@ fun MovieItem(
     movie: Movie,
     onClick: () -> Unit
 ) {
-    FilmexMovieCard(movie, onClick)
+    FilmexContentCard(movie, onClick = onClick)
 }
 
 @Composable

@@ -6,6 +6,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -42,8 +43,12 @@ fun FilmexSectionHeader(title: String) {
 @Composable
 fun FilmexRatingBadge(score: Double) {
     if (score > 0 && score <= 10) Surface(color = Color.Black.copy(alpha = .84f), shape = Cinema.corner) {
-        Text(androidx.compose.ui.res.stringResource(com.filmex.app.R.string.imdb_badge, score.toString()), Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-            color = Cinema.gold, style = MaterialTheme.typography.labelMedium)
+        Row(Modifier.padding(horizontal = 7.dp, vertical = 3.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Default.Star, null, Modifier.size(13.dp), tint = Cinema.gold)
+            Spacer(Modifier.width(3.dp))
+            Text(stringResource(R.string.imdb_badge, score.toString()), color = Color.White,
+                style = MaterialTheme.typography.labelSmall)
+        }
     }
 }
 

@@ -215,4 +215,6 @@
     <string name="launch_slogan">دنیای بدون مرز فیلم و سریال</string>
     <string name="error_hint">اتصال اینترنت را بررسی کنید و دوباره امتحان کنید.</string>
     <string name="empty_hint">با انتخاب دسته‌ای دیگر، عنوان‌های بیشتری پیدا کنید.</string>
+    <string name="kind_movie">فیلم</string>
+    <string name="kind_series">سریال</string>
 </resources>

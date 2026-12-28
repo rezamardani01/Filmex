@@ -100,7 +100,7 @@ class MoviesViewModel : ViewModel() {
                 canLoadMore = filteredMovies.isNotEmpty()
                 
                 if (page == 0) {
-                    movies = filteredMovies
+                    movies = filteredMovies.distinctBy { it.id }
                 } else {
                     movies = (movies + filteredMovies).distinctBy { it.type to it.id }
                 }

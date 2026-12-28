@@ -33,27 +33,6 @@ import com.filmex.app.ui.series.SeriesViewModel
 import com.filmex.app.utils.DeviceUtils
 
 @Composable
-fun FilmexMovieCard(movie: Movie, onClick: () -> Unit) {
-    var focus by remember { mutableStateOf(false) }
-    val border by animateColorAsState(if (focus) Color.White else Color.Transparent, label = "focus")
-    Card(Modifier.fillMaxWidth().border(3.dp, border, Cinema.corner)
-        .onFocusChanged { focus = it.isFocused }.clickable(onClick = onClick), shape = Cinema.corner) {
-        Box {
-            AsyncImage(movie.image, null, Modifier.fillMaxWidth().aspectRatio(2f / 3),
-                error = painterResource(R.drawable.poster_stub), contentScale = ContentScale.Crop)
-            Box(Modifier.padding(6.dp)) { FilmexRatingBadge(movie.imdb) }
-        }
-        Column(Modifier.padding(Cinema.gap)) {
-            Text(movie.title, maxLines = 2, minLines = 2, overflow = TextOverflow.Ellipsis,
-                style = MaterialTheme.typography.titleSmall)
-            Text(listOfNotNull(movie.year.takeIf { it > 0 }?.let { com.filmex.app.utils.LanguageUtils.digits(it.toString()) },
-                movie.sources.firstOrNull()?.quality?.takeIf { it.isNotBlank() }).joinToString("  •  "),
-                maxLines = 1, style = MaterialTheme.typography.bodySmall)
-        }
-    }
-}
-
-@Composable
 fun HomeScreen(films: MoviesViewModel, shows: SeriesViewModel, nav: NavController, countries: List<com.filmex.app.data.model.Country>) {
     val context = LocalContext.current
     val movies = films.movies
@@ -74,7 +53,7 @@ fun HomeScreen(films: MoviesViewModel, shows: SeriesViewModel, nav: NavControlle
             StorageUtils.loadAllFavorites(context)
         }
     }
-    val posterWidth = if (DeviceUtils.isTv(context)) 178.dp else 142.dp
+    val posterWidth = if (DeviceUtils.isTv(context)) Cinema.tvPoster else Cinema.poster
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
         item {
             FilmexTopBar { nav.navigate("search") }
@@ -151,7 +130,7 @@ fun HomeScreen(films: MoviesViewModel, shows: SeriesViewModel, nav: NavControlle
                 LazyRow(contentPadding = PaddingValues(horizontal = Cinema.gutter), horizontalArrangement = Arrangement.spacedBy(Cinema.gap)) {
                     items(list.take(20)) { m ->
                         Box(Modifier.width(posterWidth)) {
-                            FilmexMovieCard(m) {
+                            FilmexContentCard(m, compact = true) {
                                 open(m, title == R.string.series)
                             }
                         }
