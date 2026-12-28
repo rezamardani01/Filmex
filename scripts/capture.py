@@ -1,4 +1,4 @@
-"""Capture the installed app on a fresh 1080 x 2340 CI emulator."""
+"""Capture the installed app on a fresh CI emulator."""
 import re
 import subprocess
 import struct
@@ -6,7 +6,7 @@ import time
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-OUT = Path("docs/screenshots")
+OUT = Path("build/screenshots")
 OUT.mkdir(parents=True, exist_ok=True)
 APP = "com.filmex.app"
 
@@ -40,8 +40,8 @@ def tap(box):
     time.sleep(2)
 
 
-def capture(name):
-    time.sleep(2)
+def capture(name, delay=2):
+    time.sleep(delay)
     window = shell("dumpsys", "window", "windows")
     if not any(APP in line and "mCurrentFocus" in line for line in window.splitlines()):
         if APP not in shell("dumpsys", "activity", "top"):
@@ -52,10 +52,10 @@ def capture(name):
     print(name, len(png), flush=True)
 
 
-def launch():
+def launch(delay=6):
     shell("am", "force-stop", APP)
     shell("am", "start", "-W", "-n", APP + "/.MainActivity")
-    time.sleep(5)
+    time.sleep(delay)
 
 
 def details():
@@ -79,42 +79,109 @@ def details():
                     tap(source)
             time.sleep(4)
             if "VideoPlayerActivity" in shell("dumpsys", "activity", "top"):
-                shell("input", "tap", 950, 330)
-                capture("player")
-                time.sleep(20)
+                w, h = struct.unpack(">II", adb("exec-out", "screencap", "-p")[16:24])
+                capture("player", .2)
+                for name, x in [("volume", .78), ("brightness", .22)]:
+                    shell("input", "swipe", int(w*x), int(h*.60), int(w*x), int(h*.30), 520)
+                    capture(name, .16)
+                time.sleep(10)
                 shell("input", "keyevent", 127)
+                capture("player-paused", .6)
                 shell("input", "tap", 950, 330)
-                capture("player-paused")
+                capture("controls", .6)
+                shell("input", "keyevent", 4)
+                time.sleep(2)
             break
         shell("input", "swipe", 550, 1700, 550, 850, 500)
         time.sleep(1)
     launch()
 
 
-launch()
+def scroll(distance=800):
+    shell("input", "swipe", 514, 1450, 514, 1450 - distance, 680)
+    time.sleep(1)
+
+
+def inspect_series():
+    shell("input", "tap", int(WIDTH*.72), int(HEIGHT*.31))
+    time.sleep(6)
+    capture("series-details")
+    scroll(735)
+    capture("seasons")
+    scroll(680)
+    capture("episodes")
+    shell("input", "keyevent", 4)
+    time.sleep(2)
+
+
+def inspect_search():
+    shell("input", "tap", 500, 140)
+    shell("input", "text", "Love")
+    time.sleep(5)
+    if "mInputShown=true" in shell("dumpsys", "input_method"):
+        shell("input", "keyevent", 4)
+    capture("results")
+    filters = next((b for t, b in ui() if t and t.startswith("فیلترها")), None)
+    if filters:
+        tap(filters)
+        capture("filters")
+
+
+launch(1.0)
+capture("splash", 0)
+time.sleep(9)
 WIDTH, HEIGHT = struct.unpack(">II", adb("exec-out", "screencap", "-p")[16:24])
 print("Display", WIDTH, HEIGHT, flush=True)
-skip = find("رد کردن", 5)
-if skip:
-    capture("welcome")
-    tap(skip)
-time.sleep(12)
 capture("home")
 try:
     details()
 except Exception as error:
     print("Details unavailable", type(error).__name__)
     launch()
-for name, label, slot in [("movies", "فیلم", 4), ("series", "سریال", 3),
+time.sleep(4)
+scroll(722)
+capture("genres")
+scroll(414)
+capture("countries")
+if find("ادامهٔ تماشا", 1):
+    capture("continue")
+scroll(610)
+capture("collections")
+more = find("مشاهده همه", 1)
+if more:
+    tap(more)
+    capture("collection")
+    shell("input", "keyevent", 4)
+    time.sleep(2)
+
+for name, label, slot in [("movies", "فیلم‌ها", 4), ("series", "سریال‌ها", 3),
                           ("favorites", "علاقه‌ها", 1), ("settings", "تنظیمات", 0),
                           ("search", "جستجو", 2)]:
-    tab = find(label, attempts=1, bottom=True)
-    if tab:
-        tap(tab)
-    else:
-        shell("input", "tap", round(WIDTH * (slot + .5) / 6), HEIGHT - 113)
-        time.sleep(2)
-    if name == "search" and "mInputShown=true" in shell("dumpsys", "input_method"):
-        shell("input", "keyevent", 4)
-    time.sleep(4)
-    capture(name)
+    try:
+        tab = find(label, attempts=1, bottom=True)
+        if tab:
+            tap(tab)
+        else:
+            shell("input", "tap", round(WIDTH * (slot + .5) / 6), HEIGHT - 113)
+            time.sleep(2)
+        if name == "search" and "mInputShown=true" in shell("dumpsys", "input_method"):
+            shell("input", "keyevent", 4)
+        time.sleep(4)
+        capture(name)
+        if name == "series":
+            inspect_series()
+        if name == "settings":
+            for _ in range(3):
+                about = find("دربارهٔ فیلمکس", 1)
+                if about:
+                    tap(about)
+                    capture("about")
+                    shell("input", "keyevent", 4)
+                    time.sleep(2)
+                    break
+                scroll(595)
+        if name == "search":
+            inspect_search()
+    except Exception as error:
+        print(name, type(error).__name__, flush=True)
+        launch()
