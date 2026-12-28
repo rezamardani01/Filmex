@@ -33,14 +33,8 @@
     <string name="retry_playback">خطای پخش • تلاش دوباره</string>
     <string name="ui_back">بازگشت</string>
     <string name="ui_app_logo">نشان فیلمکس</string>
-    <string name="ui_developed_by_hossein_pira">توسعه‌دهندهٔ نسخهٔ اصلی • حسین پیرا</string>
-    <string name="ui_connect_with_us">مخزن فیلمکس و ارتباط با سازندهٔ اصلی</string>
     <string name="ui_github_repository">پروژهٔ فیلمکس در گیت‌هاب</string>
-    <string name="ui_telegram_channel">کانال تلگرام</string>
-    <string name="ui_developer_telegram">تلگرام سازندهٔ اصلی</string>
     <string name="ui_developer_email">ایمیل سازندهٔ اصلی</string>
-    <string name="ui_support_us">حمایت از سازندهٔ اصلی</string>
-    <string name="ui_if_you_find_filmex_useful_consider_supporting_the_development_with_a_donation">نشانی‌های زیر متعلق به توسعه‌دهندهٔ نسخهٔ اصلی هستند.</string>
     <string name="ui_open_link">باز کردن پیوند</string>
     <string name="ui_copy_address">کپی نشانی</string>
     <string name="ui_filter">فیلتر</string>
@@ -272,4 +266,15 @@
     <string name="confirm_clear">داده‌های انتخاب‌شده از این دستگاه حذف شوند؟</string>
     <string name="done_clear">داده‌ها پاک شدند</string>
     <string name="speed_value">%1$s برابر</string>
+    <string name="official_dev">رضا مردانی  •  Reza Mardani</string>
+    <string name="official_owner">مالک و توسعه‌دهندهٔ فیلمکس</string>
+    <string name="dev_mail">mardanireza58@gmail.com</string>
+    <string name="profile_label">پروفایل GitHub • rezamardani01</string>
+    <string name="report_bug">گزارش مشکل</string>
+    <string name="suggest">پیشنهاد قابلیت</string>
+    <string name="no_release">هنوز نسخهٔ عمومی منتشر نشده است.</string>
+    <string name="about_intro">مرور فیلم و سریال، ساخت فهرست شخصی و ادامهٔ تماشا در یک برنامهٔ فارسی.</string>
+    <string name="open_licenses">مجوزهای متن‌باز</string>
+    <string name="release_open">مشاهدهٔ نسخهٔ جدید</string>
+    <string name="release_unknown">نسخهٔ منتشرشده را در گیت‌هاب ببینید.</string>
 </resources>

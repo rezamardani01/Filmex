@@ -98,13 +98,6 @@ import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.json.Json
 import java.net.URL
 
-@Serializable
-data class GitHubRelease(
-    val tag_name: String,
-    val name: String,
-    val html_url: String
-)
-
 @Composable
 fun SettingsScreen(
     onThemeSettingsChanged: (ThemeSettings) -> Unit = {},
@@ -123,7 +116,7 @@ fun SettingsScreen(
     var latestVersionUrl by remember { mutableStateOf("") }
     var isCheckingUpdate by remember { mutableStateOf(false) }
     var watchedEpisodesCacheSize by remember { mutableStateOf(0L) }
-    
+
     // Focus requesters for handling TV remote navigation
     val focusRequester = remember { FocusRequester() }
     val themeCardFocusRequester = remember { FocusRequester() }
@@ -131,10 +124,8 @@ fun SettingsScreen(
     val aboutCardFocusRequester = remember { FocusRequester() }
     val updateCardFocusRequester = remember { FocusRequester() }
     val resetCardFocusRequester = remember { FocusRequester() }
-    
-    // Configure JSON to ignore unknown keys
-    val json = Json { ignoreUnknownKeys = true }
-    
+
+
     // Load watched episodes cache size when screen is shown
     androidx.compose.runtime.LaunchedEffect(Unit) {
         watchedEpisodesCacheSize = try {
@@ -149,33 +140,33 @@ fun SettingsScreen(
             0L
         }
     }
-    
+
     // Update parent when settings change
     fun updateThemeSettings(newSettings: ThemeSettings) {
         themeSettings = newSettings
         onThemeSettingsChanged(newSettings)
         themeManager.saveThemeSettings(newSettings)
     }
-    
+
     // Update subtitle settings
     fun updateSubtitleSettings(newSettings: SubtitleSettings) {
         subtitleSettings = newSettings
         StorageUtils.saveSubtitleSettings(context, newSettings)
     }
-    
+
     // Update video player settings
     fun updateVideoPlayerSettings(newSettings: VideoPlayerSettings) {
         videoPlayerSettings = newSettings
         StorageUtils.saveVideoPlayerSettings(context, newSettings)
     }
-    
+
     // Update font settings
     fun updateFontSettings(newSettings: FontSettings) {
         fontSettings = newSettings
         StorageUtils.saveFontSettings(context, newSettings)
         onFontSettingsChanged(newSettings) // Add this line to notify parent
     }
-    
+
     // Reset all settings to defaults
     var resetRevision by remember { mutableStateOf(0) }
     fun resetToDefaults() {
@@ -193,7 +184,7 @@ fun SettingsScreen(
         val defaultFontSettings = FontSettings.DEFAULT
         updateFontSettings(defaultFontSettings)
     }
-    
+
     // Calculate watched episodes cache size
     fun calculateWatchedEpisodesCacheSize(): Long {
         return try {
@@ -208,7 +199,7 @@ fun SettingsScreen(
             0L
         }
     }
-    
+
     // Clear all watched episodes
     fun clearWatchedEpisodes() {
         try {
@@ -220,92 +211,38 @@ fun SettingsScreen(
             Toast.makeText(context, context.getString(com.filmex.app.R.string.message_error_clearing_cache), Toast.LENGTH_SHORT).show()
         }
     }
-    
-    // Compare version strings
-    fun isVersionNewer(currentVersion: String, latestVersion: String): Boolean {
-        try {
-            // Remove 'v' prefix if present
-            val current = currentVersion.removePrefix("v")
-            val latest = latestVersion.removePrefix("v")
-            
-            // Split version numbers
-            val currentParts = current.split(".").map { it.toIntOrNull() ?: 0 }
-            val latestParts = latest.split(".").map { it.toIntOrNull() ?: 0 }
-            
-            // Compare each part
-            for (i in 0 until maxOf(currentParts.size, latestParts.size)) {
-                val currentPart = if (i < currentParts.size) currentParts[i] else 0
-                val latestPart = if (i < latestParts.size) latestParts[i] else 0
-                
-                if (latestPart > currentPart) return true
-                if (latestPart < currentPart) return false
-            }
-            
-            return false // Versions are equal
-        } catch (e: Exception) {
-            Log.e("SettingsScreen", "Error comparing versions", e)
-            return false
-        }
-    }
-    
-    // Check for updates
+
+    val updateScope = androidx.compose.runtime.rememberCoroutineScope()
     fun checkForUpdates() {
+        if (isCheckingUpdate) return
         isCheckingUpdate = true
-        CoroutineScope(Dispatchers.IO).launch {
-            try {
-                val url = URL("https://api.github.com/repos/rezamardani01/Filmex/releases")
-                val connection = url.openConnection()
-                connection.setRequestProperty("User-Agent", "Filmex-App")
-                val response = connection.getInputStream().bufferedReader().use { it.readText() }
-                
-                val releases = json.decodeFromString<List<GitHubRelease>>(response)
-                if (releases.isNotEmpty()) {
-                    val latestRelease = releases.first()
-                    val latestVersion = latestRelease.tag_name
-                    val currentVersion = "v${BuildConfig.VERSION_NAME}"
-                    
-                    withContext(Dispatchers.Main) {
-                        isCheckingUpdate = false
-                        if (isVersionNewer(currentVersion, latestVersion)) {
-                            latestVersionUrl = latestRelease.html_url
-                            showUpdateDialog = true
-                        } else {
-                            Toast.makeText(context, context.getString(com.filmex.app.R.string.message_app_is_up_to_date), Toast.LENGTH_SHORT).show()
-                        }
-                    }
-                } else {
-                    withContext(Dispatchers.Main) {
-                        isCheckingUpdate = false
-                        Toast.makeText(context, context.getString(com.filmex.app.R.string.message_unable_to_check_for_updates), Toast.LENGTH_SHORT).show()
-                    }
-                }
-            } catch (e: Exception) {
-                Log.e("SettingsScreen", context.getString(com.filmex.app.R.string.message_error_checking_for_updates), e)
-                withContext(Dispatchers.Main) {
-                    isCheckingUpdate = false
-                    Toast.makeText(context, context.getString(com.filmex.app.R.string.message_error_checking_for_updates), Toast.LENGTH_SHORT).show()
-                }
-            }
+        updateScope.launch {
+            val result = checkRelease()
+            isCheckingUpdate = false
+            if (result == R.string.release_open || result == R.string.release_unknown) {
+                latestVersionUrl = "https://github.com/rezamardani01/Filmex/releases/latest"
+                showUpdateDialog = true
+            } else Toast.makeText(context, result, Toast.LENGTH_LONG).show()
         }
     }
-    
+
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
-            .padding(16.dp)
+            .padding(11.dp)
             .focusRequester(focusRequester)
             .focusable(),
     ) {
         item {
             AnimatedVisibility(
                 visible = true,
-                enter = fadeIn(animationSpec = tween(300)) + slideInVertically(animationSpec = tween(300)),
-                exit = fadeOut(animationSpec = tween(300)) + slideOutVertically(animationSpec = tween(300))
+                enter = fadeIn(animationSpec = tween(200)) + slideInVertically(animationSpec = tween(200)),
+                exit = fadeOut(animationSpec = tween(200)) + slideOutVertically(animationSpec = tween(200))
             ) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(bottom = 16.dp),
+                        .padding(bottom = 8.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
@@ -313,7 +250,7 @@ fun SettingsScreen(
                         style = MaterialTheme.typography.headlineMedium,
                         modifier = Modifier.weight(1f)
                     )
-                    
+
                     // Add like icon button that navigates to favorites
                     navController?.let {
                         IconButton(
@@ -333,19 +270,19 @@ fun SettingsScreen(
                 }
             }
         }
-        
+
         item {
             androidx.compose.material3.Surface(
-                modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp),
+                modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
                 shape = com.filmex.app.components.Cinema.corner,
                 color = MaterialTheme.colorScheme.surfaceVariant
             ) {
                 Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
                     androidx.compose.foundation.Image(
-                        androidx.compose.ui.res.painterResource(R.drawable.splash_logo), null, Modifier.size(60.dp)
+                        androidx.compose.ui.res.painterResource(R.drawable.splash_logo), null, Modifier.size(40.dp)
                     )
                     Column {
-                        Text(stringResource(R.string.wordmark), style = MaterialTheme.typography.titleLarge)
+                        Text(stringResource(R.string.wordmark), style = MaterialTheme.typography.titleMedium)
                         Text(stringResource(R.string.customize), style = MaterialTheme.typography.bodySmall)
                     }
                 }
@@ -355,11 +292,11 @@ fun SettingsScreen(
         item {
             var isExpanded by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
             val focusRequester = remember { FocusRequester() }
-            
+
             AnimatedVisibility(
                 visible = true,
-                enter = fadeIn(animationSpec = tween(400)) + slideInVertically(animationSpec = tween(400, delayMillis = 100)),
-                exit = fadeOut(animationSpec = tween(400)) + slideOutVertically(animationSpec = tween(400))
+                enter = fadeIn(animationSpec = tween(200)) + slideInVertically(animationSpec = tween(200)),
+                exit = fadeOut(animationSpec = tween(200)) + slideOutVertically(animationSpec = tween(200))
             ) {
                 Card(
                     modifier = Modifier
@@ -381,7 +318,7 @@ fun SettingsScreen(
                         },
                     elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
                 ) {
-                    Column(modifier = Modifier.padding(16.dp)) {
+                    Column(modifier = Modifier.padding(11.dp)) {
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -392,11 +329,11 @@ fun SettingsScreen(
                                 imageVector = Icons.Default.FormatColorFill,
                                 contentDescription = null,
                                 tint = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.size(24.dp)
+                                modifier = Modifier.size(20.dp)
                             )
                             Text(
                                 text = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_theme_settings),
-                                style = MaterialTheme.typography.titleLarge,
+                                style = MaterialTheme.typography.titleMedium,
                                 modifier = Modifier
                                     .padding(start = 8.dp)
                                     .weight(1f)
@@ -407,7 +344,7 @@ fun SettingsScreen(
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
-                        
+
                         AnimatedVisibility(visible = isExpanded) {
                             Column(modifier = Modifier.fillMaxWidth()) {
                                 // Theme Mode Section
@@ -416,7 +353,7 @@ fun SettingsScreen(
                                     style = MaterialTheme.typography.titleMedium,
                                     modifier = Modifier.padding(bottom = 8.dp)
                                 )
-                                
+
                                 ThemeModeOption(
                                     mode = ThemeMode.LIGHT,
                                     label = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_light),
@@ -426,7 +363,7 @@ fun SettingsScreen(
                                         updateThemeSettings(newSettings)
                                     }
                                 )
-                                
+
                                 ThemeModeOption(
                                     mode = ThemeMode.DARK,
                                     label = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_dark),
@@ -436,7 +373,7 @@ fun SettingsScreen(
                                         updateThemeSettings(newSettings)
                                     }
                                 )
-                                
+
                                 ThemeModeOption(
                                     mode = ThemeMode.SYSTEM,
                                     label = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_system_default),
@@ -446,16 +383,16 @@ fun SettingsScreen(
                                         updateThemeSettings(newSettings)
                                     }
                                 )
-                                
-                                Spacer(modifier = Modifier.height(16.dp))
-                                
+
+                                Spacer(modifier = Modifier.height(6.dp))
+
                                 // Primary Color Section
                                 Text(
                                     text = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_primary_color),
                                     style = MaterialTheme.typography.titleMedium,
                                     modifier = Modifier.padding(bottom = 12.dp)
                                 )
-                                
+
                                 // Display color options in rows of 4
                                 for (rowColors in colorOptions.chunked(4)) {
                                     Row(
@@ -482,7 +419,7 @@ fun SettingsScreen(
                                         }
                                     }
                                 }
-                                
+
                                 // Add default color option
                                 Row(
                                     modifier = Modifier
@@ -509,26 +446,26 @@ fun SettingsScreen(
                 }
             }
         }
-        
+
         item {
             AnimatedVisibility(
                 visible = true,
-                enter = fadeIn(animationSpec = tween(500)) + slideInVertically(animationSpec = tween(500, delayMillis = 200)),
-                exit = fadeOut(animationSpec = tween(500)) + slideOutVertically(animationSpec = tween(500))
+                enter = fadeIn(animationSpec = tween(200)) + slideInVertically(animationSpec = tween(200)),
+                exit = fadeOut(animationSpec = tween(200)) + slideOutVertically(animationSpec = tween(200))
             ) {
-                Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(6.dp))
             }
         }
-        
+
         // Video Player Settings Card
         item {
             var isExpanded by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
             val focusRequester = remember { FocusRequester() }
-            
+
             AnimatedVisibility(
                 visible = true,
-                enter = fadeIn(animationSpec = tween(600)) + slideInVertically(animationSpec = tween(600, delayMillis = 300)),
-                exit = fadeOut(animationSpec = tween(600)) + slideOutVertically(animationSpec = tween(600))
+                enter = fadeIn(animationSpec = tween(200)) + slideInVertically(animationSpec = tween(200)),
+                exit = fadeOut(animationSpec = tween(200)) + slideOutVertically(animationSpec = tween(200))
             ) {
                 Card(
                     modifier = Modifier
@@ -551,7 +488,7 @@ fun SettingsScreen(
                         },
                     elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
                 ) {
-                    Column(modifier = Modifier.padding(16.dp)) {
+                    Column(modifier = Modifier.padding(11.dp)) {
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -562,11 +499,11 @@ fun SettingsScreen(
                                 imageVector = Icons.Default.TextFields,
                                 contentDescription = null,
                                 tint = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.size(24.dp)
+                                modifier = Modifier.size(20.dp)
                             )
                             Text(
                                 text = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_video_player_settings),
-                                style = MaterialTheme.typography.titleLarge,
+                                style = MaterialTheme.typography.titleMedium,
                                 modifier = Modifier
                                     .padding(start = 8.dp)
                                     .weight(1f)
@@ -577,7 +514,7 @@ fun SettingsScreen(
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
-                        
+
                         AnimatedVisibility(visible = isExpanded) {
                             Column(modifier = Modifier.fillMaxWidth()) {
                                 Text(
@@ -585,7 +522,7 @@ fun SettingsScreen(
                                     style = MaterialTheme.typography.bodyLarge,
                                     modifier = Modifier.padding(bottom = 8.dp)
                                 )
-                                
+
                                 Slider(
                                     value = videoPlayerSettings.seekTimeSeconds.toFloat(),
                                     onValueChange = { seconds ->
@@ -612,16 +549,16 @@ fun SettingsScreen(
                                             }
                                         }
                                 )
-                                
-                                Spacer(modifier = Modifier.height(16.dp))
-                                
+
+                                Spacer(modifier = Modifier.height(6.dp))
+
                                 // Subtitle Settings Section
                                 Text(
                                     text = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_subtitle_settings),
                                     style = MaterialTheme.typography.titleMedium,
                                     modifier = Modifier.padding(bottom = 12.dp)
                                 )
-                                
+
                                 // Text color setting
                                 SubtitleColorSetting(
                                     title = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_text_color),
@@ -631,9 +568,9 @@ fun SettingsScreen(
                                     },
                                     defaultColor = Color.Yellow
                                 )
-                                
-                                Spacer(modifier = Modifier.height(12.dp))
-                                
+
+                                Spacer(modifier = Modifier.height(7.dp))
+
                                 // Border color setting (Background)
                                 SubtitleColorSetting(
                                     title = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_background_color),
@@ -644,16 +581,16 @@ fun SettingsScreen(
                                     noColorOption = true,
                                     glassBackgroundOption = true
                                 )
-                                
-                                Spacer(modifier = Modifier.height(12.dp))
-                                
+
+                                Spacer(modifier = Modifier.height(7.dp))
+
                                 // Text size setting
                                 Text(
                                     text = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.text_scale, com.filmex.app.utils.LanguageUtils.digits(subtitleSettings.textSize.toInt().toString())),
                                     style = MaterialTheme.typography.bodyLarge,
                                     modifier = Modifier.padding(bottom = 8.dp)
                                 )
-                                
+
                                 Slider(
                                     value = subtitleSettings.textSize,
                                     onValueChange = { size ->
@@ -685,26 +622,26 @@ fun SettingsScreen(
                 }
             }
         }
-        
+
         item {
             AnimatedVisibility(
                 visible = true,
-                enter = fadeIn(animationSpec = tween(700)) + slideInVertically(animationSpec = tween(700, delayMillis = 400)),
-                exit = fadeOut(animationSpec = tween(700)) + slideOutVertically(animationSpec = tween(700))
+                enter = fadeIn(animationSpec = tween(200)) + slideInVertically(animationSpec = tween(200)),
+                exit = fadeOut(animationSpec = tween(200)) + slideOutVertically(animationSpec = tween(200))
             ) {
-                Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(6.dp))
             }
         }
-        
+
         // Font Settings Card
         item {
             var isExpanded by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
             val focusRequester = remember { FocusRequester() }
-            
+
             AnimatedVisibility(
                 visible = true,
-                enter = fadeIn(animationSpec = tween(800)) + slideInVertically(animationSpec = tween(800, delayMillis = 600)),
-                exit = fadeOut(animationSpec = tween(800)) + slideOutVertically(animationSpec = tween(800))
+                enter = fadeIn(animationSpec = tween(200)) + slideInVertically(animationSpec = tween(200)),
+                exit = fadeOut(animationSpec = tween(200)) + slideOutVertically(animationSpec = tween(200))
             ) {
                 Card(
                     modifier = Modifier
@@ -723,7 +660,7 @@ fun SettingsScreen(
                         },
                     elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
                 ) {
-                    Column(modifier = Modifier.padding(16.dp)) {
+                    Column(modifier = Modifier.padding(11.dp)) {
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -734,11 +671,11 @@ fun SettingsScreen(
                                 imageVector = Icons.Default.TextFields,
                                 contentDescription = null,
                                 tint = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.size(24.dp)
+                                modifier = Modifier.size(20.dp)
                             )
                             Text(
                                 text = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_font_settings),
-                                style = MaterialTheme.typography.titleLarge,
+                                style = MaterialTheme.typography.titleMedium,
                                 modifier = Modifier
                                     .padding(start = 8.dp)
                                     .weight(1f)
@@ -749,7 +686,7 @@ fun SettingsScreen(
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
-                        
+
                         AnimatedVisibility(visible = isExpanded) {
                             Column(modifier = Modifier.fillMaxWidth()) {
                                 Text(
@@ -757,7 +694,7 @@ fun SettingsScreen(
                                     style = MaterialTheme.typography.titleMedium,
                                     modifier = Modifier.padding(bottom = 12.dp)
                                 )
-                                
+
                                 FontOption(
                                     fontType = FontType.DEFAULT,
                                     label = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_system_default),
@@ -767,7 +704,7 @@ fun SettingsScreen(
                                         updateFontSettings(newSettings)
                                     }
                                 )
-                                
+
                                 FontOption(
                                     fontType = FontType.VAZIRMATN,
                                     label = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_vazirmatn),
@@ -783,26 +720,26 @@ fun SettingsScreen(
                 }
             }
         }
-        
+
         item {
             AnimatedVisibility(
                 visible = true,
-                enter = fadeIn(animationSpec = tween(900)) + slideInVertically(animationSpec = tween(900, delayMillis = 700)),
-                exit = fadeOut(animationSpec = tween(900)) + slideOutVertically(animationSpec = tween(900))
+                enter = fadeIn(animationSpec = tween(200)) + slideInVertically(animationSpec = tween(200)),
+                exit = fadeOut(animationSpec = tween(200)) + slideOutVertically(animationSpec = tween(200))
             ) {
-                Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(6.dp))
             }
         }
-        
+
         item { Preferences(resetRevision) }
         // Episode Marks Cache Card
         item {
             val focusRequester = remember { FocusRequester() }
-            
+
             AnimatedVisibility(
                 visible = true,
-                enter = fadeIn(animationSpec = tween(900)) + slideInVertically(animationSpec = tween(900, delayMillis = 600)),
-                exit = fadeOut(animationSpec = tween(900)) + slideOutVertically(animationSpec = tween(900))
+                enter = fadeIn(animationSpec = tween(200)) + slideInVertically(animationSpec = tween(200)),
+                exit = fadeOut(animationSpec = tween(200)) + slideOutVertically(animationSpec = tween(200))
             ) {
                 Card(
                     modifier = Modifier
@@ -821,7 +758,7 @@ fun SettingsScreen(
                         },
                     elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
                 ) {
-                    Column(modifier = Modifier.padding(16.dp)) {
+                    Column(modifier = Modifier.padding(11.dp)) {
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -832,25 +769,25 @@ fun SettingsScreen(
                                 imageVector = Icons.Default.Check,
                                 contentDescription = null,
                                 tint = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.size(24.dp)
+                                modifier = Modifier.size(20.dp)
                             )
                             Text(
                                 text = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_series_episodes_cache),
-                                style = MaterialTheme.typography.titleLarge,
+                                style = MaterialTheme.typography.titleMedium,
                                 modifier = Modifier
                                     .padding(start = 8.dp)
                                     .weight(1f)
                             )
                         }
-                        
+
                         Text(
                             text = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.cache_bytes, com.filmex.app.utils.LanguageUtils.digits(watchedEpisodesCacheSize.toString())),
-                            style = MaterialTheme.typography.bodyMedium,
+                            style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
-                        
+
                         Spacer(modifier = Modifier.height(4.dp))
-                        
+
                         Text(
                             text = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_tap_to_clear_all_watched_episode_marks),
                             style = MaterialTheme.typography.bodySmall,
@@ -860,25 +797,25 @@ fun SettingsScreen(
                 }
             }
         }
-        
+
         item {
             AnimatedVisibility(
                 visible = true,
-                enter = fadeIn(animationSpec = tween(1000)) + slideInVertically(animationSpec = tween(1000, delayMillis = 700)),
-                exit = fadeOut(animationSpec = tween(1000)) + slideOutVertically(animationSpec = tween(1000))
+                enter = fadeIn(animationSpec = tween(200)) + slideInVertically(animationSpec = tween(200)),
+                exit = fadeOut(animationSpec = tween(200)) + slideOutVertically(animationSpec = tween(200))
             ) {
-                Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(6.dp))
             }
         }
-        
+
         // About Card
         item {
             val focusRequester = remember { FocusRequester() }
-            
+
             AnimatedVisibility(
                 visible = true,
-                enter = fadeIn(animationSpec = tween(1100)) + slideInVertically(animationSpec = tween(1100, delayMillis = 800)),
-                exit = fadeOut(animationSpec = tween(1100)) + slideOutVertically(animationSpec = tween(1100))
+                enter = fadeIn(animationSpec = tween(200)) + slideInVertically(animationSpec = tween(200)),
+                exit = fadeOut(animationSpec = tween(200)) + slideOutVertically(animationSpec = tween(200))
             ) {
                 Card(
                     modifier = Modifier
@@ -901,7 +838,7 @@ fun SettingsScreen(
                         },
                     elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
                 ) {
-                    Column(modifier = Modifier.padding(16.dp)) {
+                    Column(modifier = Modifier.padding(11.dp)) {
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -912,50 +849,50 @@ fun SettingsScreen(
                                 imageVector = Icons.Default.Info,
                                 contentDescription = null,
                                 tint = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.size(24.dp)
+                                modifier = Modifier.size(20.dp)
                             )
                             Text(
                                 text = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_about),
-                                style = MaterialTheme.typography.titleLarge,
+                                style = MaterialTheme.typography.titleMedium,
                                 modifier = Modifier
                                     .padding(start = 8.dp)
                                     .weight(1f)
                             )
                         }
-                        
+
                         Text(
                             text = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_learn_more_about_filmex_and_its_developer),
-                            style = MaterialTheme.typography.bodyMedium,
+                            style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 }
             }
         }
-        
+
         item {
             AnimatedVisibility(
                 visible = true,
-                enter = fadeIn(animationSpec = tween(1200)) + slideInVertically(animationSpec = tween(1200, delayMillis = 900)),
-                exit = fadeOut(animationSpec = tween(1200)) + slideOutVertically(animationSpec = tween(1200))
+                enter = fadeIn(animationSpec = tween(200)) + slideInVertically(animationSpec = tween(200)),
+                exit = fadeOut(animationSpec = tween(200)) + slideOutVertically(animationSpec = tween(200))
             ) {
-                Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(6.dp))
             }
         }
-        
+
         // Check for Updates Card
         item {
             val focusRequester = remember { FocusRequester() }
-            
+
             AnimatedVisibility(
                 visible = true,
-                enter = fadeIn(animationSpec = tween(1200)) + slideInVertically(animationSpec = tween(1200, delayMillis = 900)),
-                exit = fadeOut(animationSpec = tween(1200)) + slideOutVertically(animationSpec = tween(1200))
+                enter = fadeIn(animationSpec = tween(200)) + slideInVertically(animationSpec = tween(200)),
+                exit = fadeOut(animationSpec = tween(200)) + slideOutVertically(animationSpec = tween(200))
             ) {
                 Card(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clickable { 
+                        .clickable {
                             if (!isCheckingUpdate) {
                                 checkForUpdates()
                             }
@@ -979,7 +916,7 @@ fun SettingsScreen(
                         },
                     elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
                 ) {
-                    Column(modifier = Modifier.padding(16.dp)) {
+                    Column(modifier = Modifier.padding(11.dp)) {
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -990,11 +927,11 @@ fun SettingsScreen(
                                 imageVector = Icons.Default.Download,
                                 contentDescription = null,
                                 tint = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.size(24.dp)
+                                modifier = Modifier.size(20.dp)
                             )
                             Text(
                                 text = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_check_for_updates),
-                                style = MaterialTheme.typography.titleLarge,
+                                style = MaterialTheme.typography.titleMedium,
                                 modifier = Modifier
                                     .padding(start = 8.dp)
                                     .weight(1f)
@@ -1011,35 +948,35 @@ fun SettingsScreen(
                                 )
                             }
                         }
-                        
+
                         Text(
                             text = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_check_for_the_latest_version_of_the_app),
-                            style = MaterialTheme.typography.bodyMedium,
+                            style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 }
             }
         }
-        
+
         item {
             AnimatedVisibility(
                 visible = true,
-                enter = fadeIn(animationSpec = tween(1300)) + slideInVertically(animationSpec = tween(1300, delayMillis = 1000)),
-                exit = fadeOut(animationSpec = tween(1300)) + slideOutVertically(animationSpec = tween(1300))
+                enter = fadeIn(animationSpec = tween(200)) + slideInVertically(animationSpec = tween(200)),
+                exit = fadeOut(animationSpec = tween(200)) + slideOutVertically(animationSpec = tween(200))
             ) {
-                Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(6.dp))
             }
         }
-        
+
         // Reset to Defaults Card
         item {
             val focusRequester = remember { FocusRequester() }
-            
+
             AnimatedVisibility(
                 visible = true,
-                enter = fadeIn(animationSpec = tween(1400)) + slideInVertically(animationSpec = tween(1400, delayMillis = 1100)),
-                exit = fadeOut(animationSpec = tween(1400)) + slideOutVertically(animationSpec = tween(1400))
+                enter = fadeIn(animationSpec = tween(200)) + slideInVertically(animationSpec = tween(200)),
+                exit = fadeOut(animationSpec = tween(200)) + slideOutVertically(animationSpec = tween(200))
             ) {
                 Card(
                     modifier = Modifier
@@ -1061,7 +998,7 @@ fun SettingsScreen(
                         },
                     elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
                 ) {
-                    Column(modifier = Modifier.padding(16.dp)) {
+                    Column(modifier = Modifier.padding(11.dp)) {
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -1072,32 +1009,32 @@ fun SettingsScreen(
                                 imageVector = Icons.Default.Refresh,
                                 contentDescription = null,
                                 tint = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.size(24.dp)
+                                modifier = Modifier.size(20.dp)
                             )
                             Text(
                                 text = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_reset_to_defaults),
-                                style = MaterialTheme.typography.titleLarge,
+                                style = MaterialTheme.typography.titleMedium,
                                 modifier = Modifier
                                     .padding(start = 8.dp)
                                     .weight(1f)
                             )
                         }
-                        
+
                         Text(
                             text = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_tap_to_reset_all_settings_to_default_values),
-                            style = MaterialTheme.typography.bodyMedium,
+                            style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 }
             }
         }
-        
+
         item {
             Spacer(modifier = Modifier.height(24.dp))
         }
     }
-    
+
     // Reset confirmation dialog
     if (showResetDialog) {
         AlertDialog(
@@ -1127,7 +1064,7 @@ fun SettingsScreen(
             }
         )
     }
-    
+
     // Clear watched episodes confirmation dialog
     if (showClearWatchedEpisodesDialog) {
         AlertDialog(
@@ -1157,7 +1094,7 @@ fun SettingsScreen(
             }
         )
     }
-    
+
     // Update available dialog
     if (showUpdateDialog) {
         AlertDialog(
@@ -1198,7 +1135,7 @@ fun ThemeModeOption(
     onSelect: (ThemeMode) -> Unit
 ) {
     val focusRequester = remember { FocusRequester() }
-    
+
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -1237,7 +1174,7 @@ fun ColorOption(
     label: String? = null
 ) {
     val focusRequester = remember { FocusRequester() }
-    
+
     Column(
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
@@ -1272,11 +1209,11 @@ fun ColorOption(
                     imageVector = Icons.Default.Check,
                     contentDescription = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_selected),
                     tint = if (color == Color.White || color == Color.Yellow) Color.Black else Color.White,
-                    modifier = Modifier.size(24.dp)
+                    modifier = Modifier.size(20.dp)
                 )
             }
         }
-        
+
         if (label != null) {
             Text(
                 text = label,
@@ -1302,7 +1239,7 @@ fun SubtitleColorSetting(
             style = MaterialTheme.typography.bodyLarge,
             modifier = Modifier.padding(bottom = 8.dp)
         )
-        
+
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween
@@ -1319,7 +1256,7 @@ fun SubtitleColorSetting(
                         label = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_empty)
                     )
                 }
-                
+
                 // Glass background option (semi-transparent)
                 if (glassBackgroundOption) {
                     ColorOptionButton(
@@ -1329,7 +1266,7 @@ fun SubtitleColorSetting(
                         label = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_glass)
                     )
                 }
-                
+
                 // Default color option
                 if (defaultColor != null) {
                     ColorOptionButton(
@@ -1338,7 +1275,7 @@ fun SubtitleColorSetting(
                         onClick = { onColorSelected(defaultColor) }
                     )
                 }
-                
+
                 // Standard color options
                 listOf(Color.White, Color.Black, Color.Red, Color.Blue, Color.Green).forEach { color ->
                     ColorOptionButton(
@@ -1348,7 +1285,7 @@ fun SubtitleColorSetting(
                     )
                 }
             }
-            
+
             // Current color preview
             Box(
                 modifier = Modifier
@@ -1376,7 +1313,7 @@ fun ColorOptionButton(
     label: String? = null
 ) {
     val focusRequester = remember { FocusRequester() }
-    
+
     Column(
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
@@ -1431,7 +1368,7 @@ fun ColorOptionButton(
                 )
             }
         }
-        
+
         if (label != null) {
             Text(
                 text = label,
@@ -1450,7 +1387,7 @@ fun FontOption(
     onSelect: (FontType) -> Unit
 ) {
     val focusRequester = remember { FocusRequester() }
-    
+
     Row(
         modifier = Modifier
             .fillMaxWidth()

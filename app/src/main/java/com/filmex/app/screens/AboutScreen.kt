@@ -1,358 +1,154 @@
 package com.filmex.app.screens
-import androidx.compose.runtime.setValue
-import androidx.compose.runtime.getValue
 
-import android.content.Intent
-import android.net.Uri
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Email
-import androidx.compose.material.icons.filled.Public
-import androidx.compose.material.icons.filled.Send
-import androidx.compose.material.icons.filled.ContentCopy
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
+import androidx.compose.animation.*
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import coil.compose.AsyncImage
+import com.filmex.app.R
+import com.filmex.app.components.*
+import com.filmex.app.utils.StorageUtils
+
+import androidx.compose.animation.core.*
+import androidx.compose.foundation.interaction.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.filmex.app.data.model.*
+import com.filmex.app.utils.LanguageUtils.digits
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.*
+import androidx.compose.ui.graphics.vector.ImageVector
+import android.content.Intent
+import android.net.Uri
+import android.widget.Toast
 import androidx.navigation.NavController
-import coil.compose.AsyncImage
-import coil.request.ImageRequest
 import com.filmex.app.BuildConfig
-import com.filmex.app.R
+import kotlinx.coroutines.*
+
+private const val profile = "https://github.com/rezamardani01"
+private const val repository = "$profile/Filmex"
+
+internal suspend fun checkRelease(): Int = withContext(Dispatchers.IO) {
+    val endpoint = "https://api.github.com/repos/rezamardani01/Filmex/releases/latest"
+    val request = java.net.URL(endpoint).openConnection() as java.net.HttpURLConnection
+    try {
+        request.connectTimeout = 10000
+        request.readTimeout = 10000
+        request.setRequestProperty("User-Agent", "Filmex-Android")
+        when (request.responseCode) {
+            404 -> R.string.no_release
+            200 -> {
+                val json = request.inputStream.bufferedReader().use { org.json.JSONObject(it.readText()) }
+                fun parts(version: String) = version.removePrefix("v").split('.').mapNotNull { it.toIntOrNull() }
+                val theirs = parts(json.getString("tag_name"))
+                val ours = parts(BuildConfig.VERSION_NAME)
+                val different = (0 until maxOf(theirs.size, ours.size)).firstOrNull {
+                    theirs.getOrElse(it) { 0 } != ours.getOrElse(it) { 0 }
+                }
+                when {
+                    theirs.isEmpty() -> R.string.release_unknown
+                    different != null && theirs.getOrElse(different) { 0 } > ours.getOrElse(different) { 0 } ->
+                        R.string.release_open
+                    else -> R.string.message_app_is_up_to_date
+                }
+            }
+            else -> R.string.message_error_checking_for_updates
+        }
+    } catch (e: Exception) {
+        currentCoroutineContext().ensureActive()
+        R.string.message_error_checking_for_updates
+    } finally { request.disconnect() }
+}
+
+@Composable
+private fun AboutLink(icon: ImageVector, label: Int, url: String) {
+    val context = LocalContext.current
+    Row(Modifier.fillMaxWidth().cinemaTap {
+        val action = if (url.startsWith("mailto:")) Intent.ACTION_SENDTO else Intent.ACTION_VIEW
+        runCatching { context.startActivity(Intent(action, Uri.parse(url))) }.onFailure {
+            Toast.makeText(context, R.string.cannot_open, Toast.LENGTH_SHORT).show()
+        }
+    }.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+        Icon(icon, null, Modifier.size(20.dp), tint = MaterialTheme.colorScheme.primary)
+        Spacer(Modifier.width(10.dp))
+        Text(stringResource(label), style = MaterialTheme.typography.bodyMedium)
+    }
+}
 
 @Composable
 fun AboutScreen(navController: NavController?) {
     val context = LocalContext.current
-    val scrollState = rememberScrollState()
-    
-    Column(
-        modifier = Modifier.fillMaxSize()
-    ) {
-        // Header with back button like Favorites screen
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            IconButton(onClick = { navController?.popBackStack() }) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_back)
-                )
-            }
-            
-            Text(
-                text = stringResource(R.string.about),
-                modifier = Modifier
-                    .weight(1f)
-                    .padding(start = 16.dp)
-            )
-        }
-        
-        // Content
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .weight(1f)
-                .padding(16.dp)
-                .verticalScroll(scrollState),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            androidx.compose.foundation.Image(
-                androidx.compose.ui.res.painterResource(R.drawable.theater), null,
-                modifier = Modifier.fillMaxWidth().height(132.dp),
-                contentScale = androidx.compose.ui.layout.ContentScale.Crop
-            )
-            // App Logo
-            AsyncImage(
-                model = ImageRequest.Builder(LocalContext.current)
-                    .data(R.drawable.splash_logo)
-                    .crossfade(true)
-                    .build(),
-                contentDescription = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_app_logo),
-                modifier = Modifier.size(76.dp)
-            )
-            
-            Spacer(modifier = Modifier.height(24.dp))
-            
-            // App Name
-            Text(
-                text = stringResource(R.string.wordmark),
-                style = MaterialTheme.typography.headlineMedium,
-                fontWeight = FontWeight.Bold
-            )
-            
-            Spacer(modifier = Modifier.height(8.dp))
-            
-            // App Version and Architecture
-            Text(
-                text = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.version_info, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE.toString(), getArchitecture()),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            
-            Spacer(modifier = Modifier.height(32.dp))
-            
-            // Developer Info
-            Text(
-                text = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_developed_by_hossein_pira),
-                style = MaterialTheme.typography.titleMedium,
-                textAlign = TextAlign.Center
-            )
-            
-            Spacer(modifier = Modifier.height(24.dp))
-            
-            // Links Card
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
-            ) {
-                Column(modifier = Modifier.padding(16.dp)) {
-                    Text(
-                        text = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_connect_with_us),
-                        style = MaterialTheme.typography.titleMedium,
-                        modifier = Modifier.padding(bottom = 16.dp)
-                    )
-                    
-                    // GitHub Link
-                    LinkItem(
-                        icon = Icons.Default.Public,
-                        text = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_github_repository),
-                        url = "https://github.com/rezamardani01/Filmex"
-                    )
-                    
-                    Spacer(modifier = Modifier.height(12.dp))
-                    
-                    // Telegram Channel Link
-                    LinkItem(
-                        icon = Icons.Default.Send,
-                        text = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_telegram_channel),
-                        url = "https://t.me/irdevs_dns"
-                    )
-                    
-                    Spacer(modifier = Modifier.height(12.dp))
-                    
-                    // Developer Telegram Link
-                    LinkItem(
-                        icon = Icons.Default.Send,
-                        text = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_developer_telegram),
-                        url = "https://t.me/h3dev"
-                    )
-                    
-                    Spacer(modifier = Modifier.height(12.dp))
-                    
-                    // Developer Email Link
-                    LinkItem(
-                        icon = Icons.Default.Email,
-                        text = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_developer_email),
-                        url = "h3dev.pira@gmail.com",
-                        isEmail = true
-                    )
-                }
-            }
-            
-            Spacer(modifier = Modifier.height(24.dp))
-            
-            // Donation Card
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
-            ) {
-                Column(modifier = Modifier.padding(16.dp)) {
-                    Text(
-                        text = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_support_us),
-                        style = MaterialTheme.typography.titleMedium,
-                        modifier = Modifier.padding(bottom = 16.dp)
-                    )
-                    
-                    Text(
-                        text = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_if_you_find_filmex_useful_consider_supporting_the_development_with_a_donation),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(bottom = 16.dp)
-                    )
-                    
-                    // Tron Address (TRX)
-                    DonationItem(
-                        coinName = "Tron (TRX)",
-                        address = "TZDVavXKzfgpAX7NFVh8h2KY3XWCbNEyEe"
-                    )
-                    
-                    Spacer(modifier = Modifier.height(12.dp))
-                    
-                    // Bitcoin Address (BTC)
-                    DonationItem(
-                        coinName = "Bitcoin (BTC)",
-                        address = "bc1q74l58mhmtwgk4ygr3l0zyv53fgxdajp28tvrld"
-                    )
-                }
-            }
-            
-            Spacer(modifier = Modifier.height(24.dp))
-            
-            val app = LocalContext.current.applicationContext
-            var license by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
-            androidx.compose.material3.TextButton(onClick = { license = !license }) {
-                Text(stringResource(R.string.license))
-            }
-            if (license) {
-                val notice = androidx.compose.runtime.remember {
-                    app.assets.open("LICENSE.txt").bufferedReader().use { it.readText() }
-                }
-                Text(notice, style = MaterialTheme.typography.bodySmall,
-                    textAlign = TextAlign.Left)
-            }
-        }
-    }
-}
-
-@Composable
-fun LinkItem(
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
-    text: String,
-    url: String,
-    isEmail: Boolean = false
-) {
-    val context = LocalContext.current
-    
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable {
-                try {
-                    val intent = if (isEmail) {
-                        Intent(Intent.ACTION_SENDTO).apply {
-                            data = Uri.parse("mailto:$url")
-                        }
-                    } else {
-                        Intent(Intent.ACTION_VIEW, Uri.parse(url))
+    val scope = rememberCoroutineScope()
+    var checking by remember { mutableStateOf(false) }
+    var result by remember { mutableIntStateOf(0) }
+    var expanded by rememberSaveable { mutableStateOf(false) }
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(14.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        item {
+            Box(Modifier.fillMaxWidth().height(166.dp).clip(Cinema.corner)) {
+                Image(painterResource(R.drawable.theater), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                Box(Modifier.padding(6.dp)) {
+                    FilmexIconButton(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.ui_back)) {
+                        navController?.popBackStack()
                     }
-                    context.startActivity(intent)
-                } catch (e: Exception) {
-                    // Handle error if needed
+                }
+                Column(Modifier.align(Alignment.Center), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Image(painterResource(R.drawable.filmex_mark), null, Modifier.size(54.dp))
+                    Text(stringResource(R.string.wordmark), color = Color.White, style = MaterialTheme.typography.headlineSmall)
+                    Text(stringResource(R.string.slogan), color = Color.White)
                 }
             }
-            .padding(8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween
-    ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.weight(1f)
-        ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(24.dp)
-            )
-            Spacer(modifier = Modifier.width(12.dp))
-            Text(
-                text = text,
-                style = MaterialTheme.typography.bodyLarge
-            )
+            Text(stringResource(R.string.about_intro), Modifier.padding(vertical = 8.dp))
+            Text(stringResource(R.string.version_info, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE.toString(),
+                android.os.Build.SUPPORTED_ABIS.firstOrNull().orEmpty()), style = MaterialTheme.typography.labelMedium)
         }
-        
-        Icon(
-            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-            contentDescription = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_open_link),
-            modifier = Modifier
-                .size(24.dp)
-                .graphicsLayer(rotationZ = 180f)
-        )
-    }
-}
-
-@Composable
-fun DonationItem(
-    coinName: String,
-    address: String
-) {
-    val context = LocalContext.current
-    
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable {
-                // Copy address to clipboard
-                val clipboard = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
-                val clip = android.content.ClipData.newPlainText(context.getString(R.string.address_label, coinName), address)
-                clipboard.setPrimaryClip(clip)
-                
-                // Show toast
-                android.widget.Toast.makeText(context, context.getString(R.string.address_copied, coinName), android.widget.Toast.LENGTH_SHORT).show()
+        item {
+            Surface(shape = Cinema.corner) {
+                Column {
+                    Text(stringResource(R.string.official_owner), Modifier.padding(start = 14.dp, top = 14.dp),
+                        style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                    Text(stringResource(R.string.official_dev), Modifier.padding(horizontal = 14.dp),
+                        style = MaterialTheme.typography.titleLarge)
+                    AboutLink(Icons.Default.Person, R.string.profile_label, profile)
+                    AboutLink(Icons.Default.Email, R.string.dev_mail, "mailto:" + stringResource(R.string.dev_mail))
+                    HorizontalDivider()
+                    AboutLink(Icons.Default.Code, R.string.ui_github_repository, repository)
+                    AboutLink(Icons.Default.BugReport, R.string.report_bug, "$repository/issues/new?labels=bug")
+                    AboutLink(Icons.Default.Lightbulb, R.string.suggest, "$repository/issues/new?labels=enhancement")
+                }
             }
-            .padding(12.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = coinName,
-                style = MaterialTheme.typography.bodyLarge,
-                fontWeight = FontWeight.Bold
-            )
-            
-            Spacer(modifier = Modifier.height(4.dp))
-            
-            Text(
-                text = address,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
         }
-        
-        Icon(
-            imageVector = Icons.Default.ContentCopy,
-            contentDescription = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_copy_address),
-            tint = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.size(24.dp)
-        )
-    }
-}
-
-fun getArchitecture(): String {
-    return try {
-        // Get the device's primary ABI
-        val supportedAbis = android.os.Build.SUPPORTED_ABIS
-        if (supportedAbis.isNotEmpty()) {
-            when (supportedAbis[0]) {
-                "arm64-v8a" -> "ARM64 (arm64-v8a)"
-                "armeabi-v7a" -> "ARM32 (armeabi-v7a)"
-                "x86_64" -> "x86_64"
-                "x86" -> "x86"
-                else -> "${supportedAbis[0]} (Unknown)"
+        item {
+            if (checking) FilmexLoading() else FilmexButton(stringResource(R.string.ui_check_for_updates)) {
+                checking = true
+                scope.launch { result = checkRelease(); checking = false }
             }
-        } else {
-            "Unknown"
+            if (result == R.string.release_open || result == R.string.release_unknown) {
+                AboutLink(Icons.Default.Download, result, "$repository/releases/latest")
+            } else if (result != 0) Text(stringResource(result))
+            TextButton(onClick = { expanded = !expanded }) { Text(stringResource(R.string.open_licenses)) }
+            AnimatedVisibility(visible = expanded) {
+                val license = remember { context.assets.open("LICENSE.txt").bufferedReader().use { it.readText() } }
+                Text(license, style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Left)
+            }
         }
-    } catch (e: Exception) {
-        "Unknown"
     }
 }
