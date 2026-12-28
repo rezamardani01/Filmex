@@ -99,7 +99,7 @@ fun HomeScreen(films: MoviesViewModel, shows: SeriesViewModel, nav: NavControlle
                 }
             }
         } else item {
-            if (films.isLoading) LinearProgressIndicator(Modifier.fillMaxWidth())
+            if (films.isLoading) Box(Modifier.fillMaxWidth().height(220.dp), contentAlignment = Alignment.Center) { FilmexLoading() }
             else if (films.errorMessage != null) FilmexErrorState { films.retry() }
             else FilmexEmptyState()
         }
@@ -163,7 +163,7 @@ fun HomeScreen(films: MoviesViewModel, shows: SeriesViewModel, nav: NavControlle
 
 @Composable
 fun FilmexLoadingIndicator() {
-    CircularProgressIndicator(Modifier.size(36.dp), strokeWidth = 3.dp)
+    FilmexLoading()
 }
 
 @Composable

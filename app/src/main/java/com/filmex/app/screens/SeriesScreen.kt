@@ -137,14 +137,7 @@ fun LoadingScreenSeries() {
         modifier = Modifier.fillMaxSize(),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        // Add a title while loading
-        Text(
-            text = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_loading_series),
-            style = MaterialTheme.typography.headlineSmall,
-            color = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.padding(16.dp),
-            fontWeight = FontWeight.Bold
-        )
+        com.filmex.app.components.FilmexLoading(message = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_loading_series))
 
         AnimatedVisibility(
             visible = true,

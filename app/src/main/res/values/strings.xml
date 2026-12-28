@@ -213,4 +213,6 @@
     <string name="address_label">نشانی %1$s</string>
     <string name="address_copied">نشانی %1$s کپی شد</string>
     <string name="launch_slogan">دنیای بدون مرز فیلم و سریال</string>
+    <string name="error_hint">اتصال اینترنت را بررسی کنید و دوباره امتحان کنید.</string>
+    <string name="empty_hint">با انتخاب دسته‌ای دیگر، عنوان‌های بیشتری پیدا کنید.</string>
 </resources>

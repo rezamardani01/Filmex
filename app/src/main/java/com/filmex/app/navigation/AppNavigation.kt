@@ -1,5 +1,9 @@
 package com.filmex.app.navigation
 
+import androidx.compose.animation.*
+import androidx.compose.animation.core.tween
+import com.filmex.app.components.Cinema
+
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -41,8 +45,10 @@ fun AppNavigation(
     
     NavHost(
         navController = navController,
-        enterTransition = { androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(180)) },
-        exitTransition = { androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(140)) },
+        enterTransition = { fadeIn(tween(Cinema.enter)) + slideInHorizontally(tween(Cinema.enter)) { -it / 10 } },
+        exitTransition = { fadeOut(tween(Cinema.exit)) + slideOutHorizontally(tween(Cinema.exit)) { it / 14 } },
+        popEnterTransition = { fadeIn(tween(Cinema.enter)) + slideInHorizontally(tween(Cinema.enter)) { it / 10 } },
+        popExitTransition = { fadeOut(tween(Cinema.exit)) + slideOutHorizontally(tween(Cinema.exit)) { -it / 14 } },
         startDestination = AppScreens.Splash.route
     ) {
         composable(route = AppScreens.Splash.route) {

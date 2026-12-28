@@ -125,10 +125,7 @@ fun SearchScreen(
                         .padding(vertical = 16.dp),
                     contentAlignment = Alignment.Center
                 ) {
-                    CircularProgressIndicator(
-                        modifier = Modifier.size(24.dp),
-                        color = MaterialTheme.colorScheme.primary
-                    )
+                    com.filmex.app.components.FilmexLoading(28.dp)
                 }
             } else if (viewModel.countries.isNotEmpty()) {
                 LazyRow(

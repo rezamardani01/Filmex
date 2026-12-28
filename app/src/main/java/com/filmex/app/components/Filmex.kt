@@ -16,10 +16,15 @@ import androidx.compose.ui.unit.dp
 import com.filmex.app.R
 
 object Cinema {
-    val gutter = 16.dp
-    val gap = 10.dp
+    val gutter = 14.dp
+    val poster = 130.dp
+    val tvPoster = 176.dp
+    val icon = 22.dp
+    val gap = 9.dp
     val corner = RoundedCornerShape(16.dp)
     const val motion = 180
+    const val enter = 260
+    const val exit = 160
     val gold = Color(0xFFF59E0B)
     val success = Color(0xFF22C55E)
 }
@@ -31,7 +36,7 @@ fun FilmexButton(label: String, action: () -> Unit) {
 
 @Composable
 fun FilmexSectionHeader(title: String) {
-    Text(title, Modifier.padding(Cinema.gutter), style = MaterialTheme.typography.titleLarge)
+    Text(title, Modifier.padding(horizontal = Cinema.gutter, vertical = 10.dp), style = MaterialTheme.typography.titleLarge)
 }
 
 @Composable
@@ -46,7 +51,9 @@ fun FilmexRatingBadge(score: Double) {
 fun FilmexEmptyState(label: String = stringResource(R.string.nothing_here), error: Boolean = false) {
     Column(Modifier.fillMaxWidth().padding(Cinema.gutter), horizontalAlignment = Alignment.CenterHorizontally) {
         Image(painterResource(if (error) R.drawable.offline else R.drawable.empty_reel), null, Modifier.size(88.dp))
-        Text(label, Modifier.padding(Cinema.gutter))
+        Text(label, Modifier.padding(8.dp), style = MaterialTheme.typography.titleMedium)
+        Text(stringResource(if (error) R.string.error_hint else R.string.empty_hint),
+            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 

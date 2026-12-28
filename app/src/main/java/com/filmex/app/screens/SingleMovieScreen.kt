@@ -81,8 +81,10 @@ fun SingleMovieScreen(
     var movie by remember { mutableStateOf<Movie?>(null) }
     val context = LocalContext.current
     
+    var resolving by remember { mutableStateOf(true) }
     LaunchedEffect(movieId) {
-        movie = StorageUtils.loadMovieFromFile(context, movieId)
+        movie = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { StorageUtils.loadMovieFromFile(context, movieId) }
+        resolving = false
     }
     
     // Directly render content without Scaffold since it's already in MainScreen's Scaffold
@@ -97,6 +99,8 @@ fun SingleMovieScreen(
             // Remove any padding from parent Scaffold to use full screen
             modifier = Modifier.fillMaxSize()
         )
+    } else if (resolving) {
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { FilmexLoadingIndicator() }
     } else {
         // Show loading or error state
         Box(

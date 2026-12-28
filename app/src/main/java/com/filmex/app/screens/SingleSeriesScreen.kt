@@ -94,8 +94,10 @@ fun SingleSeriesScreen(
     var downloadSources by remember { mutableStateOf<List<Source>>(emptyList()) }
     var selectedSeasonIndex by androidx.compose.runtime.saveable.rememberSaveable(seriesId) { mutableStateOf(0) }
     
+    var resolving by remember { mutableStateOf(true) }
     LaunchedEffect(seriesId) {
-        series = StorageUtils.loadSeriesFromFile(context, seriesId)
+        series = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { StorageUtils.loadSeriesFromFile(context, seriesId) }
+        resolving = false
         seasonsViewModel.loadSeasons(seriesId)
     }
     
@@ -181,6 +183,8 @@ fun SingleSeriesScreen(
             },
             modifier = Modifier.fillMaxSize()
         )
+    } else if (resolving) {
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { FilmexLoadingIndicator() }
     } else {
         // Show loading or error state
         Box(
