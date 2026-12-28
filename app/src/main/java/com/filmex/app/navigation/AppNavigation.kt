@@ -53,8 +53,7 @@ fun AppNavigation(
                         // Prevent re-adding splash to back stack
                         launchSingleTop = true
                     }
-                },
-                backgroundColor = androidx.compose.material3.MaterialTheme.colorScheme.background
+                }
             )
         }
         

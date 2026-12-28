@@ -1,56 +1,42 @@
 package com.filmex.app.screens
 
-import androidx.compose.animation.*
-import androidx.compose.foundation.*
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.*
-import androidx.compose.material3.*
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.*
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import coil.compose.AsyncImage
+import androidx.compose.ui.unit.sp
 import com.filmex.app.R
-import com.filmex.app.components.*
-import com.filmex.app.utils.StorageUtils
+import com.filmex.app.components.FilmexLoading
+import kotlinx.coroutines.delay
 
 @Composable
-fun SplashScreen(onTimeout: () -> Unit, backgroundColor: Color) {
-    val context = LocalContext.current
-    val returning = remember { StorageUtils.isWelcomeCompleted(context) }
-    if (returning) {
-        LaunchedEffect(Unit) { onTimeout() }
-        return
+fun SplashScreen(onTimeout: () -> Unit) {
+    val finish by rememberUpdatedState(onTimeout)
+    LaunchedEffect(Unit) {
+        withFrameNanos { }
+        delay(2500)
+        finish()
     }
-    var page by rememberSaveable { mutableIntStateOf(0) }
-    val captions = listOf(R.string.slogan, R.string.discover, R.string.save_watch)
-    val finish = {
-        StorageUtils.saveWelcomeCompleted(context)
-        onTimeout()
-    }
-    Column(Modifier.fillMaxSize().background(backgroundColor).verticalScroll(rememberScrollState()),
-        horizontalAlignment = Alignment.CenterHorizontally) {
-        Box(Modifier.fillMaxWidth().heightIn(max = 300.dp).aspectRatio(2f)) {
-            Image(painterResource(R.drawable.theater), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
-            Box(Modifier.matchParentSize().background(Brush.verticalGradient(listOf(Color.Transparent, backgroundColor))))
-            Image(painterResource(R.drawable.splash_logo), null, Modifier.size(112.dp).align(Alignment.Center))
+    BoxWithConstraints(Modifier.fillMaxSize().background(Brush.radialGradient(
+        listOf(Color(0xFF39151C), Color(0xFF100D13), Color(0xFF0B0B0F))
+    ))) {
+        val compact = maxHeight < 420.dp
+        val edge = if (compact) 62.dp else 98.dp
+        Box(Modifier.align(Alignment.Center)) { FilmexLoading(size = edge) }
+        Column(Modifier.fillMaxWidth().padding(top = maxHeight / 2 + edge / 2 + 12.dp),
+            horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(stringResource(R.string.app_name), color = Color.White,
+                style = MaterialTheme.typography.headlineMedium, fontSize = if (compact) 21.sp else 28.sp)
+            Text(stringResource(R.string.launch_slogan), color = Color(0xFFE2DDE0),
+                textAlign = TextAlign.Center, style = MaterialTheme.typography.bodyMedium)
         }
-        Text(stringResource(R.string.wordmark), style = MaterialTheme.typography.headlineMedium)
-        Crossfade(page, label = "welcome") {
-            Text(stringResource(captions[it]), Modifier.padding(24.dp))
-        }
-        FilmexButton(stringResource(if (page == captions.lastIndex) R.string.browse else R.string.next_slide)) {
-            if (page == captions.lastIndex) finish() else page++
-        }
-        TextButton(onClick = finish) { Text(stringResource(R.string.skip_slide)) }
     }
 }

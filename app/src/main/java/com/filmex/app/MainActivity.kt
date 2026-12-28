@@ -147,30 +147,10 @@ fun MainScreen(
             }
         }
     ) { innerPadding ->
-        if (isTv) {
-            // TV layout with sidebar navigation
-            Row(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(innerPadding)
-            ) {
-                // Sidebar navigation for TV
-                if (currentScreen.showSidebar && currentRoute != "splash") SidebarNavigation(navController)
-                
-                // Main content area with padding to separate from sidebar
-                Box(
-                    modifier = Modifier
-                        .weight(1f)
-                        .padding(start = 16.dp, end = 24.dp, top = 24.dp, bottom = 24.dp)
-                ) {
-                    // Pass theme settings and font settings callback to navigation
-                    AppNavigation(navController, onThemeSettingsChanged, onFontSettingsChanged)
-                }
-            }
-        } else {
-            // Mobile/tablet layout with bottom navigation
-            Box(modifier = Modifier.padding(innerPadding)) {
-                // Pass theme settings and font settings callback to navigation
+        val launch = currentRoute == null || currentRoute == AppScreens.Splash.route
+        Row(if (launch) Modifier.fillMaxSize() else Modifier.fillMaxSize().padding(innerPadding)) {
+            if (!launch && isTv && currentScreen.showSidebar) SidebarNavigation(navController)
+            Box(Modifier.weight(1f).then(if (!launch && isTv) Modifier.padding(16.dp) else Modifier)) {
                 AppNavigation(navController, onThemeSettingsChanged, onFontSettingsChanged)
             }
         }
