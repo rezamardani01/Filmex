@@ -70,17 +70,20 @@ fun Preferences(reset: Int, page: Int) {
                                 })
                             }
                         }
+                        if (page == 1) {
                         var size by remember(reset) { mutableFloatStateOf(prefs.getFloat("font_scale", 1f)) }
                         Text(stringResource(R.string.interface_size) + " • " + digits("${(size * 100).toInt()}٪"))
                         Slider(size, { size = it }, valueRange = .9f..1.3f, steps = 3,
                             onValueChangeFinished = { prefs.edit().putFloat("font_scale", size).apply() })
+                        } else {
                         var speed by remember(reset) { mutableFloatStateOf(prefs.getFloat("speed", 1f)) }
                         Text(stringResource(R.string.default_speed) + " • " +
                             stringResource(R.string.speed_value, digits(speed.toString())))
                         Slider(speed, { speed = it }, valueRange = .5f..2f, steps = 5,
                             onValueChangeFinished = { prefs.edit().putFloat("speed", speed).apply() })
+                        }
                     } else {
-                        if (bytes >= 0) Text(stringResource(R.string.cache_label,
+                        if (page == 4 && bytes >= 0) Text(stringResource(R.string.cache_label,
                             android.text.format.Formatter.formatShortFileSize(context, bytes)))
                         listOf(R.string.clear_images, R.string.clear_queries, R.string.clear_positions).filter { (it == R.string.clear_positions) == (page == 5) }.forEach { title ->
                             var confirm by remember { mutableStateOf(false) }
