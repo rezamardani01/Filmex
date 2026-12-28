@@ -12,6 +12,8 @@ import com.filmex.app.data.repository.GenreRepository
 import com.filmex.app.data.repository.MovieRepository
 import com.filmex.app.utils.LanguageUtils
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.isActive
 
 class MoviesViewModel : ViewModel() {
     private val repository = MovieRepository()
@@ -60,17 +62,25 @@ class MoviesViewModel : ViewModel() {
     }
     
     fun selectGenre(genreId: Int) {
+        if (genreId == selectedGenreId) return
         selectedGenreId = genreId
         refresh()
     }
     
     fun selectFilterType(filterType: FilterType) {
+        if (filterType == selectedFilterType) return
         selectedFilterType = filterType
         refresh()
     }
     
+    private var pageJob: kotlinx.coroutines.Job? = null
+    private var requestedPage = 0
+
     fun loadMovies(page: Int = 0) {
-        viewModelScope.launch {
+        pageJob?.cancel()
+        requestedPage = page
+        pageJob = viewModelScope.launch {
+            isLoadingMore = false
             try {
                 if (page == 0) {
                     isLoading = true
@@ -81,7 +91,7 @@ class MoviesViewModel : ViewModel() {
                 
                 val newMovies = repository.getMovies(page, selectedGenreId, selectedFilterType)
                 
-                // Filter out movies with Farsi titles
+                ensureActive()
                 val filteredMovies = newMovies.filter { movie ->
                     LanguageUtils.shouldDisplayTitle(movie.title)
                 }
@@ -92,15 +102,18 @@ class MoviesViewModel : ViewModel() {
                 if (page == 0) {
                     movies = filteredMovies
                 } else {
-                    movies = movies + filteredMovies
+                    movies = (movies + filteredMovies).distinctBy { it.type to it.id }
                 }
                 
                 currentPage = page
             } catch (e: Exception) {
+                ensureActive()
                 errorMessage = e.message
             } finally {
-                isLoading = false
-                isLoadingMore = false
+                if (isActive) {
+                    isLoading = false
+                    isLoadingMore = false
+                }
             }
         }
     }
@@ -112,7 +125,7 @@ class MoviesViewModel : ViewModel() {
     }
     
     fun retry() {
-        loadMovies(currentPage)
+        loadMovies(requestedPage)
     }
     
     fun refresh() {

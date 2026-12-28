@@ -46,7 +46,7 @@ fun FilmexMovieCard(movie: Movie, onClick: () -> Unit) {
         Column(Modifier.padding(Cinema.gap)) {
             Text(movie.title, maxLines = 2, minLines = 2, overflow = TextOverflow.Ellipsis,
                 style = MaterialTheme.typography.titleSmall)
-            Text(listOfNotNull(movie.year.takeIf { it > 0 }?.toString(),
+            Text(listOfNotNull(movie.year.takeIf { it > 0 }?.let { com.filmex.app.utils.LanguageUtils.digits(it.toString()) },
                 movie.sources.firstOrNull()?.quality?.takeIf { it.isNotBlank() }).joinToString("  •  "),
                 maxLines = 1, style = MaterialTheme.typography.bodySmall)
         }
@@ -91,7 +91,7 @@ fun HomeScreen(films: MoviesViewModel, shows: SeriesViewModel, nav: NavControlle
                         FilmexRatingBadge(m.imdb)
                         Text(m.title, color = Color.White, style = MaterialTheme.typography.headlineSmall,
                             maxLines = 2, overflow = TextOverflow.Ellipsis)
-                        Text((m.genres.take(2).map { it.title } + listOfNotNull(m.year.takeIf { it > 0 }?.toString()))
+                        Text((m.genres.take(2).map { it.title } + listOfNotNull(m.year.takeIf { it > 0 }?.let { com.filmex.app.utils.LanguageUtils.digits(it.toString()) }))
                             .joinToString(" • "), color = Color.White, maxLines = 1)
                         FilmexButton(stringResource(R.string.details)) { open(m) }
                     }

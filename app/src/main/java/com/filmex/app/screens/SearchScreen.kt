@@ -89,7 +89,7 @@ fun SearchScreen(
     var recent by remember { mutableStateOf(history.getString("titles", "").orEmpty().lines().filter { it.isNotBlank() }) }
     LaunchedEffect(viewModel.completedQuery) {
         viewModel.completedQuery?.let { query ->
-            recent = (listOf(query.replace("\n", " ")) + recent).distinct().take(8)
+            recent = com.filmex.app.utils.LanguageUtils.recentQueries(recent, query)
             history.edit().putString("titles", recent.joinToString("\n")).apply()
         }
     }

@@ -11,6 +11,8 @@ import com.filmex.app.data.repository.CountryPostersRepository
 import com.filmex.app.data.repository.CountryRepository
 import com.filmex.app.utils.LanguageUtils
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.isActive
 
 class CountryViewModel : ViewModel() {
     private val postersRepository = CountryPostersRepository()
@@ -63,17 +65,23 @@ class CountryViewModel : ViewModel() {
             try {
                 val countries = countryRepository.getAllCountries()
                 val country = countries.find { it.id == countryId }
-                countryName = country?.title ?: "Country"
+                countryName = country?.title ?: "کشور"
             } catch (e: Exception) {
-                countryName = "Country"
+                countryName = "کشور"
             }
         }
     }
     
+    private var pageJob: kotlinx.coroutines.Job? = null
+    private var requestedPage = 0
+
     fun loadPosters(page: Int = 0) {
         val currentCountryId = countryId ?: return
         
-        viewModelScope.launch {
+        pageJob?.cancel()
+        requestedPage = page
+        pageJob = viewModelScope.launch {
+            isLoadingMore = false
             try {
                 if (page == 0) {
                     isLoading = true
@@ -84,7 +92,7 @@ class CountryViewModel : ViewModel() {
                 
                 val newPosters = postersRepository.getPostersByCountry(currentCountryId, page, selectedFilterType)
                 
-                // Filter out posters with Farsi titles
+                ensureActive()
                 val filteredPosters = newPosters.filter { poster ->
                     LanguageUtils.shouldDisplayTitle(poster.title)
                 }
@@ -95,15 +103,18 @@ class CountryViewModel : ViewModel() {
                 if (page == 0) {
                     posters = filteredPosters
                 } else {
-                    posters = posters + filteredPosters
+                    posters = (posters + filteredPosters).distinctBy { it.type to it.id }
                 }
                 
                 currentPage = page
             } catch (e: Exception) {
+                ensureActive()
                 errorMessage = e.message
             } finally {
-                isLoading = false
-                isLoadingMore = false
+                if (isActive) {
+                    isLoading = false
+                    isLoadingMore = false
+                }
             }
         }
     }
@@ -115,7 +126,7 @@ class CountryViewModel : ViewModel() {
     }
     
     fun retry() {
-        loadPosters(currentPage)
+        loadPosters(requestedPage)
     }
     
     fun refresh() {

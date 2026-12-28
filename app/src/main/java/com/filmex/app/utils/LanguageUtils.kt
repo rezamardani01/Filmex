@@ -48,12 +48,15 @@ object LanguageUtils {
         return (latinCharCount.toDouble() / totalCharCount) > 0.5
     }
     
-    /**
-     * Checks if the title should be displayed (is in English or other supported languages).
-     * Returns true if the title is not in Farsi.
-     */
-    fun shouldDisplayTitle(title: String): Boolean {
-        // If it's Farsi text, don't display
-        return !isFarsiText(title)
+    fun shouldDisplayTitle(title: String): Boolean = title.isNotBlank()
+
+    fun digits(value: String): String = value.map {
+        if (it in '0'..'9') '۰' + (it - '0') else it
+    }.joinToString("")
+
+    fun recentQueries(previous: List<String>, query: String): List<String> {
+        val normalized = query.replace("\n", " ").trim()
+        return if (normalized.isEmpty()) previous
+        else (listOf(normalized) + previous).distinctBy { it.lowercase() }.take(8)
     }
 }
