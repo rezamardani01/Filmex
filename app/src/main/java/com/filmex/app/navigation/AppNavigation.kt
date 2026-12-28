@@ -76,7 +76,7 @@ fun AppNavigation(
         }
         
         composable(route = AppScreens.Home.route) {
-            com.filmex.app.screens.HomeScreen(moviesViewModel, seriesViewModel, navController)
+            com.filmex.app.screens.HomeScreen(moviesViewModel, seriesViewModel, navController, searchViewModel.countries)
         }
         composable(route = AppScreens.Movies.route) {
             MoviesScreen(viewModel = moviesViewModel, navController = navController)

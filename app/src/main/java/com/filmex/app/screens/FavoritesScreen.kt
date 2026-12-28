@@ -706,38 +706,22 @@ fun FavoritesScreen(navController: NavController) {
                 
                 // Confirmation dialog for removing from favorites
                 if (showRemoveFavoriteDialog && favoriteToRemove != null) {
-                    AlertDialog(
-                        onDismissRequest = { showRemoveFavoriteDialog = false },
-                        title = { Text(androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_remove_from_favorites)) },
-                        text = { Text("حذف \"${favoriteToRemove!!.title}\" از علاقه‌مندی‌ها؟") },
-                        confirmButton = {
-                            TextButton(
-                                onClick = {
-                                    StorageUtils.removeFavorite(context, favoriteToRemove!!.id, favoriteToRemove!!.type)
-                                    // Refresh the favorites list
-                                    favorites = if (selectedGroup != null && !selectedGroup!!.isDefault) {
-                                        StorageUtils.getFavoritesInGroup(context, selectedGroup!!.id)
-                                    } else {
-                                        StorageUtils.loadAllFavorites(context)
-                                    }
-                                    showRemoveFavoriteDialog = false
-                                    favoriteToRemove = null
-                                    // Show toast
-                                    android.widget.Toast.makeText(context, context.getString(com.filmex.app.R.string.message_removed_from_favorites), android.widget.Toast.LENGTH_SHORT).show()
-                                }
-                            ) {
-                                Text(androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_remove))
+                    com.filmex.app.components.FilmexDialog(
+                        title = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_remove_from_favorites),
+                        body = "«${favoriteToRemove!!.title}» از علاقه‌مندی‌ها حذف شود؟",
+                        dismiss = { showRemoveFavoriteDialog = false; favoriteToRemove = null },
+                        confirm = {
+                            StorageUtils.removeFavorite(context, favoriteToRemove!!.id, favoriteToRemove!!.type)
+                            // Refresh the favorites list
+                            favorites = if (selectedGroup != null && !selectedGroup!!.isDefault) {
+                                StorageUtils.getFavoritesInGroup(context, selectedGroup!!.id)
+                            } else {
+                                StorageUtils.loadAllFavorites(context)
                             }
-                        },
-                        dismissButton = {
-                            TextButton(
-                                onClick = { 
-                                    showRemoveFavoriteDialog = false
-                                    favoriteToRemove = null
-                                }
-                            ) {
-                                Text(androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_cancel))
-                            }
+                            showRemoveFavoriteDialog = false
+                            favoriteToRemove = null
+                            // Show toast
+                            android.widget.Toast.makeText(context, context.getString(com.filmex.app.R.string.message_removed_from_favorites), android.widget.Toast.LENGTH_SHORT).show()
                         }
                     )
                 }

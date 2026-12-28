@@ -93,88 +93,12 @@ fun SearchScreen(
             history.edit().putString("titles", recent.joinToString("\n")).apply()
         }
     }
-    val focusManager = LocalFocusManager.current
-    val focusRequester = remember { FocusRequester() }
-    
-    // Request focus when the screen is first displayed to ensure keyboard opens on TV
-    LaunchedEffect(Unit) {
-        focusRequester.requestFocus()
-    }
-    
     Column(
         modifier = Modifier
             .fillMaxSize()
             .padding(16.dp)
     ) {
-        // Search bar
-        TextField(
-            value = viewModel.searchQuery,
-            onValueChange = { viewModel.updateSearchQuery(it) },
-            modifier = Modifier
-                .fillMaxWidth()
-                .focusRequester(focusRequester)
-                .clickable { 
-                    // Ensure keyboard opens when clicking on the TextField on TV
-                    focusRequester.requestFocus()
-                },
-            placeholder = { 
-                Text(
-                    text = stringResource(R.string.query_hint),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                ) 
-            },
-            leadingIcon = {
-                IconButton(onClick = { 
-                    // Trigger search when clicking search icon
-                    if (viewModel.searchQuery.isNotEmpty()) {
-                        viewModel.triggerSearch()
-                        focusManager.clearFocus()
-                    }
-                }) {
-                    Icon(
-                        imageVector = Icons.Default.Search,
-                        contentDescription = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_search),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-            },
-            trailingIcon = {
-                if (viewModel.searchQuery.isNotEmpty()) {
-                    IconButton(onClick = { 
-                        viewModel.clearSearch()
-                        focusManager.clearFocus() // Dismiss keyboard when clearing search
-                    }) {
-                        Icon(
-                            imageVector = Icons.Default.Clear,
-                            contentDescription = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_clear),
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                }
-            },
-            keyboardOptions = KeyboardOptions(
-                imeAction = ImeAction.Search
-            ),
-            keyboardActions = KeyboardActions(
-                onSearch = {
-                    // Trigger search when pressing Enter
-                    if (viewModel.searchQuery.isNotEmpty()) {
-                        viewModel.triggerSearch()
-                    }
-                    focusManager.clearFocus()
-                }
-            ),
-            colors = TextFieldDefaults.colors(
-                focusedIndicatorColor = Color.Transparent,
-                unfocusedIndicatorColor = Color.Transparent,
-                disabledIndicatorColor = Color.Transparent,
-                focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
-                unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
-            ),
-            shape = RoundedCornerShape(24.dp),
-            singleLine = true
-        )
-        
+        FilmexSearchBar(viewModel)
         // Country stories section - only visible when no search has been performed
         if (viewModel.searchQuery.isBlank() && recent.isNotEmpty()) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -367,4 +291,83 @@ fun PosterItem(
     onClick: () -> Unit
 ) {
     FilmexMovieCard(poster.toMovie(), onClick)
+}
+@Composable
+fun FilmexSearchBar(viewModel: SearchViewModel) {
+    val focusManager = LocalFocusManager.current
+    val focusRequester = remember { FocusRequester() }
+
+    // Request focus when the screen is first displayed to ensure keyboard opens on TV
+    LaunchedEffect(Unit) {
+        focusRequester.requestFocus()
+    }
+
+        // Search bar
+        TextField(
+            value = viewModel.searchQuery,
+            onValueChange = { viewModel.updateSearchQuery(it) },
+            modifier = Modifier
+                .fillMaxWidth()
+                .focusRequester(focusRequester)
+                .clickable {
+                    // Ensure keyboard opens when clicking on the TextField on TV
+                    focusRequester.requestFocus()
+                },
+            placeholder = {
+                Text(
+                    text = stringResource(R.string.query_hint),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            },
+            leadingIcon = {
+                IconButton(onClick = {
+                    // Trigger search when clicking search icon
+                    if (viewModel.searchQuery.isNotEmpty()) {
+                        viewModel.triggerSearch()
+                        focusManager.clearFocus()
+                    }
+                }) {
+                    Icon(
+                        imageVector = Icons.Default.Search,
+                        contentDescription = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_search),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            },
+            trailingIcon = {
+                if (viewModel.searchQuery.isNotEmpty()) {
+                    IconButton(onClick = {
+                        viewModel.clearSearch()
+                        focusManager.clearFocus() // Dismiss keyboard when clearing search
+                    }) {
+                        Icon(
+                            imageVector = Icons.Default.Clear,
+                            contentDescription = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_clear),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+            },
+            keyboardOptions = KeyboardOptions(
+                imeAction = ImeAction.Search
+            ),
+            keyboardActions = KeyboardActions(
+                onSearch = {
+                    // Trigger search when pressing Enter
+                    if (viewModel.searchQuery.isNotEmpty()) {
+                        viewModel.triggerSearch()
+                    }
+                    focusManager.clearFocus()
+                }
+            ),
+            colors = TextFieldDefaults.colors(
+                focusedIndicatorColor = Color.Transparent,
+                unfocusedIndicatorColor = Color.Transparent,
+                disabledIndicatorColor = Color.Transparent,
+                focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+                unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+            ),
+            shape = RoundedCornerShape(24.dp),
+            singleLine = true
+        )
 }

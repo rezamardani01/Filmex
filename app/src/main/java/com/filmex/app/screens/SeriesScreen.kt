@@ -159,7 +159,7 @@ fun LoadingScreenSeries() {
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 items(6) { // Show 6 loading placeholders
-                    ShimmerSeriesItem(shimmerColor, shimmerColorShade)
+                    ShimmerFilmexSeriesCard(shimmerColor, shimmerColorShade)
                 }
             }
         }
@@ -167,7 +167,7 @@ fun LoadingScreenSeries() {
 }
 
 @Composable
-fun ShimmerSeriesItem(
+fun ShimmerFilmexSeriesCard(
     shimmerColor: Color,
     shimmerColorShade: Color
 ) {
@@ -196,7 +196,7 @@ fun SeriesGrid(
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         itemsIndexed(seriesList) { index, seriesItem ->
-            SeriesItem(
+            FilmexSeriesCard(
                 series = seriesItem,
                 onClick = {
                     // Save series to storage
@@ -250,7 +250,7 @@ fun ModernCircularProgressIndicatorSeries() {
 }
 
 @Composable
-fun SeriesItem(
+fun FilmexSeriesCard(
     series: Series,
     onClick: () -> Unit
 ) {

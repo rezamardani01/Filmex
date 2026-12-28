@@ -392,20 +392,18 @@ fun MovieDetailsContent(
             }
         }
         if (showQualities) {
-            AlertDialog(
-                onDismissRequest = { showQualities = false },
-                title = { Text(androidx.compose.ui.res.stringResource(com.filmex.app.R.string.play_options)) },
-                text = {
-                    Column(Modifier.verticalScroll(rememberScrollState())) {
-                        movie.sources.forEach { source ->
-                            TextButton(onClick = { showQualities = false; onPlayClick(source) }) {
-                                Text("${source.quality} • ${source.type}")
-                            }
+            com.filmex.app.components.FilmexBottomSheet(
+                androidx.compose.ui.res.stringResource(com.filmex.app.R.string.play_options),
+                dismiss = { showQualities = false }
+            ) {
+                Column(Modifier.verticalScroll(rememberScrollState())) {
+                    movie.sources.forEach { source ->
+                        TextButton(onClick = { showQualities = false; onPlayClick(source) }) {
+                            Text("${source.quality} • ${source.type}")
                         }
                     }
-                },
-                confirmButton = {}
-            )
+                }
+            }
         }
         // Genres
         if (movie.genres.isNotEmpty()) {

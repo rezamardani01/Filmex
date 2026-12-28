@@ -4,6 +4,8 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -54,4 +56,42 @@ fun FilmexErrorState(retry: () -> Unit) {
         FilmexEmptyState(stringResource(R.string.network_issue), true)
         FilmexButton(stringResource(R.string.retry_action), retry)
     }
+}
+
+@Composable
+fun FilmexIconButton(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, onClick: () -> Unit) {
+    FilledTonalIconButton(onClick = onClick) { Icon(icon, label) }
+}
+
+@Composable
+fun FilmexTopBar(onSearch: () -> Unit) {
+    Row(Modifier.fillMaxWidth().padding(horizontal = Cinema.gutter), verticalAlignment = Alignment.CenterVertically) {
+        Image(painterResource(R.drawable.splash_logo), null, Modifier.size(52.dp))
+        Text(stringResource(R.string.app_name), Modifier.weight(1f), style = MaterialTheme.typography.headlineSmall)
+        FilmexIconButton(Icons.Default.Search, stringResource(R.string.search), onSearch)
+    }
+}
+
+@Composable
+fun FilmexFilterChip(label: String, selected: Boolean, onClick: () -> Unit) {
+    FilterChip(selected = selected, onClick = onClick, label = { Text(label, maxLines = 1) },
+        shape = Cinema.corner)
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun FilmexBottomSheet(title: String, dismiss: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
+    ModalBottomSheet(onDismissRequest = dismiss, containerColor = MaterialTheme.colorScheme.surface) {
+        FilmexSectionHeader(title)
+        Column(Modifier.fillMaxWidth().padding(horizontal = Cinema.gutter).navigationBarsPadding(), content = content)
+    }
+}
+
+@Composable
+fun FilmexDialog(title: String, body: String, dismiss: () -> Unit, confirm: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = dismiss, title = { Text(title) }, text = { Text(body) },
+        confirmButton = { FilmexButton(stringResource(R.string.ui_remove), confirm) },
+        dismissButton = { TextButton(onClick = dismiss) { Text(stringResource(R.string.ui_cancel)) } }
+    )
 }

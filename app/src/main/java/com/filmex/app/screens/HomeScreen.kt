@@ -54,7 +54,7 @@ fun FilmexMovieCard(movie: Movie, onClick: () -> Unit) {
 }
 
 @Composable
-fun HomeScreen(films: MoviesViewModel, shows: SeriesViewModel, nav: NavController) {
+fun HomeScreen(films: MoviesViewModel, shows: SeriesViewModel, nav: NavController, countries: List<com.filmex.app.data.model.Country>) {
     val context = LocalContext.current
     val movies = films.movies
     val originals = shows.series
@@ -73,11 +73,7 @@ fun HomeScreen(films: MoviesViewModel, shows: SeriesViewModel, nav: NavControlle
     val posterWidth = if (DeviceUtils.isTv(context)) 178.dp else 142.dp
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
         item {
-            Row(Modifier.fillMaxWidth().padding(horizontal = Cinema.gutter), verticalAlignment = Alignment.CenterVertically) {
-                Image(painterResource(R.drawable.splash_logo), null, Modifier.size(52.dp))
-                Text("فیلمکس", Modifier.weight(1f), style = MaterialTheme.typography.headlineSmall)
-                TextButton(onClick = { nav.navigate("search") }) { Text(stringResource(R.string.search)) }
-            }
+            FilmexTopBar { nav.navigate("search") }
         }
         if (featured.isNotEmpty()) item {
             val pager = rememberPagerState { featured.size }
@@ -105,9 +101,20 @@ fun HomeScreen(films: MoviesViewModel, shows: SeriesViewModel, nav: NavControlle
         }
         item {
             LazyRow(contentPadding = PaddingValues(horizontal = Cinema.gutter), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                item { FilmexButton(stringResource(R.string.country_list)) { nav.navigate("search") } }
+                item { FilmexFilterChip(stringResource(R.string.ui_all_genres), films.selectedGenreId == 0) {
+                    films.selectGenre(0)
+                    nav.navigate("movies")
+                } }
                 items(films.genres) { genre ->
-                    OutlinedButton(onClick = { films.selectGenre(genre.id); nav.navigate("movies") }) { Text(genre.title) }
+                    FilmexFilterChip(genre.title, films.selectedGenreId == genre.id) { films.selectGenre(genre.id); nav.navigate("movies") }
+                }
+            }
+        }
+        if (countries.isNotEmpty()) item {
+            FilmexSectionHeader(stringResource(R.string.country_list))
+            LazyRow(contentPadding = PaddingValues(horizontal = Cinema.gutter), horizontalArrangement = Arrangement.spacedBy(Cinema.gap)) {
+                items(countries) { country ->
+                    FilmexFilterChip(country.title, false) { nav.navigate("country/${country.id}") }
                 }
             }
         }
@@ -130,7 +137,12 @@ fun HomeScreen(films: MoviesViewModel, shows: SeriesViewModel, nav: NavControlle
                 else -> remember(movies) { movies.filter { it.imdb in 0.1..10.0 }.sortedByDescending { it.imdb }.take(12) }
             }
             if (list.isNotEmpty()) {
-                FilmexSectionHeader(stringResource(title))
+                val label = when {
+                    title == R.string.movies && films.selectedFilterType == com.filmex.app.data.model.FilterType.DEFAULT -> R.string.new_movies
+                    title == R.string.series && shows.selectedFilterType == com.filmex.app.data.model.FilterType.DEFAULT -> R.string.new_shows
+                    else -> title
+                }
+                FilmexSectionHeader(stringResource(label))
                 LazyRow(contentPadding = PaddingValues(horizontal = Cinema.gutter), horizontalArrangement = Arrangement.spacedBy(Cinema.gap)) {
                     items(list.take(20)) { m ->
                         Box(Modifier.width(posterWidth)) {
