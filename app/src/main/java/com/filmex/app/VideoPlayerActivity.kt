@@ -1,5 +1,7 @@
 package com.filmex.app
 
+import androidx.compose.foundation.layout.absoluteOffset
+
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
@@ -236,6 +238,7 @@ class VideoPlayerActivity : ComponentActivity() {
                         return true
                     }
                     android.view.KeyEvent.KEYCODE_DPAD_RIGHT -> {
+                        if (player.duration <= 0) return true
                         val newPosition = (player.currentPosition + 10000).coerceAtMost(player.duration) // Forward 10 seconds
                         player.seekTo(newPosition)
                         return true
@@ -616,7 +619,7 @@ fun VideoPlayerScreen(
             }
             
             override fun onPlayerError(error: androidx.media3.common.PlaybackException) {
-                // Don't show error message, just mark as retrying
+                locked = false
                 isRetrying = true
                 buffering = false
                 showControls = true
@@ -631,7 +634,7 @@ fun VideoPlayerScreen(
                 // Attempt to retry after a delay
                 scope.launch {
                     delay(3000)
-                    if (playerError == null || !isRetrying) return@launch
+                    if (playerError == null || !isRetrying || !activity.hasWindowFocus()) return@launch
                     try {
                         exoPlayer?.let { player ->
                             // Retry loading the media
@@ -661,6 +664,9 @@ fun VideoPlayerScreen(
         
         try {
             exoPlayer.addListener(playerListener)
+            playerListener.onPlaybackStateChanged(exoPlayer.playbackState)
+            isPlaying = exoPlayer.isPlaying
+            exoPlayer.playerError?.let { playerListener.onPlayerError(it) }
         } catch (e: Exception) {
             // Ignore listener errors
         }
@@ -977,13 +983,35 @@ fun VideoPlayerScreen(
                     }
                 }
                 
-                // Middle play/pause button
+                // Keep physical rewind on the left in both layouts.
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
                         .weight(1f),
                     contentAlignment = Alignment.Center
                 ) {
+                    if (duration > 0 && exoPlayer.isCurrentMediaItemSeekable) {
+                        listOf(false, true).forEach { forward ->
+                            val seconds = videoPlayerSettings.seekTimeSeconds
+                            IconButton(onClick = {
+                                val change = seconds * (if (forward) 1000L else -1000L)
+                                val target = (exoPlayer.currentPosition + change).coerceIn(0L, duration)
+                                currentPosition = target
+                                exoPlayer.seekTo(target)
+                            }, modifier = Modifier.align(Alignment.Center)
+                                .absoluteOffset(x = if (forward) 92.dp else (-92).dp).size(52.dp)
+                                .background(Color.Black.copy(.56f), androidx.compose.foundation.shape.CircleShape)) {
+                                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                    Icon(if (forward) Icons.Default.Forward else Icons.Default.Replay,
+                                        androidx.compose.ui.res.stringResource(
+                                            if (forward) R.string.seek_next else R.string.seek_previous, seconds.toString()),
+                                        Modifier.size(19.dp), tint = Color.White)
+                                    Text(com.filmex.app.utils.LanguageUtils.digits(seconds.toString()),
+                                        style = MaterialTheme.typography.labelSmall, color = Color.White)
+                                }
+                            }
+                        }
+                    }
                     IconButton(
                         onClick = {
                             if (exoPlayer.playbackState == Player.STATE_ENDED) {
