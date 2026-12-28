@@ -1,5 +1,7 @@
 package com.filmex.app.screens
 
+import androidx.compose.ui.graphics.graphicsLayer
+
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -571,6 +573,8 @@ fun SeriesDetailsContent(
                 
                 // Favorite button
                 var isFavorite by remember { mutableStateOf(false) }
+            val heartScale = androidx.compose.animation.core.animateFloatAsState(
+                if (isFavorite) 1.16f else 1f, label = "saved")
                 val context = LocalContext.current
                 val seriesId = series.id
                 
@@ -642,6 +646,10 @@ fun SeriesDetailsContent(
                         .align(Alignment.TopEnd)
                 ) {
                     Icon(
+                        modifier = Modifier.graphicsLayer {
+                            scaleX = heartScale.value
+                            scaleY = heartScale.value
+                        },
                         imageVector = if (isFavorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
                         contentDescription = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_favorite),
                         tint = if (isFavorite) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
@@ -650,53 +658,8 @@ fun SeriesDetailsContent(
             }
         }
         
-        item {
-            // Genres
-            if (series.genres.isNotEmpty()) {
-                Text(
-                    text = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_genres),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.padding(start = 16.dp, top = 16.dp, end = 16.dp)
-                )
-                
-                // Improved genres display with better wrapping and styling
-                LazyRow(
-                    modifier = Modifier
-                        .padding(start = 16.dp, end = 16.dp, top = 8.dp)
-                        .fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    items(series.genres) { genre ->
-                        Card(
-                            colors = CardDefaults.cardColors(
-                                containerColor = MaterialTheme.colorScheme.primaryContainer
-                            ),
-                            shape = RoundedCornerShape(50.dp), // More rounded corners
-                            modifier = Modifier
-                                .height(32.dp) // Fixed height for consistency
-                        ) {
-                            Box(
-                                contentAlignment = Alignment.Center,
-                                modifier = Modifier
-                                    .fillMaxSize()
-                                    .padding(horizontal = 12.dp)
-                            ) {
-                                Text(
-                                    text = genre.title,
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onPrimaryContainer,
-                                    fontWeight = FontWeight.Medium,
-                                    maxLines = 1
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-        }
-        
+        item { Metadata(series.toMovie()) }
+
         item {
             // Description
             Row(
@@ -727,59 +690,21 @@ fun SeriesDetailsContent(
             }
         }
         
-        // Seasons selection
         if (seasonsViewModel.seasons.isNotEmpty()) {
             item {
-                Text(
-                    text = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_seasons),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.padding(start = 16.dp, top = 16.dp, end = 16.dp)
-                )
-            }
-            
-            item {
-                LazyRow(
-                    modifier = Modifier
-                        .padding(start = 16.dp, end = 16.dp, top = 8.dp)
-                        .fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
+                com.filmex.app.components.FilmexSectionHeader(
+                    androidx.compose.ui.res.stringResource(com.filmex.app.R.string.seasons_total,
+                        com.filmex.app.utils.LanguageUtils.digits(seasonsViewModel.seasons.size.toString())))
+                LazyRow(contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 14.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     items(seasonsViewModel.seasons.size) { index ->
-                        val season = seasonsViewModel.seasons[index]
-                        Card(
-                            modifier = Modifier
-                                .clickable { onSeasonSelected(index) },
-                            colors = CardDefaults.cardColors(
-                                containerColor = if (selectedSeasonIndex == index) 
-                                    MaterialTheme.colorScheme.primary 
-                                else 
-                                    MaterialTheme.colorScheme.surfaceVariant
-                            ),
-                            shape = RoundedCornerShape(12.dp)
-                        ) {
-                            Box(
-                                contentAlignment = Alignment.Center,
-                                modifier = Modifier
-                                    .padding(horizontal = 16.dp, vertical = 8.dp)
-                            ) {
-                                Text(
-                                    text = season.title,
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = if (selectedSeasonIndex == index) 
-                                        MaterialTheme.colorScheme.onPrimary 
-                                    else 
-                                        MaterialTheme.colorScheme.onSurfaceVariant,
-                                    fontWeight = FontWeight.Medium
-                                )
-                            }
-                        }
+                        com.filmex.app.components.FilmexFilterChip(
+                            seasonsViewModel.seasons[index].title, index == selectedSeasonIndex
+                        ) { onSeasonSelected(index) }
                     }
                 }
             }
         }
-        
         val season = seasonsViewModel.seasons.getOrNull(selectedSeasonIndex)
         when {
             seasonsViewModel.isLoading -> item { FilmexLoadingIndicator() }
@@ -792,11 +717,16 @@ fun SeriesDetailsContent(
                 )
             }
             else -> {
-                item { com.filmex.app.components.FilmexSectionHeader(season.title) }
+                item {
+                    androidx.compose.animation.Crossfade(season.title, label = "season") {
+                        com.filmex.app.components.FilmexSectionHeader(it)
+                    }
+                }
                 if (season.episodes.isEmpty()) item { com.filmex.app.components.FilmexEmptyState() }
                 items(season.episodes.size, key = { index -> "${season.id}:${season.episodes[index].id}:$index" }) { index ->
                     val episode = season.episodes[index]
                     EpisodeItem(
+                        number = index + 1,
                         episode = episode,
                         isWatched = (season.id to episode.id) in watched,
                         onPlayClick = { onEpisodeClick(episode) },
@@ -818,6 +748,7 @@ fun SeriesDetailsContent(
 
 @Composable
 fun EpisodeItem(
+    number: Int,
     episode: Episode,
     isWatched: Boolean,
     onPlayClick: () -> Unit,
@@ -901,6 +832,13 @@ fun EpisodeItem(
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     
+                    Text(
+                        text = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.episode_number,
+                            com.filmex.app.utils.LanguageUtils.digits(number.toString())) +
+                            episode.duration?.takeIf { it.isNotBlank() && it != "null" }?.let { " • $it" }.orEmpty(),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
                     // Show source count if there are multiple sources
                     if (episode.sources.size > 1) {
                         Text(

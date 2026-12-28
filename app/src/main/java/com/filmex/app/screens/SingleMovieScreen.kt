@@ -1,5 +1,7 @@
 package com.filmex.app.screens
 
+import androidx.compose.ui.graphics.graphicsLayer
+
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -301,6 +303,8 @@ fun MovieDetailsContent(
             
             // Favorite button
             var isFavorite by remember { mutableStateOf(false) }
+            val heartScale = androidx.compose.animation.core.animateFloatAsState(
+                if (isFavorite) 1.16f else 1f, label = "saved")
             val context = LocalContext.current
             val movieId = movie.id
             
@@ -373,7 +377,11 @@ fun MovieDetailsContent(
                     .align(Alignment.TopEnd)
             ) {
                 Icon(
-                    imageVector = if (isFavorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
+                    modifier = Modifier.graphicsLayer {
+                            scaleX = heartScale.value
+                            scaleY = heartScale.value
+                        },
+                        imageVector = if (isFavorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
                     contentDescription = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_favorite),
                     tint = if (isFavorite) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
                 )
@@ -409,51 +417,8 @@ fun MovieDetailsContent(
                 }
             }
         }
-        // Genres
-        if (movie.genres.isNotEmpty()) {
-            Text(
-                text = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_genres),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.padding(start = 16.dp, top = 16.dp, end = 16.dp)
-            )
-            
-            // Improved genres display with better wrapping and styling
-            LazyRow(
-                modifier = Modifier
-                    .padding(start = 16.dp, end = 16.dp, top = 8.dp)
-                    .fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                items(movie.genres) { genre ->
-                    Card(
-                        colors = CardDefaults.cardColors(
-                            containerColor = MaterialTheme.colorScheme.primaryContainer
-                        ),
-                        shape = RoundedCornerShape(50.dp), // More rounded corners
-                        modifier = Modifier
-                            .height(32.dp) // Fixed height for consistency
-                    ) {
-                        Box(
-                            contentAlignment = Alignment.Center,
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .padding(horizontal = 12.dp)
-                        ) {
-                            Text(
-                                text = genre.title,
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onPrimaryContainer,
-                                fontWeight = FontWeight.Medium,
-                                maxLines = 1
-                            )
-                        }
-                    }
-                }
-            }
-        }
-        
+        Metadata(movie)
+
         // Description
         Row(
             modifier = Modifier

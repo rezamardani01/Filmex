@@ -242,4 +242,6 @@
     <string name="retry_shelf">دریافت «%1$s» انجام نشد</string>
     <string name="shelf_title">مجموعه</string>
     <string name="no_more">پایان مجموعه</string>
+    <string name="seasons_total">%1$s فصل</string>
+    <string name="episode_number">قسمت %1$s</string>
 </resources>

@@ -1,5 +1,7 @@
 package com.filmex.app.components
 
+import androidx.compose.animation.animateContentSize
+
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -42,7 +44,7 @@ fun ExpandableText(
     var showReadMore by remember { mutableStateOf(false) }
     val context = LocalContext.current
     
-    Column(modifier = modifier) {
+    Column(modifier = modifier.animateContentSize()) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
