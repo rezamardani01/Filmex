@@ -47,13 +47,14 @@ import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 
 data class Shelf(val title: String, val shows: Boolean = false, val genre: Int = 0,
-    val order: FilterType = FilterType.DEFAULT, val year: Int = 0) : java.io.Serializable
+    val order: FilterType = FilterType.DEFAULT, val year: Int = 0, val region: Int = 0) : java.io.Serializable
 
 data class Page(val entries: List<Movie> = emptyList(), val next: Int = 0,
     val busy: Boolean = false, val failed: Boolean = false, val end: Boolean = false)
 
 class ShelfBook : ViewModel() {
     private val slots = Semaphore(2)
+    private val regions = com.filmex.app.data.repository.CountryPostersRepository()
     private val movies = MovieRepository()
     private val series = SeriesRepository()
     private val pages = mutableStateMapOf<Shelf, Page>()
@@ -74,7 +75,10 @@ class ShelfBook : ViewModel() {
         pages[key] = old.copy(busy = true, failed = false)
         try {
             val result = seed ?: slots.withPermit {
-                if (key.shows) series.getSeries(old.next, key.genre, key.order).map { it.toMovie() }
+                if (key.region > 0) regions.getPostersByCountry(key.region, old.next, key.order)
+                    .filter { poster -> (poster.isMovie() || poster.isSeries()) && poster.country.any { it.id == key.region } }
+                    .map { it.toMovie() }
+                else if (key.shows) series.getSeries(old.next, key.genre, key.order).map { it.toMovie() }
                 else movies.getMovies(old.next, key.genre, key.order)
             }
             currentCoroutineContext().ensureActive()
@@ -82,7 +86,7 @@ class ShelfBook : ViewModel() {
             val entries = (old.entries + result.filter {
                 it.title.isNotBlank() && (key.year == 0 || it.year == key.year) &&
                     (key.order != FilterType.BY_IMDB || it.imdb in 0.1..10.0)
-            }).distinctBy { it.id }
+            }).distinctBy { it.type to it.id }
             pages[key] = Page(entries, old.next + 1, end = result.isEmpty() || entries.size == old.entries.size)
         } catch (error: Exception) {
             if (token == generation) pages[key] = old.copy(failed = currentCoroutineContext().isActive)
@@ -92,13 +96,13 @@ class ShelfBook : ViewModel() {
 }
 
 private fun openEntry(context: android.content.Context, nav: NavController, entry: Movie, show: Boolean) {
-    if (show) {
+    if (show || entry.type == "serie") {
         with(entry) {
             StorageUtils.saveSeriesToFile(context, Series(id, type, title, description, year, imdb,
                 rating, duration, image, cover, genres, country))
         }
     } else StorageUtils.saveMovieToFile(context, entry)
-    nav.navigate(if (show) "single_series/${entry.id}" else "single_movie/${entry.id}")
+    nav.navigate(if (show || entry.type == "serie") "single_series/${entry.id}" else "single_movie/${entry.id}")
 }
 
 @Composable
@@ -131,7 +135,7 @@ fun ShelfRow(key: Shelf, book: ShelfBook, nav: NavController, seed: List<Movie>?
             }
             LazyRow(contentPadding = PaddingValues(horizontal = Cinema.gutter),
                 horizontalArrangement = Arrangement.spacedBy(Cinema.gap)) {
-                items(page.entries.take(12), key = { it.id }) { entry ->
+                items(page.entries.take(12), key = { "${it.type}:${it.id}" }) { entry ->
                     Box(Modifier.width(if (com.filmex.app.utils.DeviceUtils.isTv(context)) Cinema.tvPoster else Cinema.poster)) {
                         FilmexContentCard(entry, compact = true) { openEntry(context, nav, entry, key.shows) }
                     }
@@ -157,7 +161,7 @@ fun CollectionScreen(key: Shelf, book: ShelfBook, nav: NavController) {
         FilterPanel(page.entries, matches.size, filter) { filter = it }
         LazyVerticalGrid(GridCells.Adaptive(136.dp), Modifier.weight(1f),
             verticalArrangement = Arrangement.spacedBy(Cinema.gap), horizontalArrangement = Arrangement.spacedBy(Cinema.gap)) {
-            items(matches, key = { it.id }) { movie ->
+            items(matches, key = { "${it.type}:${it.id}" }) { movie ->
                 FilmexContentCard(movie) { openEntry(context, nav, movie, key.shows) }
             }
         }

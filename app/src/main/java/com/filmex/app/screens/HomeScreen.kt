@@ -66,7 +66,11 @@ fun HomeScreen(films: MoviesViewModel, shows: SeriesViewModel, nav: NavControlle
             order = FilterType.BY_YEAR, year = year),
         Shelf(stringResource(R.string.year_shelf, stringResource(R.string.series), digits(year.toString())),
             true, order = FilterType.BY_YEAR, year = year)
-    ) + films.genres.distinctBy { it.id }.filter { it.id > 0 }.map { Shelf(it.title, genre = it.id) }
+    ) + films.genres.distinctBy { it.id }.filter { it.id > 0 }.flatMap {
+        listOf(Shelf(it.title, genre = it.id), Shelf(stringResource(R.string.series) + " • " + it.title, true, it.id))
+    } + countries.distinctBy { it.id }.filter { it.id > 0 && it.title.isNotBlank() }.map {
+        Shelf(it.title, region = it.id)
+    }
     androidx.compose.material3.pulltorefresh.PullToRefreshBox(
         isRefreshing = films.isLoading && movies.isNotEmpty(),
         onRefresh = { book.refresh(); films.refresh(); shows.refresh() }
@@ -106,7 +110,7 @@ fun HomeScreen(films: MoviesViewModel, shows: SeriesViewModel, nav: NavControlle
                     films.selectGenre(0)
                     nav.navigate("movies")
                 } }
-                items(films.genres) { genre ->
+                items(films.genres.distinctBy { it.id }, key = { it.id }) { genre ->
                     GenreTile(genre.title, films.selectedGenreId == genre.id) { films.selectGenre(genre.id); nav.navigate("movies") }
                 }
             }
@@ -132,7 +136,7 @@ fun HomeScreen(films: MoviesViewModel, shows: SeriesViewModel, nav: NavControlle
             }
         }
         if (shows.errorMessage != null && series.isEmpty()) item { FilmexErrorState { shows.retry() } }
-        itemsIndexed(shelves, key = { index, shelf -> "shelf-$index-${shelf.genre}" }) { index, shelf ->
+        itemsIndexed(shelves, key = { index, shelf -> "shelf-${shelf.shows}-${shelf.order}-${shelf.year}-${shelf.genre}-${shelf.region}" }) { index, shelf ->
             val seed = when {
                 index == 0 && films.selectedGenreId == 0 && films.selectedFilterType == FilterType.DEFAULT && films.currentPage == 0 ->
                     if (films.isLoading) emptyList() else movies

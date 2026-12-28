@@ -23,7 +23,10 @@ class MovieRepository : BaseRepository() {
                 
                 val jsonData = executeRequest(url) { Request.Builder().url(it).build() }
                 
-                parseMovies(jsonData)
+                parseMovies(jsonData) .filter { entry ->
+                    entry.id > 0 && entry.type == "movie" && entry.title.isNotBlank() &&
+                        (genreId == 0 || entry.genres.any { it.id == genreId })
+                }.distinctBy { it.id }
             } catch (e: Exception) {
                 throw Exception("Error fetching movies: ${e.message}")
             }
@@ -60,7 +63,7 @@ class MovieRepository : BaseRepository() {
         return Movie(
             id = movieObj.optInt("id", 0),
             type = movieObj.optString("type", ""),
-            title = movieObj.optString("title", "Unknown Title"),
+            title = movieObj.optString("title", ""),
             description = movieObj.optString("description", "No description available"),
             year = movieObj.optInt("year", 0),
             imdb = movieObj.optDouble("imdb", 0.0),
