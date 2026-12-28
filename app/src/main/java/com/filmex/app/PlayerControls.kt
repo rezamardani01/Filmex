@@ -47,7 +47,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import kotlin.math.roundToInt
 
 @Composable
-fun GestureSurface(enabled: Boolean, controls: Boolean, tap: () -> Unit, doubleTap: (Boolean) -> Unit) {
+fun GestureSurface(enabled: Boolean, gestures: Boolean, controls: Boolean, tap: () -> Unit, doubleTap: (Boolean) -> Unit) {
     val context = LocalContext.current
     val audio = remember { context.getSystemService(android.content.Context.AUDIO_SERVICE) as AudioManager }
     val window = (context as Activity).window
@@ -74,7 +74,7 @@ fun GestureSurface(enabled: Boolean, controls: Boolean, tap: () -> Unit, doubleT
             detectVerticalDragGestures(
                 onDragStart = { point ->
                     volume = point.x > size.width / 2f
-                    accept = (!showing || point.y in 68.dp.toPx()..(size.height - 114.dp.toPx())) &&
+                    accept = gestures && (!showing || point.y in 68.dp.toPx()..(size.height - 114.dp.toPx())) &&
                         (!volume || !audio.isVolumeFixed)
                     if (accept) {
                         raw = if (volume) audio.getStreamVolume(stream).toFloat() / max

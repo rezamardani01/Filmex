@@ -23,6 +23,7 @@ import android.widget.FrameLayout
 import kotlin.math.abs
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.material.icons.filled.Hd
 import androidx.compose.material.icons.filled.LockOpen
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.AspectRatio
@@ -349,8 +350,18 @@ fun VideoPlayerScreen(
     onPlayerReady: (ExoPlayer) -> Unit
 ) {
     val context = LocalContext.current
+    val activity = context as Activity
+    val options = remember { context.getSharedPreferences("experience", 0) }
+    val choices = remember {
+        kotlinx.serialization.json.Json.decodeFromString<List<com.filmex.app.data.model.Source>>(
+            activity.intent.getStringExtra("choices") ?: "[]")
+    }
+    var selected by remember { mutableStateOf(choices.firstOrNull { it.url == videoUrl }) }
+    var qualityOpen by remember { mutableStateOf(false) }
+    var ended by remember { mutableStateOf(false) }
+    var next by remember { mutableStateOf<Pair<WatchPoint, List<com.filmex.app.data.model.Source>>?>(null) }
     var isPlaying by remember { mutableStateOf(true) }
-    var currentPosition by remember { mutableStateOf(History.read(context, watch)) }
+    var currentPosition by remember { mutableStateOf(if (options.getBoolean("continue", true)) History.read(context, watch) else 0L) }
     var duration by remember { mutableStateOf(0L) }
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     var buffering by remember { mutableStateOf(false) }
@@ -365,7 +376,7 @@ fun VideoPlayerScreen(
     var showForwardIndicator by remember { mutableStateOf(false) }
     var showRewindIndicator by remember { mutableStateOf(false) }
     var wasPlayingBeforeSeek by remember { mutableStateOf(false) }
-    var playbackSpeed by remember { mutableStateOf(1.0f) }
+    var playbackSpeed by remember { mutableStateOf(options.getFloat("speed", 1f)) }
     var showSpeedDropdown by remember { mutableStateOf(false) }
     var playerInitialized by remember { mutableStateOf(false) }
     var hasMarkedAsWatched by remember { mutableStateOf(false) }
@@ -436,7 +447,7 @@ fun VideoPlayerScreen(
                 .setTrackSelector(selector)
                 .build().apply {
                     try {
-                        setMediaItem(MediaItem.fromUri(Uri.parse(videoUrl)))
+                        setMediaItem(MediaItem.fromUri(Uri.parse(selected?.url ?: videoUrl)))
                         prepare()
                         // If we're retrying, seek to the current position
                         if (currentPosition > 0) {
@@ -499,9 +510,9 @@ fun VideoPlayerScreen(
     fun checkpoint() {
         val player = exoPlayer ?: return
         if (player.duration <= 0 || !player.isCurrentMediaItemSeekable) return
-        val point = watch.copy(position = player.currentPosition, duration = player.duration,
+        val point = watch.copy(source = selected?.id ?: watch.source, position = player.currentPosition, duration = player.duration,
             updated = System.currentTimeMillis())
-        History.save(context, point)
+        if (options.getBoolean("continue", true) || point.completed) History.save(context, point)
         if (point.completed && !hasMarkedAsWatched && seriesId != null && seasonId != null && episodeId != null) {
             StorageUtils.saveWatchedEpisode(context, WatchedEpisode(seriesId, seasonId, episodeId))
             hasMarkedAsWatched = true
@@ -512,6 +523,37 @@ fun VideoPlayerScreen(
             delay(5000)
             if (exoPlayer.isPlaying) checkpoint()
         }
+    }
+
+    fun playNext() {
+        val (item, sources) = next ?: return
+        val choice = sources.firstOrNull { it.quality == selected?.quality } ?: sources.firstOrNull() ?: return
+        VideoPlayerActivity.play(context, item, choice, sources)
+        activity.finish()
+    }
+
+    LaunchedEffect(ended) {
+        if (!ended || watch.episode < 0) return@LaunchedEffect
+        showControls = true
+        locked = false
+        try {
+            val seasons = com.filmex.app.data.repository.SeasonsRepository().getSeasons(watch.id)
+            val index = seasons.indexOfFirst { it.id == watch.season }
+            val group = seasons.getOrNull(index) ?: return@LaunchedEffect
+            val i = group.episodes.indexOfFirst { it.id == watch.episode }
+            if (i < 0) return@LaunchedEffect
+            val same = i + 1 < group.episodes.size
+            val season = if (same) group else seasons.getOrNull(index + 1) ?: return@LaunchedEffect
+            val episode = season.episodes.getOrNull(if (same) i + 1 else 0) ?: return@LaunchedEffect
+            if (episode.sources.isEmpty()) return@LaunchedEffect
+            next = WatchPoint(watch.id, watch.title, watch.image, season.id, episode.id,
+                if (same) index + 1 else index + 2, if (same) i + 2 else 1) to episode.sources
+            if (options.getBoolean("autoplay", false)) {
+                delay(4000)
+                if (activity.hasWindowFocus()) playNext()
+            }
+        } catch (e: kotlinx.coroutines.CancellationException) { throw e }
+        catch (_: Exception) { next = null }
     }
 
     // Update playback speed when it changes
@@ -535,6 +577,7 @@ fun VideoPlayerScreen(
             }
             
             override fun onPlaybackStateChanged(playbackState: Int) {
+                ended = playbackState == Player.STATE_ENDED
                 buffering = playbackState == Player.STATE_BUFFERING
                 if (playbackState == Player.STATE_READY) {
                     retryCount = 0
@@ -588,7 +631,7 @@ fun VideoPlayerScreen(
                     try {
                         exoPlayer?.let { player ->
                             // Retry loading the media
-                            player.setMediaItem(MediaItem.fromUri(Uri.parse(videoUrl)))
+                            player.setMediaItem(MediaItem.fromUri(Uri.parse(selected?.url ?: videoUrl)))
                             player.prepare()
                             // Seek to the stored position after preparing
                             player.seekTo(retryPosition)
@@ -656,9 +699,9 @@ fun VideoPlayerScreen(
     }
     
     // Hide controls after a delay
-    LaunchedEffect(showControls, isPlaying, isSeeking, showTrackSelectionDialog, showSpeedDropdown) {
+    LaunchedEffect(showControls, isPlaying, isSeeking, showTrackSelectionDialog, showSpeedDropdown, qualityOpen) {
         try {
-            if (showControls && isPlaying && !isSeeking && !showTrackSelectionDialog && !showSpeedDropdown) {
+            if (showControls && isPlaying && !isSeeking && !showTrackSelectionDialog && !showSpeedDropdown && !qualityOpen) {
                 delay(3000) // Hide controls after 3 seconds
                 showControls = false
             }
@@ -764,7 +807,7 @@ fun VideoPlayerScreen(
             }
         )
         
-        GestureSurface(!locked, showControls, { showControls = !showControls }) { forward ->
+        GestureSurface(!locked, options.getBoolean("gestures", true), showControls, { showControls = !showControls }) { forward ->
             if (exoPlayer.duration > 0) {
                 val step = videoPlayerSettings.seekTimeSeconds * 1000L
                 val target = (exoPlayer.currentPosition + if (forward) step else -step).coerceIn(0L, exoPlayer.duration)
@@ -870,11 +913,37 @@ fun VideoPlayerScreen(
                     
                     Text(
                         text = title,
-                        modifier = Modifier.align(Alignment.Center).padding(start = 54.dp, end = 150.dp),
+                        modifier = Modifier.align(Alignment.Center).padding(start = 54.dp, end = if (choices.size > 1) 196.dp else 150.dp),
                         maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                         color = Color.White, style = MaterialTheme.typography.titleMedium
                     )
                     Row(Modifier.align(Alignment.CenterEnd).padding(end = 46.dp)) {
+                        if (choices.size > 1) Box {
+                            IconButton(onClick = { qualityOpen = true }) {
+                                Icon(Icons.Default.Hd, androidx.compose.ui.res.stringResource(R.string.quality_switch), tint = Color.White)
+                            }
+                            androidx.compose.material3.DropdownMenu(expanded = qualityOpen, onDismissRequest = { qualityOpen = false }) {
+                                choices.forEach { choice ->
+                                    androidx.compose.material3.DropdownMenuItem(
+                                        text = { Text(choice.quality, color = if (choice == selected) MaterialTheme.colorScheme.primary
+                                            else MaterialTheme.colorScheme.onSurface) },
+                                        onClick = {
+                                            qualityOpen = false
+                                            if (selected != choice) {
+                                                val position = exoPlayer.currentPosition
+                                                val play = exoPlayer.playWhenReady || playerError != null
+                                                selected = choice
+                                                retryCount = 0
+                                                playerError = null
+                                                isRetrying = false
+                                                exoPlayer.setMediaItem(MediaItem.fromUri(choice.url), position)
+                                                exoPlayer.prepare()
+                                                exoPlayer.playWhenReady = play
+                                            }
+                                        })
+                                }
+                            }
+                        }
                         IconButton(onClick = { locked = true }) {
                             Icon(Icons.Default.Lock, androidx.compose.ui.res.stringResource(R.string.lock_controls), tint = Color.White)
                         }
@@ -913,8 +982,10 @@ fun VideoPlayerScreen(
                 ) {
                     IconButton(
                         onClick = {
-                            if (exoPlayer.playbackState == Player.STATE_ENDED) exoPlayer.seekTo(0)
-                            exoPlayer.playWhenReady = !exoPlayer.playWhenReady
+                            if (exoPlayer.playbackState == Player.STATE_ENDED) {
+                                exoPlayer.seekTo(0)
+                                exoPlayer.play()
+                            } else exoPlayer.playWhenReady = !exoPlayer.playWhenReady
                         },
                         modifier = Modifier
                             .size(64.dp)
@@ -974,7 +1045,7 @@ fun VideoPlayerScreen(
                                                 // Store current position and playback state before retrying
                                                 val retryPosition = currentPosition
                                                 val wasPlaying = true
-                                                player.setMediaItem(MediaItem.fromUri(Uri.parse(videoUrl)))
+                                                player.setMediaItem(MediaItem.fromUri(Uri.parse(selected?.url ?: videoUrl)))
                                                 player.prepare()
                                                 // Seek to the stored position after preparing
                                                 player.seekTo(retryPosition)
@@ -1074,6 +1145,11 @@ fun VideoPlayerScreen(
             }
         }
         
+        if (ended && next != null) {
+            Box(Modifier.align(Alignment.CenterEnd).padding(24.dp)) {
+                com.filmex.app.components.FilmexButton(androidx.compose.ui.res.stringResource(R.string.next_episode)) { playNext() }
+            }
+        }
         // Track selection dialog
         if (showTrackSelectionDialog) {
             TrackSelectionDialog(

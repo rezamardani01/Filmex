@@ -256,4 +256,20 @@
     <string name="resume_unavailable">منبع این عنوان فعلاً در دسترس نیست.</string>
     <string name="resume_label">ادامه • %1$s٪</string>
     <string name="resume_episode">فصل %1$s • قسمت %2$s</string>
+    <string name="next_episode">قسمت بعدی</string>
+    <string name="quality_switch">تغییر کیفیت پخش</string>
+    <string name="gestures">کنترل صدا و روشنایی با کشیدن انگشت</string>
+    <string name="autoplay">پخش خودکار قسمت بعدی</string>
+    <string name="default_speed">سرعت پیش‌فرض پخش</string>
+    <string name="haptic">بازخورد لمسی منو</string>
+    <string name="continue_enabled">ذخیرهٔ موقعیت توقف</string>
+    <string name="player_missing">پخش این منبع ممکن نیست</string>
+    <string name="player_preferences">رفتار پخش و تعامل</string>
+    <string name="storage_management">حافظه و تاریخچه</string>
+    <string name="clear_positions">حذف موقعیت‌های ادامهٔ تماشا</string>
+    <string name="clear_images">پاک کردن تصاویر کش‌شده</string>
+    <string name="cache_label">کش تصویر • %1$s</string>
+    <string name="confirm_clear">داده‌های انتخاب‌شده از این دستگاه حذف شوند؟</string>
+    <string name="done_clear">داده‌ها پاک شدند</string>
+    <string name="speed_value">%1$s برابر</string>
 </resources>
