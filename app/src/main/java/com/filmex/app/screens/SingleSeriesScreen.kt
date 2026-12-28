@@ -333,68 +333,29 @@ fun DownloadMenu(
     
     // Only show the quality selection if there are multiple sources
     if (sources.size > 1 && !showDownloadOptions) {
-        AlertDialog(
-            onDismissRequest = onDismiss,
-            title = {
-                Text(
-                    text = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_select_quality_to_download),
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.Bold
-                )
-            },
-            text = {
-                Text(
-                    text = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_choose_a_quality_option_for_download),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            },
-            confirmButton = {
-                Column(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    sources.forEach { source ->
-                        Button(
-                            onClick = { 
-                                selectedSource = source
-                                showDownloadOptions = true
-                            },
-                            modifier = Modifier.fillMaxWidth(),
-                            shape = RoundedCornerShape(16.dp),
-                            colors = androidx.compose.material3.ButtonDefaults.buttonColors(
-                                containerColor = MaterialTheme.colorScheme.primaryContainer,
-                                contentColor = MaterialTheme.colorScheme.onPrimaryContainer
-                            ),
-                            elevation = androidx.compose.material3.ButtonDefaults.elevatedButtonElevation()
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Download,
-                                contentDescription = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_download),
-                                modifier = Modifier.size(20.dp)
-                            )
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text(source.quality)
+        com.filmex.app.components.FilmexBottomSheet(
+            androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_select_quality_to_download), onDismiss
+        ) {
+            Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
+                sources.forEach { source ->
+                    Row(Modifier.fillMaxWidth().cinemaTap {
+                        selectedSource = source
+                        showDownloadOptions = true
+                    }.padding(vertical = 14.dp, horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Default.Download, null, tint = MaterialTheme.colorScheme.primary)
+                        Text(source.quality, Modifier.weight(1f).padding(horizontal = 10.dp))
+                        if (com.filmex.app.Transfers.supported(source.url)) {
+                            Icon(androidx.compose.ui.res.painterResource(com.filmex.app.R.drawable.filmex_mark),
+                                androidx.compose.ui.res.stringResource(com.filmex.app.R.string.fx_save),
+                                Modifier.size(22.dp), tint = MaterialTheme.colorScheme.primary)
                         }
                     }
-                    
-                    // Cancel button
-                    TextButton(
-                        onClick = onDismiss,
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(16.dp)
-                    ) {
-                        Text(androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_cancel))
-                    }
+                    androidx.compose.material3.HorizontalDivider()
                 }
-            },
-            containerColor = MaterialTheme.colorScheme.surface,
-            shape = RoundedCornerShape(20.dp),
-            tonalElevation = 6.dp
-        )
+            }
+        }
     }
 }
-
 
 @Composable
 fun SeriesDetailsContent(
