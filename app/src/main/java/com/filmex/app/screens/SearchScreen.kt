@@ -154,11 +154,19 @@ fun SearchScreen(
             viewModel.isLoading -> LoadingScreen()
             viewModel.errorMessage != null -> com.filmex.app.components.FilmexErrorState { viewModel.triggerSearch() }
             viewModel.searchResults.isNotEmpty() -> {
-                SearchResultsGrid(
-                    posters = viewModel.searchResults,
-                    navController = navController,
-                    context = context
-                )
+                val query = viewModel.completedQuery
+                var active by androidx.compose.runtime.saveable.rememberSaveable(query) {
+                    mutableStateOf(com.filmex.app.data.model.Refinement())
+                }
+                val results = viewModel.searchResults
+                val index = remember(results) { results.associateBy { it.type to it.id } }
+                val input = remember(results) { index.values.map { it.toMovie() } }
+                val matches = remember(input, active) { active.filter(input).mapNotNull { index[it.type to it.id] } }
+                FilterPanel(input, matches.size, active) { active = it }
+                androidx.compose.runtime.key(active, query) {
+                    if (matches.isEmpty()) com.filmex.app.components.FilmexEmptyState(stringResource(R.string.no_match))
+                    else SearchResultsGrid(matches, navController, context)
+                }
             }
             // Only show stringResource(R.string.no_match) after a search has been performed
             viewModel.hasSearched && viewModel.searchQuery.isNotEmpty() && !viewModel.isLoading -> {
@@ -228,7 +236,7 @@ fun SearchResultsGrid(
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        items(posters) { poster ->
+        items(posters, key = { "${it.type}:${it.id}" }) { poster ->
             PosterItem(
                 poster = poster,
                 onClick = {

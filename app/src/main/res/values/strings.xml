@@ -217,4 +217,22 @@
     <string name="empty_hint">با انتخاب دسته‌ای دیگر، عنوان‌های بیشتری پیدا کنید.</string>
     <string name="kind_movie">فیلم</string>
     <string name="kind_series">سریال</string>
+    <string name="local_only">فیلتر و مرتب‌سازی فقط روی موارد دریافت‌شده اعمال می‌شوند.</string>
+    <string name="apply_filters">اعمال فیلترها</string>
+    <string name="reset_filters">حذف فیلترها</string>
+    <string name="sort_by">مرتب‌سازی</string>
+    <string name="type_label">نوع اثر</string>
+    <string name="filter_count">فیلترها (%1$s)</string>
+    <string name="result_count">%1$s نتیجه</string>
+    <string name="years_label">سال انتشار</string>
+    <string name="quality_label">کیفیت</string>
+    <string name="score_label">امتیاز IMDb</string>
+    <string name="server_order">ترتیب سرویس</string>
+    <string name="newest">جدیدترین سال</string>
+    <string name="oldest">قدیمی‌ترین سال</string>
+    <string name="highest">بالاترین امتیاز</string>
+    <string name="lowest">پایین‌ترین امتیاز</string>
+    <string name="ascending">نام صعودی</string>
+    <string name="descending">نام نزولی</string>
+    <string name="next_page">نمایش بیشتر</string>
 </resources>
