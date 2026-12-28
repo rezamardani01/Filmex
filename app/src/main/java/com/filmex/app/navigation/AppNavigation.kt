@@ -51,8 +51,8 @@ fun AppNavigation(
             val isSystemInDarkMode = isSystemInDarkTheme()
             SplashScreen(
                 onTimeout = {
-                    navController.popBackStack()
-                    navController.navigate(AppScreens.Movies.route) {
+                    navController.navigate(AppScreens.Home.route) {
+                        popUpTo(AppScreens.Splash.route) { inclusive = true }
                         // Prevent re-adding splash to back stack
                         launchSingleTop = true
                     }
@@ -75,6 +75,9 @@ fun AppNavigation(
             )
         }
         
+        composable(route = AppScreens.Home.route) {
+            com.filmex.app.screens.HomeScreen(moviesViewModel, seriesViewModel, navController)
+        }
         composable(route = AppScreens.Movies.route) {
             MoviesScreen(viewModel = moviesViewModel, navController = navController)
         }

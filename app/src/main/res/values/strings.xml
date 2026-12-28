@@ -21,4 +21,7 @@
     <string name="retry_action">تلاش دوباره</string>
     <string name="network_issue">اتصال به سرور برقرار نشد</string>
     <string name="nothing_here">هنوز چیزی برای نمایش نیست</string>
+    <string name="top_rated">بالاترین امتیازها در این فهرست</string>
+    <string name="country_list">کشورها</string>
+    <string name="genres_list">ژانرها</string>
 </resources>

@@ -112,7 +112,7 @@ fun FilmexBottomNavigation(navController: NavController) {
                             // Restore state when reselecting a previously selected item
                             restoreState = true
                             // Pop up to the current destination to avoid building up a large stack
-                            popUpTo(navController.graph.findStartDestination().id) {
+                            popUpTo(AppScreens.Home.route) {
                                 saveState = true
                             }
                         }
