@@ -11,6 +11,10 @@ android {
 
     defaultConfig {
         applicationId = "com.filmex.app"
+        if (providers.gradleProperty("filmexPreview").isPresent) {
+            require(providers.gradleProperty("filmexEmulatorOnly").isPresent)
+            applicationIdSuffix = ".preview"
+        }
         // Supported Android versions: Android 7.0 (API 24) and higher
         // Android 6.0 (API 23) and earlier are not supported
         minSdk = 24
