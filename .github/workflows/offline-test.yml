@@ -2,7 +2,7 @@ name: Offline transfer on Android Emulator
 on:
   workflow_dispatch:
   push:
-    branches: [development, master]
+    branches: [development, main]
     paths:
       - .github/workflows/offline-test.yml
       - app/src/androidTest/**
