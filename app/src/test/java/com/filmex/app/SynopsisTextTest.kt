@@ -5,6 +5,11 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class SynopsisTextTest {
+    @Test fun sourceBadgesAreNotPartOfTheStory() {
+        assertEquals("سفر آغاز شد.", synopsisText("خلاصه داستان: سفر آغاز شد. زیرنویس چسبیده فارسی", "X"))
+        assertEquals("سفر آغاز شد.", synopsisText("نام اصلی سریال: X\nسفر آغاز شد.\nدوبله فارسی", "X"))
+        assertEquals("او با زبان اصلی آشنا شد.", synopsisText("او با زبان اصلی آشنا شد.", "X"))
+    }
     @Test fun labeledStory() {
         assertEquals("سفر آغاز شد.", synopsisText("نام اصلی: X<br>ژانر: اکشن<br>خلاصه داستان: سفر آغاز شد. بازیگران: الف", "X"))
         assertEquals("سفر آغاز شد.", synopsisText("نام سریال : X\nژانر: اکشن\nسفر آغاز شد.", "X"))
