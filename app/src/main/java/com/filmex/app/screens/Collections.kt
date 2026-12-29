@@ -58,6 +58,11 @@ class ShelfBook : ViewModel() {
     var lastSpotlight by mutableStateOf<Set<Int>?>(null)
         internal set
     val randomSeed = kotlin.random.Random.nextInt()
+    // Keep only IDs for evicted shelves so scrolling back cannot reassign their posters.
+    private val candidates = mutableStateMapOf<Shelf, List<Pair<String, Int>>>()
+    fun previews(order: List<Shelf>, featured: List<Movie>) =
+        uniquePreviews(order, candidates, featured.map { it.type to it.id })
+
     private val slots = Semaphore(2)
     private val regions = com.filmex.app.data.repository.CountryPostersRepository()
     private val movies = MovieRepository()
@@ -107,6 +112,7 @@ class ShelfBook : ViewModel() {
                 it.title.isNotBlank() && (key.year == 0 || it.year == key.year) &&
                     (key.order != FilterType.BY_IMDB || it.imdb in 0.1..10.0)
             }).distinctBy { it.type to it.id }
+            candidates[key] = entries.take(60).map { it.type to it.id }
             state(key).value = Page(entries, old.next + 1, end = result.isEmpty() || entries.size == previous.size)
             trimPages()
         } catch (error: Exception) {
@@ -127,31 +133,41 @@ private fun openEntry(context: android.content.Context, nav: NavController, entr
 }
 
 @Composable
-fun ShelfRow(key: Shelf, book: ShelfBook, nav: NavController, seed: List<Movie>? = null) {
+fun ShelfRow(key: Shelf, book: ShelfBook, nav: NavController, seed: List<Movie>?,
+             previews: State<Map<Shelf, Set<Pair<String, Int>>>>) {
     val page = book[key]
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    val allowed = previews.value[key].orEmpty()
+    val shown = remember(page.entries, allowed) {
+        page.entries.filter { (it.type to it.id) in allowed }
+    }
+    LaunchedEffect(key, book.generation, page.next, shown.size) {
+        // At most one extra page when overlaps leave too few cards.
+        if (page.next == 1 && !page.end && !page.busy && !page.failed && shown.size < 4)
+            book.load(key, more = true)
+    }
     LaunchedEffect(key, book.generation, seed?.isEmpty()) {
         if (seed?.isEmpty() == true) return@LaunchedEffect
         book.load(key, seed = seed)
     }
     when {
-        page.failed && page.entries.isEmpty() -> Row(Modifier.fillMaxWidth().padding(horizontal = Cinema.gutter),
+        page.failed && shown.isEmpty() -> Row(Modifier.fillMaxWidth().padding(horizontal = Cinema.gutter),
             verticalAlignment = Alignment.CenterVertically) {
             Text(stringResource(R.string.retry_shelf, key.title), Modifier.weight(1f))
-            TextButton(onClick = { scope.launch { book.load(key) } }) { Text(stringResource(R.string.ui_retry)) }
+            TextButton(onClick = { scope.launch { book.load(key, more = page.next > 0) } }) { Text(stringResource(R.string.ui_retry)) }
         }
-        page.entries.isEmpty() && (page.busy || (page.next == 0 && !page.end)) -> Row(Modifier.fillMaxWidth().padding(Cinema.gutter), horizontalArrangement = Arrangement.spacedBy(Cinema.gap)) {
+        shown.isEmpty() && (page.busy || (page.next == 0 && !page.end)) -> Row(Modifier.fillMaxWidth().padding(Cinema.gutter), horizontalArrangement = Arrangement.spacedBy(Cinema.gap)) {
             repeat(3) {
                 Box(Modifier.width(if (com.filmex.app.utils.DeviceUtils.isTv(context)) Cinema.tvPoster else Cinema.poster)
                     .padding(top = 36.dp, bottom = 36.dp).aspectRatio(2f / 3)
                     .background(MaterialTheme.colorScheme.surfaceVariant, Cinema.corner))
             }
         }
-        page.entries.isNotEmpty() -> {
+        shown.isNotEmpty() -> {
             Row(Modifier.fillMaxWidth().padding(horizontal = Cinema.gutter), verticalAlignment = Alignment.CenterVertically) {
                 Text(key.title, Modifier.weight(1f), style = MaterialTheme.typography.titleLarge)
-                if (page.failed) TextButton(onClick = { scope.launch { book.load(key) } }) {
+                if (page.failed) TextButton(onClick = { scope.launch { book.load(key, more = page.next > 0) } }) {
                     Text(stringResource(R.string.ui_retry))
                 }
                 TextButton(onClick = {
@@ -164,7 +180,7 @@ fun ShelfRow(key: Shelf, book: ShelfBook, nav: NavController, seed: List<Movie>?
             }
             LazyRow(contentPadding = PaddingValues(horizontal = Cinema.gutter),
                 horizontalArrangement = Arrangement.spacedBy(Cinema.gap)) {
-                items(page.entries.take(12), contentType = { "poster" }, key = { "${it.type}:${it.id}" }) { entry ->
+                items(shown, contentType = { "poster" }, key = { "${it.type}:${it.id}" }) { entry ->
                     Box(Modifier.width(if (com.filmex.app.utils.DeviceUtils.isTv(context)) Cinema.tvPoster else Cinema.poster)) {
                         FilmexContentCard(entry, compact = true) { openEntry(context, nav, entry, key.shows) }
                     }

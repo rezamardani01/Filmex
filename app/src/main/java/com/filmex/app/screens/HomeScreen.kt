@@ -95,6 +95,9 @@ fun HomeScreen(films: MoviesViewModel, shows: SeriesViewModel, nav: NavControlle
             addAll(regional.filterNot { it.title == "ترکیه" })
         }
     }
+    val previews = remember(book, shelves, featured) {
+        derivedStateOf { book.previews(shelves, featured) }
+    }
     // Populate the two initial rows before scrolling, using the existing first pages.
     LaunchedEffect(book.generation, films.recent, films.isLoading) {
         if (!films.isLoading && films.selectedGenreId == 0 && films.selectedFilterType == FilterType.DEFAULT && films.recent.isNotEmpty()) book.load(shelves[0], seed = films.recent)
@@ -195,7 +198,7 @@ fun HomeScreen(films: MoviesViewModel, shows: SeriesViewModel, nav: NavControlle
                     if (shows.isLoading) emptyList() else series.takeIf { it.isNotEmpty() }
                 else -> null
             }
-            ShelfRow(shelf, book, nav, seed)
+            ShelfRow(shelf, book, nav, seed, previews)
         }
     }
     }
