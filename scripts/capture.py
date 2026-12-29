@@ -67,6 +67,9 @@ def details():
     capture("movie-details")
     scroll(420)
     capture("movie-metadata")
+    scroll(575)
+    capture("movie-qualities")
+    scroll(-575)
     scroll(-410)
     download = find("دانلود", 1)
     if download:
@@ -154,6 +157,12 @@ time.sleep(9)
 WIDTH, HEIGHT = struct.unpack(">II", adb("exec-out", "screencap", "-p")[16:24])
 print("Display", WIDTH, HEIGHT, flush=True)
 capture("home")
+empty_tab = find("علاقه‌ها", 1, bottom=True)
+if empty_tab:
+    tap(empty_tab)
+    capture("favorites-empty")
+    launch(9)
+    capture("home-fresh")
 try:
     details()
 except Exception as error:
@@ -174,6 +183,10 @@ if more:
     capture("collection")
     shell("input", "keyevent", 4)
     time.sleep(2)
+for step in range(3):
+    scroll(740)
+    time.sleep(2)
+capture("home-more")
 
 for name, label, slot in [("movies", "فیلم‌ها", 4), ("series", "سریال‌ها", 3),
                           ("favorites", "علاقه‌ها", 1), ("settings", "تنظیمات", 0),
