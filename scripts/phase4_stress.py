@@ -43,7 +43,7 @@ try:
     if options:
         _, (x,y,r,b) = options[0]
         tap((x+r)//2, (y+b)//2)
-    if choose("دانلود"):
+    if any(t == "دانلود" for t, _ in ui()) and choose("دانلود"):
         time.sleep(1)
         back()
     back()

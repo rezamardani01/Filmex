@@ -10,7 +10,7 @@ from pathlib import Path
 APP = "com.filmex.app"
 OUT = Path("build/measure")
 OUT.mkdir(parents=True, exist_ok=True)
-variant = sys.argv[1]
+variant = sys.argv[1] if len(sys.argv) > 1 else "release"
 
 
 def shell(*args):
@@ -130,10 +130,7 @@ def measure():
                 if not choose("480") and not choose("720"):
                     choose("1080")
                 time.sleep(2)
-                if "VideoPlayerActivity" in shell("dumpsys", "activity", "top"):
-                    shell("input", "keyevent", 4)
-                else:
-                    shell("input", "keyevent", 4)
+                shell("input", "keyevent", 4)
             shell("input", "keyevent", 4)
         start("cold")
         swipe()
