@@ -1,3 +1,9 @@
+# Playback correction
+
+The original capture tested player navigation without requiring playback progress. [The online test](https://github.com/rezamardani01/Filmex/actions/runs/52526584736) reproduced Media3 error 2007. The film and episode links used legacy HTTP hosts. The policy now permits only the two observed CDN domain families. [Retesting](https://github.com/rezamardani01/Filmex/actions/runs/52530392562) reached a socket timeout (2002) on both samples. Online playback remains unverified from this runner. A successful screen capture alone is insufficient to release.
+
+[Seven Android 14 tests](https://github.com/rezamardani01/Filmex/actions/runs/52530528487) passed, including domain policy, offline MP4 and HLS playback and concurrent transfers. The small queue now avoids lazy slot reuse after a measurement crash. Home previews allocate posters in visual order. Full collections retain every matching title.
+
 # Release candidate · 1.0.0 (1)
 
 - [Signed build](https://github.com/rezamardani01/Filmex/actions/runs/52521409824) used f404531, Android 7.0 minimum, target API 36. Five APKs passed apksigner, alignment, package, native ABI, permission, debuggable and signer checks. Both universal names had identical bytes. The AAB passed jarsigner verification. Final release hashes must be generated again after tagging.
