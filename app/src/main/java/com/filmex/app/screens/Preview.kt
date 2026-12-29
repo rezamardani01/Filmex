@@ -46,9 +46,6 @@ fun InlinePreview(url: String?, art: String) {
     val context = LocalContext.current
     val owner = androidx.lifecycle.compose.LocalLifecycleOwner.current
     val player = remember(url) { ExoPlayer.Builder(context).build() }
-    var full by remember { mutableStateOf(false) }
-    var volume by remember { mutableFloatStateOf(1f) }
-    var muted by remember { mutableStateOf(false) }
     var error by remember(url) { mutableStateOf(false) }
     DisposableEffect(player) {
         player.addListener(object : Player.Listener {
@@ -66,25 +63,9 @@ fun InlinePreview(url: String?, art: String) {
         owner.lifecycle.addObserver(observer)
         onDispose { owner.lifecycle.removeObserver(observer) }
     }
-    val content: @Composable () -> Unit = {
-        Column(Modifier.fillMaxWidth()) {
-            if (error) Text(stringResource(R.string.preview_error)) else AndroidView(
-                factory = { PlayerView(it).apply { setShowBuffering(PlayerView.SHOW_BUFFERING_ALWAYS) } }, update = { it.player = player },
-                onRelease = { it.player = null },
-                modifier = if (full) Modifier.fillMaxWidth().weight(1f)
-                    else Modifier.fillMaxWidth().aspectRatio(16f / 9f))
-            Row {
-                TextButton({ muted = !muted; player.volume = if (muted) 0f else volume }) {
-                    Text(stringResource(if (muted) R.string.preview_sound else R.string.preview_mute))
-                }
-                Slider(volume, { volume = it; muted = false; player.volume = it }, Modifier.weight(1f))
-                TextButton({ full = !full }) {
-                    Text(stringResource(if (full) R.string.preview_exit else R.string.preview_full))
-                }
-            }
-        }
-    }
-    if (full) Dialog({ full = false }, DialogProperties(usePlatformDefaultWidth = false)) {
-        Surface(Modifier.fillMaxSize()) { content() }
-    } else content()
+    if (error) Text(stringResource(R.string.preview_error), Modifier.padding(14.dp)) else AndroidView(
+        factory = { PlayerView(it).apply { setShowBuffering(PlayerView.SHOW_BUFFERING_ALWAYS) } },
+        update = { it.player = player }, onRelease = { it.player = null },
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp).aspectRatio(16f / 9f)
+            .clip(MaterialTheme.shapes.large))
 }

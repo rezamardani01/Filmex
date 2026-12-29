@@ -681,12 +681,7 @@ fun EpisodeItem(
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             if (episode.sources.isNotEmpty()) {
-                IconButton(onClick = onDownloadClick) {
-                    Icon(Icons.Default.Download, androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_download))
-                }
-                androidx.compose.material3.FilledIconButton(onClick = onPlayClick, shape = RoundedCornerShape(12.dp)) {
-                    Icon(Icons.Default.PlayArrow, androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_play))
-                }
+                MediaActions(onPlayClick, onDownloadClick)
             }
         }
         if (episode.sources.isEmpty()) Text(androidx.compose.ui.res.stringResource(com.filmex.app.R.string.unavailable_episode),
@@ -701,3 +696,13 @@ fun openUrlSeries(context: Context, url: String) {
     DownloadUtils.openUrl(context, url)
 }
 
+
+@Composable
+internal fun MediaActions(onPlayClick: () -> Unit, onDownloadClick: () -> Unit) {
+    IconButton(onClick = onDownloadClick) {
+        Icon(Icons.Default.Download, androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_download))
+    }
+    androidx.compose.material3.FilledIconButton(onClick = onPlayClick, shape = RoundedCornerShape(12.dp)) {
+        Icon(Icons.Default.PlayArrow, androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_play))
+    }
+}

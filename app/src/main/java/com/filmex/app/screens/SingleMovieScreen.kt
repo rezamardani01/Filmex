@@ -415,48 +415,21 @@ fun MovieDetailsContent(
                 modifier = Modifier.padding(start = 16.dp, top = 16.dp, end = 16.dp)
             )
             
-            Column(
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-                modifier = Modifier.padding(start = 16.dp, end = 16.dp)
-            ) {
-                movie.sources.forEach { source ->
-                    Card(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable {
-                                selectedSource = source
-                                showSourceDialog = true
-                            },
-                        colors = CardDefaults.cardColors(
-                            containerColor = MaterialTheme.colorScheme.surfaceVariant
-                        ),
-                        shape = RoundedCornerShape(12.dp)
-                    ) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(16.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween
-                        ) {
-                            Text(
-                                text = source.quality,
-                                style = MaterialTheme.typography.bodyLarge,
-                                fontWeight = FontWeight.Medium,
-                                color = MaterialTheme.colorScheme.onSurface
-                            )
-                            
-                            Icon(
-                                imageVector = Icons.Default.PlayArrow,
-                                contentDescription = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_play),
-                                tint = MaterialTheme.colorScheme.primary
-                            )
-                        }
+            movie.sources.forEach { source ->
+                Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 7.dp)) {
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Text(source.quality, Modifier.weight(1f).padding(horizontal = 9.dp),
+                            style = MaterialTheme.typography.titleSmall)
+                        MediaActions(onPlayClick = { onPlayClick(source) }, onDownloadClick = {
+                            selectedSource = source
+                            showSourceDialog = true
+                        })
                     }
+                    androidx.compose.material3.HorizontalDivider(Modifier.padding(top = 8.dp))
                 }
             }
         }
-        
+
         if (related.isNotEmpty()) {
             com.filmex.app.components.FilmexSectionHeader(
                 androidx.compose.ui.res.stringResource(com.filmex.app.R.string.related_titles))
