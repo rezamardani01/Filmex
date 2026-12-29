@@ -347,4 +347,14 @@
     <string name="fx_protected">این منبع فهرست پخش یا محتوای حفاظت‌شده است. برای ذخیره، کیفیت فایل مستقیم را انتخاب کنید.</string>
     <string name="fx_unknown_size">حجم فایل از طرف سرور اعلام نشده است.</string>
     <string name="fx_queued">دانلود در صف قرار گرفت</string>
+    <string name="fx_no_audio">برای این ویدئو هنوز مسیر صوتی در دسترس نیست.</string>
+    <string name="fx_no_sub">برای این ویدئو هنوز زیرنویسی در دسترس نیست.</string>
+    <string name="fx_mute">قطع صدا</string>
+    <string name="fx_sub_off">بدون زیرنویس</string>
+    <string name="fx_unplayable">پشتیبانی نمی‌شود</string>
+    <string name="fx_channels">%1$d کانال</string>
+    <string-array name="accent_names">
+        <item>قرمز پیش‌فرض</item><item>سبزآبی</item><item>زرشکی</item><item>صورتی</item>
+        <item>بنفش</item><item>سبز</item><item>آبی</item><item>طلایی</item>
+    </string-array>
 </resources>
