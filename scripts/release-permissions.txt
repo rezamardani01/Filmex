@@ -1,0 +1,8 @@
+android.permission.INTERNET
+android.permission.ACCESS_NETWORK_STATE
+android.permission.POST_NOTIFICATIONS
+android.permission.FOREGROUND_SERVICE
+android.permission.FOREGROUND_SERVICE_DATA_SYNC
+android.permission.WAKE_LOCK
+android.permission.RECEIVE_BOOT_COMPLETED
+com.filmex.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION

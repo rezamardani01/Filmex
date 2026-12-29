@@ -13,3 +13,16 @@
 .externalNativeBuild
 .cxx
 local.properties
+
+# Local signing material
+key.properties
+keystore.properties
+*.keystore
+*.jks
+*.p12
+*.pfx
+*.dpapi
+*.pem
+*.key
+*.jks.b64
+.env

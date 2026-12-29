@@ -5,9 +5,8 @@ on:
   workflow_dispatch:
   push:
     branches:
-      - master
-      - main
       - development
+      - main
 
 permissions:
   contents: read
@@ -38,12 +37,24 @@ jobs:
         run: chmod +x gradlew
 
       - name: Build Filmex APK
-        run: ./gradlew assembleDebug --stacktrace
+        run: ./gradlew :app:testDebugUnitTest :app:assembleDebug -PfilmexUniversalDebug --stacktrace --console=plain
+
+      - name: Verify universal build and stage one APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          dir=app/build/outputs/apk/debug
+          jq -e '(.elements | length == 1) and (.elements[0].filters | length == 0)' "$dir/output-metadata.json"
+          apk=$(jq -er '.elements[0].outputFile' "$dir/output-metadata.json")
+          test -s "$dir/$apk"
+          cp "$dir/$apk" Filmex-debug.apk
+          sha256sum Filmex-debug.apk
 
       - name: Upload Filmex APK
         uses: actions/upload-artifact@v4
         with:
-          name: Filmex-APK
-          path: app/build/outputs/apk/debug/*.apk
+          name: Filmex-debug
+          path: Filmex-debug.apk
+          compression-level: 0
           if-no-files-found: error
           retention-days: 30

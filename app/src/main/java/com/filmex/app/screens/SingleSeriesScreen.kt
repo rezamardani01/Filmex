@@ -1,0 +1,671 @@
+package com.filmex.app.screens
+
+import androidx.compose.ui.graphics.graphicsLayer
+
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.FavoriteBorder
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavController
+import coil.compose.rememberAsyncImagePainter
+import coil.request.ImageRequest
+import com.filmex.app.VideoPlayerActivity
+import com.filmex.app.components.DownloadOptionsDialog
+import com.filmex.app.components.ExpandableText
+import com.filmex.app.data.model.FavoriteItem
+import com.filmex.app.data.model.Episode
+import com.filmex.app.data.model.Season
+import com.filmex.app.data.model.Series
+import com.filmex.app.data.model.Source
+import com.filmex.app.data.model.WatchedEpisode
+import androidx.compose.material.icons.filled.Check
+import com.filmex.app.ui.series.SeasonsViewModel
+import com.filmex.app.utils.DownloadUtils
+import com.filmex.app.utils.StorageUtils
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun SingleSeriesScreen(
+    seriesId: Int,
+    navController: NavController
+) {
+    var series by remember { mutableStateOf<Series?>(null) }
+    val context = LocalContext.current
+    val seasonsViewModel: SeasonsViewModel = viewModel()
+    var selectedEpisode by remember { mutableStateOf<Episode?>(null) }
+    var showSourceDialog by remember { mutableStateOf(false) }
+    var showDownloadMenu by remember { mutableStateOf(false) }
+    var downloadTitle by remember { mutableStateOf("") }
+    var downloadSources by remember { mutableStateOf<List<Source>>(emptyList()) }
+    var selectedSeasonIndex by androidx.compose.runtime.saveable.rememberSaveable(seriesId) { mutableStateOf(0) }
+    
+    var resolving by remember { mutableStateOf(true) }
+    LaunchedEffect(seriesId) {
+        series = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { StorageUtils.loadSeriesFromFile(context, seriesId) }
+        resolving = false
+        seasonsViewModel.loadSeasons(seriesId)
+    }
+    
+    fun launchEpisode(episode: Episode, selected: Source) {
+        val entry = series ?: return
+        val seasons = seasonsViewModel.seasons
+        val season = seasons.getOrNull(selectedSeasonIndex) ?: seasons.firstOrNull() ?: return
+        VideoPlayerActivity.play(context, com.filmex.app.WatchPoint(entry.id, entry.title, entry.image,
+            season.id, episode.id, seasons.indexOf(season) + 1, season.episodes.indexOf(episode) + 1),
+            selected, episode.sources)
+    }
+
+    // Source selection dialog
+    if (showSourceDialog && selectedEpisode != null && series != null && seasonsViewModel.seasons.isNotEmpty()) {
+        val selectedSeason = seasonsViewModel.seasons.getOrElse(selectedSeasonIndex) { seasonsViewModel.seasons.first() }
+        SourceOptionsDialog(
+            episode = selectedEpisode!!,
+            series = series!!,
+            season = selectedSeason,
+            onDismiss = { showSourceDialog = false },
+            onDownload = { source ->
+                showSourceDialog = false
+                openUrlSeries(context, source.url)
+            },
+            onPlay = { source ->
+                showSourceDialog = false
+                // Launch video player activity with the selected source URL and episode info
+                launchEpisode(selectedEpisode!!, source)
+            }
+        )
+    }
+    
+    // Download menu
+    if (showDownloadMenu && downloadSources.isNotEmpty()) {
+        DownloadMenu(
+            label = downloadTitle,
+            poster = series?.image.orEmpty(),
+            sources = downloadSources,
+            onDismiss = { showDownloadMenu = false },
+            onDownload = { source ->
+                showDownloadMenu = false
+                openUrlSeries(context, source.url)
+            }
+        )
+    }
+    
+    // Directly render content without Scaffold since it's already in MainScreen's Scaffold
+    if (series != null) {
+        SeriesDetailsContent(
+            series = series!!,
+            seasonsViewModel = seasonsViewModel,
+            selectedSeasonIndex = selectedSeasonIndex.coerceIn(0, seasonsViewModel.seasons.lastIndex.coerceAtLeast(0)),
+            onSeasonSelected = { selectedSeasonIndex = it },
+            onBackClick = { navController.popBackStack() },
+            onEpisodeClick = { episode ->
+                if (episode.sources.isNotEmpty() && series != null) {
+                    val selectedSeason = seasonsViewModel.seasons.getOrElse(selectedSeasonIndex) { seasonsViewModel.seasons.first() }
+                    if (episode.sources.size > 1) {
+                        // Show source selection dialog if there are multiple sources
+                        selectedEpisode = episode
+                        showSourceDialog = true
+                    } else {
+                        // Directly play if there's only one source
+                        launchEpisode(episode, episode.sources.first())
+                    }
+                }
+            },
+            onDownloadClick = { episode ->
+                    downloadTitle = series!!.title + " • " + episode.title
+                if (episode.sources.isNotEmpty()) {
+                    if (episode.sources.size > 1) {
+                        // Show download menu if there are multiple sources
+                        downloadSources = episode.sources
+                        showDownloadMenu = true
+                    } else {
+                        // Show download options even for single source
+                        downloadSources = episode.sources
+                        showDownloadMenu = true
+                    }
+                }
+            },
+            modifier = Modifier.fillMaxSize()
+        )
+    } else if (resolving) {
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { FilmexLoadingIndicator() }
+    } else {
+        // Show loading or error state
+        Box(
+            modifier = Modifier
+                .fillMaxSize(),
+            contentAlignment = Alignment.Center
+        ) {
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                IconButton(onClick = { navController.popBackStack() }) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                        contentDescription = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_back)
+                    )
+                }
+                Text(
+                    text = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_series_not_found),
+                    style = MaterialTheme.typography.headlineSmall,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.padding(top = 16.dp)
+                )
+            }
+        }
+    }
+}
+
+@Composable
+fun SourceOptionsDialog(
+    episode: Episode,
+    series: Series,
+    season: Season,
+    onDismiss: () -> Unit,
+    onDownload: (Source) -> Unit,
+    onPlay: (Source) -> Unit
+) {
+    val context = LocalContext.current
+    var selectedSource by remember { mutableStateOf<Source?>(null) }
+    var showDownloadOptions by remember { mutableStateOf(false) }
+    
+    if (showDownloadOptions && selectedSource != null) {
+        DownloadOptionsDialog(
+            title = episode.title,
+            poster = series.image,
+            source = selectedSource!!,
+            onDismiss = { showDownloadOptions = false },
+            onCopyLink = { DownloadUtils.copyToClipboard(context, selectedSource!!.url) },
+            onDownloadWithBrowser = { DownloadUtils.openUrl(context, selectedSource!!.url) },
+            onDownloadWithADM = { DownloadUtils.openWithADM(context, selectedSource!!.url) },
+            onOpenInVLC = { DownloadUtils.openWithVLC(context, selectedSource!!.url) },
+            onOpenInMXPlayer = { DownloadUtils.openWithMXPlayer(context, selectedSource!!.url) },
+            onOpenInKMPlayer = { DownloadUtils.openWithKMPlayer(context, selectedSource!!.url) }
+        )
+    }
+    
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = {
+            Text(
+                text = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.episode_title, episode.title),
+                style = MaterialTheme.typography.headlineSmall,
+                fontWeight = FontWeight.Bold
+            )
+        },
+        text = {
+            Text(
+                text = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_choose_quality_to_play),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        },
+        confirmButton = {
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                // Play buttons for each source/quality
+                episode.sources.forEach { source ->
+                    Button(
+                        onClick = { onPlay(source) },
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(16.dp),
+                        elevation = androidx.compose.material3.ButtonDefaults.elevatedButtonElevation()
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.PlayArrow,
+                            contentDescription = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_play),
+                            modifier = Modifier.size(20.dp)
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(androidx.compose.ui.res.stringResource(com.filmex.app.R.string.play_quality, source.quality))
+                    }
+                }
+                
+                // Cancel button
+                TextButton(
+                    onClick = onDismiss,
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(16.dp)
+                ) {
+                    Text(androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_cancel))
+                }
+            }
+        },
+        containerColor = MaterialTheme.colorScheme.surface,
+        shape = RoundedCornerShape(20.dp),
+        tonalElevation = 6.dp
+    )
+}
+
+@Composable
+fun DownloadMenu(
+    poster: String,
+    label: String,
+    sources: List<Source>,
+    onDismiss: () -> Unit,
+    onDownload: (Source) -> Unit
+) {
+    val context = LocalContext.current
+    var selectedSource by remember { mutableStateOf<Source?>(null) }
+    var showDownloadOptions by remember { mutableStateOf(false) }
+    
+    // If there's only one source, directly set it as selected and show download options
+    LaunchedEffect(sources) {
+        if (sources.size == 1) {
+            selectedSource = sources[0]
+            showDownloadOptions = true
+        }
+    }
+    
+    if (showDownloadOptions && selectedSource != null) {
+        DownloadOptionsDialog(
+            title = label,
+            poster = poster,
+            source = selectedSource!!,
+            onDismiss = onDismiss,
+            onCopyLink = { DownloadUtils.copyToClipboard(context, selectedSource!!.url) },
+            onDownloadWithBrowser = { DownloadUtils.openUrl(context, selectedSource!!.url) },
+            onDownloadWithADM = { DownloadUtils.openWithADM(context, selectedSource!!.url) },
+            onOpenInVLC = { DownloadUtils.openWithVLC(context, selectedSource!!.url) },
+            onOpenInMXPlayer = { DownloadUtils.openWithMXPlayer(context, selectedSource!!.url) },
+            onOpenInKMPlayer = { DownloadUtils.openWithKMPlayer(context, selectedSource!!.url) }
+        )
+    }
+    
+    // Only show the quality selection if there are multiple sources
+    if (sources.size > 1 && !showDownloadOptions) {
+        com.filmex.app.components.FilmexBottomSheet(
+            androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_select_quality_to_download), onDismiss
+        ) {
+            Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
+                sources.forEach { source ->
+                    Row(Modifier.fillMaxWidth().cinemaTap {
+                        selectedSource = source
+                        showDownloadOptions = true
+                    }.padding(vertical = 14.dp, horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Default.Download, null, tint = MaterialTheme.colorScheme.primary)
+                        Text(source.quality, Modifier.weight(1f).padding(horizontal = 10.dp))
+                        if (com.filmex.app.Transfers.supported(source.url)) {
+                            coil.compose.AsyncImage(com.filmex.app.R.drawable.filmex_symbol,
+                                androidx.compose.ui.res.stringResource(com.filmex.app.R.string.fx_save),
+                                Modifier.size(22.dp))
+                        }
+                    }
+                    androidx.compose.material3.HorizontalDivider()
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun SeriesDetailsContent(
+    series: Series,
+    seasonsViewModel: SeasonsViewModel,
+    selectedSeasonIndex: Int,
+    onSeasonSelected: (Int) -> Unit,
+    onBackClick: () -> Unit,
+    onEpisodeClick: (Episode) -> Unit,
+    onDownloadClick: (Episode) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val context = LocalContext.current
+    val layoutDirection = LocalLayoutDirection.current
+    var showEpisodeImageDialog by remember { mutableStateOf(false) }
+    var episodeImageUrl by remember { mutableStateOf("") }
+    if (showEpisodeImageDialog) {
+        AlertDialog(onDismissRequest = { showEpisodeImageDialog = false },
+            text = {
+                coil.compose.AsyncImage(episodeImageUrl, androidx.compose.ui.res.stringResource(com.filmex.app.R.string.image_preview),
+                    Modifier.fillMaxWidth().aspectRatio(16f / 9f), contentScale = ContentScale.Fit)
+            }, confirmButton = {
+                TextButton(onClick = { showEpisodeImageDialog = false }) {
+                    Text(androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_close))
+                }
+            })
+    }
+    
+    val owner = androidx.lifecycle.compose.LocalLifecycleOwner.current
+    var progress by remember(series.id) { mutableStateOf(emptyMap<Pair<Int, Int>, Float>()) }
+    var revision by remember { mutableStateOf(0) }
+    var watched by remember(series.id) { mutableStateOf(emptySet<Pair<Int, Int>>()) }
+    androidx.compose.runtime.DisposableEffect(owner) {
+        val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
+            if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME) revision++
+        }
+        owner.lifecycle.addObserver(observer)
+        onDispose { owner.lifecycle.removeObserver(observer) }
+    }
+    LaunchedEffect(series.id, revision) {
+        progress = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            com.filmex.app.History.list(context).filter { it.id == series.id && it.episode >= 0 }
+                .associate { (it.season to it.episode) to it.fraction }
+        }
+        watched = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            StorageUtils.loadAllWatchedEpisodes(context)
+                .filter { it.seriesId == series.id }.map { it.seasonId to it.episodeId }.toSet()
+        }
+    }
+
+    LazyColumn(
+        modifier = modifier
+            .fillMaxSize()
+    ) {
+        item {
+            // Series header with background cover and foreground image
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+            ) {
+                var showImageDialog by remember { mutableStateOf(false) }
+                CinemaHeader(series.image, series.cover, series.title, series.facts.originalTitle,
+                    Modifier.fillMaxWidth().heightIn(min = 274.dp, max = 420.dp)
+                        .clickable { showImageDialog = true })
+
+                if (showImageDialog) {
+                        AlertDialog(
+                            onDismissRequest = { showImageDialog = false },
+                            title = { Text(androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_image_options)) },
+                            text = { Text(androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_choose_an_action_for_this_image)) },
+                            confirmButton = {
+                                TextButton(
+                                    onClick = {
+                                        DownloadUtils.copyToClipboard(context, series.image)
+                                        showImageDialog = false
+                                    }
+                                ) {
+                                    Text(androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_copy_image_url))
+                                }
+                            },
+                            dismissButton = {
+                                TextButton(
+                                    onClick = { showImageDialog = false }
+                                ) {
+                                    Text(androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_cancel))
+                                }
+                            }
+                        )
+                    }
+                    
+                    // Back button
+                IconButton(
+                    onClick = onBackClick,
+                    modifier = Modifier
+                        .padding(16.dp)
+                        .align(Alignment.TopStart)
+                ) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                        contentDescription = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_back),
+                        tint = androidx.compose.ui.graphics.Color.White
+                    )
+                }
+                
+                // Favorite button
+                var isFavorite by remember { mutableStateOf(false) }
+            val heartScale = androidx.compose.animation.core.animateFloatAsState(
+                if (isFavorite) 1.16f else 1f, label = "saved")
+                val context = LocalContext.current
+                val seriesId = series.id
+                
+                // Check if series is already favorite
+                LaunchedEffect(seriesId) {
+                    isFavorite = StorageUtils.isFavorite(context, seriesId, "series")
+                }
+                
+                var showRemoveFavoriteDialog by remember { mutableStateOf(false) }
+                
+                // Confirmation dialog for removing from favorites
+                if (showRemoveFavoriteDialog) {
+                    AlertDialog(
+                        onDismissRequest = { showRemoveFavoriteDialog = false },
+                        title = { Text(androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_remove_from_favorites)) },
+                        text = { Text(androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_are_you_sure_you_want_to_remove_this_series_from_your_favorites)) },
+                        confirmButton = {
+                            TextButton(
+                                onClick = {
+                                    StorageUtils.removeFavorite(context, seriesId, "series")
+                                    isFavorite = false
+                                    showRemoveFavoriteDialog = false
+                                    // Show toast
+                                    android.widget.Toast.makeText(context, context.getString(com.filmex.app.R.string.message_removed_from_favorites), android.widget.Toast.LENGTH_SHORT).show()
+                                }
+                            ) {
+                                Text(androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_remove))
+                            }
+                        },
+                        dismissButton = {
+                            TextButton(
+                                onClick = { showRemoveFavoriteDialog = false }
+                            ) {
+                                Text(androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_cancel))
+                            }
+                        }
+                    )
+                }
+                
+                IconButton(
+                    onClick = {
+                        if (isFavorite) {
+                            // Show confirmation dialog instead of directly removing
+                            showRemoveFavoriteDialog = true
+                        } else {
+                            // Convert series to favorite item
+                            val favoriteItem = FavoriteItem(
+                                id = series.id,
+                                type = "series",
+                                title = series.title,
+                                description = series.description,
+                                year = series.year,
+                                imdb = series.imdb,
+                                rating = series.rating,
+                                duration = series.duration,
+                                image = series.image,
+                                cover = series.cover,
+                                genres = series.genres,
+                                facts = series.facts, trailer = series.trailer, country = series.country
+                            )
+                            StorageUtils.saveFavorite(context, favoriteItem)
+                            isFavorite = true
+                            // Show toast
+                            android.widget.Toast.makeText(context, context.getString(com.filmex.app.R.string.message_added_to_favorites), android.widget.Toast.LENGTH_SHORT).show()
+                        }
+                    },
+                    modifier = Modifier
+                        .padding(16.dp)
+                        .align(Alignment.TopEnd)
+                ) {
+                    Icon(
+                        modifier = Modifier.graphicsLayer {
+                            scaleX = heartScale.value
+                            scaleY = heartScale.value
+                        },
+                        imageVector = if (isFavorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
+                        contentDescription = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_favorite),
+                        tint = if (isFavorite) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
+                    )
+                }
+            }
+        }
+        
+        item { Metadata(series.toMovie(), seasonsViewModel.seasons.size) }
+
+        item { Synopsis(series.description, series.title) }
+        series.trailer?.let { url -> item { InlinePreview(url, series.cover.ifBlank { series.image }) } }
+
+        if (seasonsViewModel.seasons.isNotEmpty()) {
+            item {
+                com.filmex.app.components.FilmexSectionHeader(
+                    androidx.compose.ui.res.stringResource(com.filmex.app.R.string.seasons_total,
+                        com.filmex.app.utils.LanguageUtils.digits(seasonsViewModel.seasons.size.toString())))
+                LazyRow(contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 14.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    items(seasonsViewModel.seasons.size) { index ->
+                        val active = index == selectedSeasonIndex
+                        val tint by androidx.compose.animation.animateColorAsState(
+                            if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant, label = "season")
+                        androidx.compose.material3.Surface(onClick = { onSeasonSelected(index) },
+                            color = tint, shape = RoundedCornerShape(10.dp)) {
+                            Text(seasonsViewModel.seasons[index].title, Modifier.padding(horizontal = 15.dp, vertical = 10.dp))
+                        }
+                    }
+                }
+            }
+        }
+        val season = seasonsViewModel.seasons.getOrNull(selectedSeasonIndex)
+        season?.trailer?.let { trailer -> item { InlinePreview(trailer, series.cover) } }
+        when {
+            seasonsViewModel.isLoading -> item { FilmexLoadingIndicator() }
+            seasonsViewModel.errorMessage != null -> item {
+                com.filmex.app.components.FilmexErrorState { seasonsViewModel.loadSeasons(series.id) }
+            }
+            season == null -> item {
+                com.filmex.app.components.FilmexEmptyState(
+                    androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_no_seasons_available)
+                )
+            }
+            else -> {
+                item {
+                    androidx.compose.animation.Crossfade(season.title, label = "season") {
+                        com.filmex.app.components.FilmexSectionHeader(it)
+                    }
+                }
+                if (season.episodes.isEmpty()) item { com.filmex.app.components.FilmexEmptyState() }
+                items(season.episodes.size, key = { index -> "${season.id}:${season.episodes[index].id}:$index" }) { index ->
+                    val episode = season.episodes[index]
+                    InlinePreview(episode.trailer, episode.image.ifBlank { series.cover })
+                    EpisodeItem(
+                        progress = progress[season.id to episode.id],
+                        number = index + 1,
+                        episode = episode,
+                        isWatched = (season.id to episode.id) in watched,
+                        onPlayClick = { onEpisodeClick(episode) },
+                        onDownloadClick = { onDownloadClick(episode) },
+                        onImageClick = { imageUrl ->
+                            episodeImageUrl = imageUrl
+                            showEpisodeImageDialog = true
+                        }
+                    )
+                }
+            }
+        }
+
+        item {
+            Spacer(modifier = Modifier.height(16.dp))
+        }
+    }
+}
+
+@Composable
+fun EpisodeItem(
+    progress: Float?,
+    number: Int,
+    episode: Episode,
+    isWatched: Boolean,
+    onPlayClick: () -> Unit,
+    onDownloadClick: () -> Unit,
+    onImageClick: (String) -> Unit
+) {
+    val heading = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.episode_number,
+        com.filmex.app.utils.LanguageUtils.digits(number.toString()))
+    Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 7.dp)) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            if (episode.image.isNotBlank()) {
+                coil.compose.AsyncImage(episode.image, episode.title,
+                    Modifier.width(84.dp).aspectRatio(1.55f).clip(RoundedCornerShape(9.dp))
+                        .clickable { onImageClick(episode.image) }, contentScale = ContentScale.Crop)
+            }
+            Column(Modifier.weight(1f).padding(horizontal = 9.dp)) {
+                Text(episode.title.ifBlank { heading }, style = MaterialTheme.typography.titleSmall)
+                Text(listOfNotNull(heading.takeIf { episode.title != heading },
+                    episode.duration?.takeIf { it.isNotBlank() && it != "null" },
+                    if (isWatched) androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_watched)
+                    else progress?.let { com.filmex.app.utils.LanguageUtils.digits((it * 100).toInt().toString()) + "٪" }
+                ).joinToString(" • "), style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            if (episode.sources.isNotEmpty()) {
+                MediaActions(onPlayClick, onDownloadClick)
+            }
+        }
+        if (episode.sources.isEmpty()) Text(androidx.compose.ui.res.stringResource(com.filmex.app.R.string.unavailable_episode),
+            style = MaterialTheme.typography.labelSmall)
+        if (progress != null || isWatched) androidx.compose.material3.LinearProgressIndicator(
+            progress = { if (isWatched) 1f else progress ?: 0f }, modifier = Modifier.fillMaxWidth())
+        else androidx.compose.material3.HorizontalDivider(Modifier.padding(top = 8.dp))
+    }
+}
+
+fun openUrlSeries(context: Context, url: String) {
+    DownloadUtils.openUrl(context, url)
+}
+
+
+@Composable
+internal fun MediaActions(onPlayClick: () -> Unit, onDownloadClick: () -> Unit) {
+    IconButton(onClick = onDownloadClick) {
+        Icon(Icons.Default.Download, androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_download))
+    }
+    androidx.compose.material3.FilledIconButton(onClick = onPlayClick, shape = RoundedCornerShape(12.dp)) {
+        Icon(Icons.Default.PlayArrow, androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_play))
+    }
+}

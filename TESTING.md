@@ -1,0 +1,129 @@
+# Bilingual titles and header preview
+
+[Device gallery](https://github.com/rezamardani01/Filmex/actions/runs/52538980356) · [Android tests](https://github.com/rezamardani01/Filmex/actions/runs/52539602689) · [Release checks](https://github.com/rezamardani01/Filmex/actions/runs/52538980108)
+
+CCloud read title and description separately. Its language filter excluded Persian titles. Filmex reads نام پارسی and نام پارسی سریال from the metadata above the synopsis and retains the original title in serialized ExtraFacts. Missing Persian labels fall back to the existing name. No translation service is involved. Old records need a retained description or an updated catalogue entry for recovery.
+
+The preview uses com.filmex.app.preview with a test certificate and separate storage. It was captured on an API 34 phone emulator at 1080 × 1920, at 720 × 1280 and with a tablet-sized display. The dedicated API 36 Android TV image reported the leanback feature. The test clicked through to the movie shown at home, saved a favorite and relaunched the process before reading favorites. Long titles, physical placement under an LTR parent and missing translations were tested separately. The gallery is a visual check, not certification for TV remote navigation.
+
+The four-swipe SwiftShader sample showed 86 slow frames out of 116 (74.14%), P95 117 ms, and 96,982 KB PSS. The previous signed capture showed 89/128 (69.53%), P95 85 ms and 104,109 KB PSS after a different navigation history. These single runs use live content and different runners. They cannot isolate the cost of the new posters or establish physical-device smoothness.
+
+# Playback correction
+
+The original capture tested player navigation without requiring playback progress. [The online test](https://github.com/rezamardani01/Filmex/actions/runs/52526584736) reproduced Media3 error 2007. The film and episode links used legacy HTTP hosts. The policy now permits only the two observed CDN domain families. [Retesting](https://github.com/rezamardani01/Filmex/actions/runs/52530392562) reached a socket timeout (2002) on both samples. Online playback remains unverified from this runner. A successful screen capture alone is insufficient to release.
+
+[Seven Android 14 tests](https://github.com/rezamardani01/Filmex/actions/runs/52530528487) passed, including domain policy, offline MP4 and HLS playback and concurrent transfers. The small queue now avoids lazy slot reuse after a measurement crash. Home previews allocate posters in visual order. Full collections retain every matching title.
+
+# Release candidate · 1.0.0 (1)
+
+- [Signed build](https://github.com/rezamardani01/Filmex/actions/runs/52521409824) used f404531, Android 7.0 minimum, target API 36. Five APKs passed apksigner, alignment, package, native ABI, permission, debuggable and signer checks. Both universal names had identical bytes. The AAB passed jarsigner verification. Final release hashes must be generated again after tagging.
+- [Device suite](https://github.com/rezamardani01/Filmex/actions/runs/52486800332) completed before the dependency constraint change. [Release checks](https://github.com/rezamardani01/Filmex/actions/runs/52489668808) passed after the upgrade to Guava 33.7.2-android. OSV returned no matches for 140 runtime coordinates. This does not cover every library license, build tool or vulnerability.
+- [Earlier R8 soak](https://github.com/rezamardani01/Filmex/actions/runs/52485528817) on d288beb completed 113 cycles in 1813 seconds. Three cold starts took 610, 429 and 459 ms. Median slow frames were 43.8% for scrolling and 60.7% across tabs. Different virtual machines and online content limit comparisons. This was an emulator-signed build, not the distribution certificate.
+- Hardware performance, battery use, Android TV remote input, real-device Play Protect verdict and developer registration remain unverified.
+
+# تغییرات نامزد انتشار
+
+[اجرای 43ab8f6](https://github.com/rezamardani01/Filmex/actions/runs/52484183391) شش آزمون روی Android 14 را گذراند. آزمون ششم حرکت افقی و حالت قفل را روی سطح لمسی Compose بررسی می‌کند. این آزمون، امضا و نصب فایل عمومی را بررسی نمی‌کند.
+
+# کنترل کیفیت فاز چهارم
+
+[ساخت و تست واحد](https://github.com/rezamardani01/Filmex/actions/runs/52476655802) روی 7d24b3e با Java 17 انجام شد. در سورس تست واحد ۱۶ مورد JUnit وجود دارد. کد اصلی بین این بازبینی و 8110b29 تغییری ندارد. [گزارش آزمون دستگاه](https://github.com/rezamardani01/Filmex/actions/runs/52476375578/artifacts/18125658251) مربوط به 8110b29 است.
+
+## اجرای R8 روی شبیه‌ساز
+
+[اجرای a54a090](https://github.com/rezamardani01/Filmex/actions/runs/52479088210) بازگشت از فیلم‌ها، سریال‌ها، ژانرها، علاقه‌ها و تنظیمات را ثبت کرد. [خروجی تصویری](https://github.com/rezamardani01/Filmex/actions/runs/52479088210/artifacts/18127916440) و [رخدادها](docs/performance/stress.jsonl) مربوط به همان اجرا هستند.
+
+- در اجرای قبلی، انتخاب عنوان پنجره به‌جای دکمهٔ حذف می‌توانست مسیر بازگشت را تغییر بدهد. اسکریپت اکنون برچسب دقیق دکمه و حضور خانه و جستجو را قبل و بعد از ۲۴ لمس سریع بررسی می‌کند. آزمون موفق شد. نمایش مستقل تمام ۲۴ مقصد بررسی نشده است.
+- پس از رفتن به پس‌زمینه و ارسال درخواست trim، برنامه با همان شناسهٔ فرایند برگشت. پاسخ به فرمان trim و مقدار آزادسازی حافظه اندازه‌گیری نشدند.
+- پس از فرمان‌های غیرفعال‌سازی Wi-Fi و داده و شروع سرد، متن اکشن در ژانرها موجود بود. اجرای مجدد پس از وصل شبکه هم انجام شد. این بررسی اثبات بارگیری همهٔ ردیف‌ها یا بررسی کامل قطع اتصال نیست.
+- تصاویر منوی زیرنویس و صوت، پوشش رابط کاربری می‌دهند. هماهنگی زیرنویس با گفتار و پخش موفق همهٔ کیفیت‌های سرویس خارجی هنوز به بررسی دستی نیاز دارند.
+
+## نتیجهٔ پنج آزمون دستگاه API 34
+
+| سناریو | معیار قبولی | نتیجه |
+| --- | --- | --- |
+| SnapshotTest | خواندن آرایهٔ JSON قبلی، دو ویرایش متوالی، حذف نوشتن بدون تغییر و بازخوانی از فایل | موفق |
+| TrackDialogTest | تغییر تب، پیمایش ۲۰ گزینه، دسترسی به بستن و ثبت اندیس ۱۹ در Media3 | موفق |
+| DownloadFlowTest / MP4 | توقف، ادامه با Range، تطبیق بایت‌ها، توقف سرور، پخش فایل و حذف | موفق |
+| DownloadFlowTest / HLS | دریافت فهرست بدون حفاظت و قطعهٔ TS، توقف سرور و پیشرفت پلیر | موفق |
+| ConcurrentPlaybackTest | سه بار ورود و خروج از پلیر در زمان دریافت دو فایل و تطبیق کامل هر دو فایل | موفق |
+
+[آزمون هم‌زمانی ابتدا شکست خورد](https://github.com/rezamardani01/Filmex/actions/runs/52475628349). هنگام گروه‌بندی پویای دانلودها LazyColumn با خطای measure is called on a deactivated node متوقف شد. بعد از یکی کردن ریشه و جدا کردن نوع ردیف‌ها و حذف حرکت جای‌گذاری میان بخش‌ها، [هر پنج آزمون تمام شدند](https://github.com/rezamardani01/Filmex/actions/runs/52476375578). هیچ شرط قبولی برای عبور از آزمون کم نشد.
+
+در هر سه ورود، هر دو فایل هنوز ناقص بودند. فاصله از فراخوانی پخش تا مشاهدهٔ موقعیت بزرگ‌تر از ۲۵۰ میلی‌ثانیه در سه نوبت ۱۶۰۳، ۱۲۱۵ و ۱۲۲۰ میلی‌ثانیه بود. این زمان شامل راه‌اندازی Activity، پخش بخشی از فایل و نمونه‌برداری تست است و زمان دقیق اولین فریم نیست. فایل‌ها روی شبیه‌ساز از الگوی ویدئویی آزمون تولید شدند. گواهی آزمایشی فقط برای localhost بود. این آزمون اتصال سرویس آنلاین را اثبات نمی‌کند.
+
+آزمون واحد CatalogRequestsTest دو خوانندهٔ هم‌زمان را به یک درخواست وصل می‌کند، یکی را لغو می‌کند، دریافت پاسخ توسط دیگری و تعداد درخواست را می‌سنجد و پس از ۵۰۳ دریافت پاسخ تازه را بررسی می‌کند.
+
+## ساخت‌های قبلی
+
+# پنجرهٔ زبان و تنظیمات نمایش
+
+[ساخت 7fcce9d](https://github.com/rezamardani01/Filmex/actions/runs/52445364976) شامل تست‌های واحد و ساخت [APK آزمایشی](https://github.com/rezamardani01/Filmex/actions/runs/52445364976/artifacts/18113346071) است. SHA-256 فایل دریافتی با خروجی ساخت مطابقت داشت.
+
+`033fe003a45f2b74bc200b8032a12b9a17ffe2a3ebcb127e31281d1a9d5eaea5`
+
+[سه آزمون روی Android 14](https://github.com/rezamardani01/Filmex/actions/runs/52444808519) روی 146406c اجرا شدند. در آزمون TrackDialogTest یک ترک صدا و ۲۰ ترک زیرنویس کنترل‌شده به پنجرهٔ واقعی برنامه داده شد. آزمون به تب زیرنویس رفت، تا آخر فهرست پیمایش کرد، قابل مشاهده بودن دکمهٔ بستن را بررسی کرد و پس از انتخاب آخرین زیرنویس، ثبت اندیس ۱۹ در DefaultTrackSelector و فراخوانی بستن پنجره را تأیید کرد. دو آزمون انتقال آفلاین نیز موفق بودند. تغییر بعدی برنامه صرفاً مربوط به منابع آیکون نصب بود.
+
+# بررسی خانه و جزئیات
+
+[ساخت 9501b9e](https://github.com/rezamardani01/Filmex/actions/runs/52441392628) شامل اجرای تست‌های واحد و ساخت [APK آزمایشی](https://github.com/rezamardani01/Filmex/actions/runs/52441392628/artifacts/18110338706) است. SHA-256 فایل APK پس از دریافت با خروجی ساخت مطابقت داشت.
+
+`14877d96675c5f7da5c407f28a6521f562da9e6ea1dae79da3779ba2f9e4d684`
+
+- آزمون‌های `SynopsisTextTest` جداسازی داستان فارسی، متن دارای HTML، حذف عبارت‌های پایانی دوبله و زیرنویس، مشخصات بدون داستان و متن ساده را بررسی می‌کنند.
+- آزمون‌های `CatalogTest` حذف ژانرهای تکراری، سقف شش پیشنهاد، کنار گذاشتن سال‌های آینده و اولویت عنوان‌های متفاوت با اجرای قبل و ثبات ترتیب در یک نشست را بررسی می‌کنند.
+- [دو آزمون آفلاین](https://github.com/rezamardani01/Filmex/actions/runs/52437349091) در بازبینی ed38b3f روی Android 14 با موفقیت اجرا شدند.
+
+در [اجرای نهایی شبیه‌ساز](https://github.com/rezamardani01/Filmex/actions/runs/52441392599) خانه با The Curse و در اجرای بعدی با Dont Leave the Kids Alone شروع شد. ژانر فیلم، پرچم‌ها، نتیجهٔ کشور، گروه انیمیشن و انیمه، ترکیه و ردیف کیفیت دیده شدند. کنترل‌های زیر تیزر حذف شده‌اند. بازگشت از پنج تب و بررسی متن قابل مشاهده موفق بود. زمان پلیر روی صفر باقی ماند و خود ویدئوی تیزر در این گردش کار پخش نشد. ۴۱ تصویر بدون تغییر در گالری قرار گرفتند.
+
+در [اجرای a75f1c7](https://github.com/rezamardani01/Filmex/actions/runs/52438327280) انتخاب پرچم آذربایجان به فهرستی با فیلم Dolu رسید. در دو اجرا Pure Scum و Lenore بالای خانه دیده شدند. تصویر Lenore یک عبارت اضافه دربارهٔ زیرنویس در انتهای داستان نشان داد که در 3aa7ae4 به آزمون رگرسیون افزوده شد.
+
+# آزمون بازطراحی سینمایی
+
+[ساخت 4611748](https://github.com/rezamardani01/Filmex/actions/runs/52433173374) شامل تست‌های واحد و یک [APK یونیورسال آزمایشی](https://github.com/rezamardani01/Filmex/actions/runs/52433173374/artifacts/18107967543) با SHA-256 برابر `30f6784455b5cf9fc7a84522640eb8f1cc53b82fb9a767061516439b7a915b5a` است.
+
+## مشاهدهٔ رابط کاربری
+
+در [اجرای شبیه‌ساز](https://github.com/rezamardani01/Filmex/actions/runs/52432936210)، دکمهٔ فیلمکس برای کیفیت ۴۸۰ در پنجرهٔ دانلود دیده شد. شبیه‌ساز برگشت به خانه را از هر پنج مقصد بررسی کرد. در این نمونه پخش آنلاین زمان معتبر نداد. تیزر واقعی تأیید نشد. تصویر صفحهٔ دانلودها مربوط به حالت خالی است. آزمون دادهٔ کنترل‌شده در اجرای جداگانه انجام شد.
+
+## دانلود و پخش در حالت آفلاین
+
+[آزمون دستگاه API 34](https://github.com/rezamardani01/Filmex/actions/runs/52433173376) با یک فایل ویدئویی الگوی تست و یک سرور HTTPS محلی اجرا شد. فایل تنها هنگام اجرای گردش کار در دارایی‌های APK تست ساخته می‌شود. در صورت اجرای محلی، ابتدا با دستور FFmpeg در [.github/workflows/offline-test.yml](.github/workflows/offline-test.yml) فایل pattern.mp4 را در app/src/androidTest/assets بسازید.
+
+[آزمون](app/src/androidTest/java/com/filmex/app/DownloadFlowTest.kt) از منوی انتخاب کیفیت مشترک شروع می‌شود. سپس گزینهٔ فیلمکس، ورود به صف، مکث، ادامه با درخواست بازه‌ای، یکسانی همهٔ بایت‌ها، توقف سرور، باز شدن نشانی محلی در پلیر فیلمکس، عبور موقعیت پخش از ۲۵۰ میلی‌ثانیه و حذف فایل را بررسی می‌کند. کنترل‌های انتخاب کیفیت، صف و پلیر واقعی هستند. این سناریو دسترسی سرورهای کاتالوگ، مجوز محتوای خاص، توقف در اثر قطع اینترنت، محدودیت سازندگان گوشی، نمایش اعلان و تلاش مجدد روی خطای سرور را اثبات نمی‌کند.
+
+دو تست در اجرای نهایی روی Android 14 موفق شدند. سناریوی دوم فهرست HLS بدون حفاظت و یک قطعهٔ MPEG-TS را از سرور محلی گرفت و پس از خاموش شدن آن، پیشرفت زمان پلیر را بررسی کرد. برای اجرای محلی، دستور دوم FFmpeg برای تولید fragment.ts را هم اجرا کنید. در آزمون‌های واحد، فهرست زنده، کلید رمزگذاری، میزبان متفاوت و بازه‌های بایتی رد می‌شوند.
+
+در اجرای اول، تأیید پخش با پخش‌کنندهٔ موازی به پایان زمان رسید. در نسخهٔ موفق موقعیت پخش از Media3 خود برنامه خوانده شد.
+
+---
+
+# فاز سوم
+
+- [آزمون شبیه‌ساز Android 14](https://github.com/rezamardani01/Filmex/actions/runs/52353380099) روی ba348cb به پایان رسید. اسکریپت تب‌های فیلم، سریال، ژانر، علاقه‌ها و تنظیمات را یکی‌یکی باز کرد، به خانه برگشت و وجود جستجو را بررسی کرد. این آزمون، پشتهٔ تو در تو یا کنترل تلویزیون را پوشش نمی‌دهد.
+- [ساخت یونیورسال و آزمون‌های واحد](https://github.com/rezamardani01/Filmex/actions/runs/52353900442) روی 3ee3c8c موفق بود. موقعیت نوار زمان در سه عرض، رد بازهٔ ناسازگار HTTP و فیلتر نوع و ژانر در MediaRulesTest بررسی شدند. SHA-256 فایل داخل [بستهٔ آزمایشی](https://github.com/rezamardani01/Filmex/actions/runs/52353900442/artifacts/18074527337) برابر `e0c76a602f73435f76fdabc1e70abd518f1f02d022dbb4bd2186fd62a345a566` است.
+- برای آزمون کامل دانلود باید یک نشانی مجاز HTTPS با حجم و اعتبارسنج مشخص در دسترس باشد. توقف، تغییر شبکه، راه‌اندازی دوباره، مقایسهٔ فایل نهایی، پخش در حالت پرواز و حذف فایل نیازمند آزمون عملی‌اند. پخش واقعی پیش‌نمایش، جابه‌جایی زمان روی ویدئوی فعال، عملکرد تبلت و TV و اندازه‌گیری حافظه و افت فریم نیز تأیید نشده‌اند.
+
+---
+
+# گزارش آزمون فیلمکس
+
+## ساخت و تست واحد
+
+[اجرای موفق 1e18e58](https://github.com/rezamardani01/Filmex/actions/runs/52350702228) شامل آزمون‌های زبان، فیلتر نتایج و نقطهٔ ادامهٔ تماشا و ساخت یک APK آزمایشی عمومی برای معماری‌های پشتیبانی‌شده است.
+
+```sh
+./gradlew :app:testDebugUnitTest :app:assembleDebug -PfilmexUniversalDebug
+```
+
+SHA-256 فایل APK داخل [بستهٔ همین اجرا](https://github.com/rezamardani01/Filmex/actions/runs/52350702228/artifacts/18073655964) برابر `86239edb68cea7bc010792164f2afe332d03a80473ef23c3005c933b8612ee4f` است.
+
+## بررسی تصویری
+
+در [اجرای Android 14 روی 8abbdbb](https://github.com/rezamardani01/Filmex/actions/runs/52306850382) ورود خودکار، خانه، مرور محتوا، جزئیات، فصل‌ها، جستجو، فیلتر، علاقه‌مندی‌ها، تنظیمات و کنترل‌های صدا و نور بررسی شدند. [گالری](README.md) شامل ۲۰ فایل اصلی است. تغییرات بعدی پلیر و کارت قسمت‌ها در این اجرا پوشش داده نشده‌اند.
+
+## موارد باز پیش از انتشار
+
+- با منبع قابل پخش، مدت ویدئو را بررسی کنید. پس از ده ثانیه خارج شوید، برنامه را دوباره باز کنید و زمان ادامه را با موقعیت قبلی مقایسه کنید. پس از ۹۵ درصد، رکورد باید حذف شود. در اجرای ثبت‌شده مدت دریافت نشد.
+- هنگام پخش، حفظ زمان پس از تغییر کیفیت، زیرنویس و صدا، قفل کنترل‌ها و انتقال به قسمت بعدی را بررسی کنید.
+- روی گوشی ضعیف و تلویزیون، اسکرول، مصرف حافظه، دسترسی با کنترل و برگشت از پلیر را آزمایش کنید. اندازه‌گیری سخت‌افزاری انجام نشده است.

@@ -1,6 +1,3 @@
-import java.io.FileInputStream
-import java.util.Properties
-
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
@@ -9,17 +6,21 @@ plugins {
 }
 
 android {
-    namespace = "com.pira.ccloud"
+    namespace = "com.filmex.app"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.pira.ccloud"
-        // Supported Android versions: Android 8.0 (API 24) and higher
-        // Android 7.0 (API 23) and earlier are not supported
+        applicationId = "com.filmex.app"
+        if (providers.gradleProperty("filmexPreview").isPresent) {
+            require(providers.gradleProperty("filmexEmulatorOnly").isPresent)
+            applicationIdSuffix = ".preview"
+        }
+        // Supported Android versions: Android 7.0 (API 24) and higher
+        // Android 6.0 (API 23) and earlier are not supported
         minSdk = 24
         targetSdk = 36
-        versionCode = 21
-        versionName = "2.0.0"
+        versionCode = 1
+        versionName = "1.0.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         
@@ -32,36 +33,15 @@ android {
         buildConfig = true // Add this line to enable BuildConfig generation
     }
 
-    signingConfigs {
-        create("release") {
-            val keystorePropertiesFile = rootProject.file("key.properties")
-            val keystoreProperties = Properties()
-            if (keystorePropertiesFile.exists()) {
-                keystoreProperties.load(FileInputStream(keystorePropertiesFile))
-            }
-            
-            keyAlias = keystoreProperties.getProperty("keyAlias") ?: ""
-            keyPassword = keystoreProperties.getProperty("keyPassword") ?: ""
-            storeFile = file(keystoreProperties.getProperty("storeFile") ?: "keystore.jks")
-            storePassword = keystoreProperties.getProperty("storePassword") ?: ""
-        }
-    }
-
     buildTypes {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
-            // Move keystoreProperties declaration to correct scope
-            val keystorePropertiesFile = rootProject.file("key.properties")
-            val keystoreProperties = Properties()
-            if (keystorePropertiesFile.exists()) {
-                keystoreProperties.load(FileInputStream(keystorePropertiesFile))
-            }
-            val storeFilePath = keystoreProperties.getProperty("storeFile") ?: "keystore/debug.keystore"
-            signingConfig = if (file(storeFilePath).exists()) {
-                signingConfigs.getByName("release")
-            } else {
-                signingConfigs.getByName("debug")
+            isDebuggable = false
+            // Official outputs stay unsigned until the isolated signing step.
+            if (providers.gradleProperty("filmexEmulatorOnly").isPresent) {
+                require(System.getenv("GITHUB_REF_TYPE") != "tag")
+                signingConfig = signingConfigs.getByName("debug")
             }
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
@@ -76,7 +56,10 @@ android {
     
     splits {
         abi {
-            isEnable = true
+            reset()
+            include("arm64-v8a", "armeabi-v7a", "x86", "x86_64")
+            isEnable = !providers.gradleProperty("filmexUniversalDebug").isPresent &&
+                !providers.gradleProperty("filmexBundle").isPresent
             isUniversalApk = true
         }
     }
@@ -112,18 +95,23 @@ android {
     
     // Lint configuration to handle missing default resource issue
     lint {
-        // Use baseline to ignore existing lint errors
-        baseline = file("lint-baseline.xml")
-        // Continue build even if lint errors are found
-        abortOnError = false
-        checkReleaseBuilds = false
+        abortOnError = true
+        checkReleaseBuilds = true
     }
 }
 
 dependencies {
+    constraints {
+        implementation("com.google.guava:guava:33.7.2-android") {
+            because("Resolve GHSA-xxph-c9ww-hj94 in the transitive Android runtime")
+        }
+    }
+    implementation("androidx.work:work-runtime-ktx:2.10.1")
 
+    implementation("androidx.core:core-splashscreen:1.0.1")
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
+    implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.7")
     implementation(libs.androidx.activity.compose)
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.ui)
@@ -152,11 +140,11 @@ dependencies {
     // ViewModel
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.7")
     
-    // Leanback for TV support
-    implementation(libs.androidx.leanback)
-    implementation(libs.androidx.leanback.preference)
     
     testImplementation(libs.junit)
+    testImplementation("com.squareup.okhttp3:mockwebserver:4.12.0")
+    androidTestImplementation("com.squareup.okhttp3:mockwebserver:4.12.0")
+    androidTestImplementation("com.squareup.okhttp3:okhttp-tls:4.12.0")
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(platform(libs.androidx.compose.bom))

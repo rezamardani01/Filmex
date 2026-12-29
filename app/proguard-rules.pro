@@ -25,4 +25,12 @@
 -dontwarn androidx.media3.**
 
 # Kotlin serialization
--keep class com.pira.ccloud.data.model.** { *; }
+-keep class com.filmex.app.data.model.** { *; }
+
+-assumenosideeffects class android.util.Log {
+    public static int v(...);
+    public static int d(...);
+    public static int i(...);
+    public static int w(...);
+    public static int e(...);
+}
