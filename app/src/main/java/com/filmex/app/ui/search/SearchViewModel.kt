@@ -100,14 +100,14 @@ class SearchViewModel : ViewModel() {
         }
     }
 
-    private fun loadCountries() {
+    fun loadCountries() {
+        if (isCountriesLoading) return
         viewModelScope.launch {
             try {
                 isCountriesLoading = true
-                countries = countryRepository.getAllCountries()
+                countryRepository.getAllCountries().takeIf { it.isNotEmpty() }?.let { countries = it }
             } catch (e: Exception) {
-                // Handle error silently for countries
-                countries = emptyList()
+                if (e is kotlinx.coroutines.CancellationException) throw e
             } finally {
                 isCountriesLoading = false
             }

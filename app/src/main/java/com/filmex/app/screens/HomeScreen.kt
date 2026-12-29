@@ -40,7 +40,7 @@ import com.filmex.app.utils.DeviceUtils
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun HomeScreen(films: MoviesViewModel, shows: SeriesViewModel, nav: NavController, countries: List<com.filmex.app.data.model.Country>, book: ShelfBook) {
+fun HomeScreen(films: MoviesViewModel, shows: SeriesViewModel, nav: NavController, search: com.filmex.app.ui.search.SearchViewModel, book: ShelfBook) {
     val context = LocalContext.current
     val movies = films.movies
     val originals = shows.series
@@ -54,31 +54,47 @@ fun HomeScreen(films: MoviesViewModel, shows: SeriesViewModel, nav: NavControlle
         }
         nav.navigate(if (show) "single_series/${m.id}" else "single_movie/${m.id}")
     }
-    val featured = remember(movies) { movies.take(6) }
+    val year = remember { java.util.Calendar.getInstance().get(java.util.Calendar.YEAR) }
+    val latest = Shelf(stringResource(R.string.new_movies), order = FilterType.BY_YEAR)
+    val page = book[latest]
+    LaunchedEffect(book.generation, latest) { book.load(latest) }
+    val featured = remember(page.entries, films.recent, year, book.randomSeed) {
+        spotlight(page.entries, year, book.randomSeed).ifEmpty { spotlight(films.recent, year, book.randomSeed) }
+    }
     val favorites by produceState(emptyList<com.filmex.app.data.model.FavoriteItem>(), context) {
         value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
             StorageUtils.loadAllFavorites(context)
         }
     }
-    val genreTiles = remember(films.genres) { mainGenres(films.genres) }
-    val year = java.util.Calendar.getInstance().get(java.util.Calendar.YEAR)
-    val shelves = listOf(
-        Shelf(stringResource(R.string.new_movies)),
-        Shelf(stringResource(R.string.new_shows), true),
-        Shelf(stringResource(R.string.top_movies), order = FilterType.BY_IMDB),
-        Shelf(stringResource(R.string.top_series), true, order = FilterType.BY_IMDB),
-        Shelf(stringResource(R.string.year_shelf, stringResource(R.string.movies), digits(year.toString())),
-            order = FilterType.BY_YEAR, year = year),
-        Shelf(stringResource(R.string.year_shelf, stringResource(R.string.series), digits(year.toString())),
-            true, order = FilterType.BY_YEAR, year = year)
-    ) + films.genres.distinctBy { it.id }.filter { it.id > 0 }.flatMap {
-        listOf(Shelf(it.title, genre = it.id), Shelf(stringResource(R.string.series) + " • " + it.title, true, it.id))
-    } + countries.distinctBy { it.id }.filter { it.id > 0 && it.title.isNotBlank() }.map {
-        Shelf(regions[it.title.trim().lowercase()] ?: it.title, region = it.id)
+    val (genreTiles, countries) = book.catalog
+    val labels = LocalContext.current.resources
+    val shelves = remember(book.catalog, year, labels) {
+        val genres = genreTiles.sortedBy {
+            when (genreScene(it.title)) { 1 -> 0; 0 -> 1; 12 -> 2; 6 -> 3; else -> 4 }
+        }
+        val regional = countries.map {
+            Shelf(regions[it.title.trim().lowercase()] ?: it.title, region = it.id)
+        }
+        val moviesByGenre = genres.map { Shelf(it.title, genre = it.id) }
+        buildList {
+            add(Shelf(labels.getString(R.string.new_movies)))
+            add(Shelf(labels.getString(R.string.new_shows), true))
+            addAll(moviesByGenre.take(3))
+            regional.firstOrNull { it.title == "ترکیه" }?.let { add(it) }
+            add(Shelf(labels.getString(R.string.top_movies), order = FilterType.BY_IMDB))
+            add(Shelf(labels.getString(R.string.top_series), true, order = FilterType.BY_IMDB))
+            add(Shelf(labels.getString(R.string.year_shelf, labels.getString(R.string.movies), digits(year.toString())),
+                order = FilterType.BY_YEAR, year = year))
+            add(Shelf(labels.getString(R.string.year_shelf, labels.getString(R.string.series), digits(year.toString())),
+                true, order = FilterType.BY_YEAR, year = year))
+            addAll(moviesByGenre.drop(3))
+            genres.forEach { add(Shelf(labels.getString(R.string.series) + " • " + it.title, true, it.id)) }
+            addAll(regional.filterNot { it.title == "ترکیه" })
+        }
     }
     androidx.compose.material3.pulltorefresh.PullToRefreshBox(
         isRefreshing = films.isLoading && movies.isNotEmpty(),
-        onRefresh = { book.refresh(); films.refresh(); shows.refresh() }
+        onRefresh = { book.refresh(); films.refresh(); shows.refresh(); films.loadGenres(); search.loadCountries() }
     ) {
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
         item("spotlight") {
@@ -116,8 +132,8 @@ fun HomeScreen(films: MoviesViewModel, shows: SeriesViewModel, nav: NavControlle
                 }
             }
             } else Box(Modifier.fillMaxWidth().height(300.dp), contentAlignment = Alignment.Center) {
-                if (films.isLoading) FilmexLoading()
-                else if (films.errorMessage != null) FilmexErrorState { films.retry() }
+                if (films.isLoading || page.busy || (page.next == 0 && !page.failed)) FilmexLoading()
+                else if (films.errorMessage != null || page.failed) FilmexErrorState { book.refresh(); films.retry() }
                 else FilmexEmptyState()
             }
             Row(Modifier.fillMaxWidth().background(Brush.verticalGradient(listOf(Color.Black.copy(.84f), Color.Transparent)))
@@ -135,22 +151,25 @@ fun HomeScreen(films: MoviesViewModel, shows: SeriesViewModel, nav: NavControlle
             }
         }
         item("resume") { com.filmex.app.ResumeRow() }
-        item {
+        item("genres") {
             FilmexSectionHeader(stringResource(R.string.genres_list))
+            if (genreTiles.isEmpty()) GenreStatus(films, shows)
             LazyRow(contentPadding = PaddingValues(horizontal = Cinema.gutter), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 item { GenreTile(stringResource(R.string.ui_all_genres), films.selectedGenreId == 0) {
-                    films.selectGenre(0)
-                    nav.navigate("movies")
+                    nav.navigate("genres")
                 } }
                 items(genreTiles, key = { it.id }) { genre ->
                     GenreTile(genre.title, films.selectedGenreId == genre.id) { films.selectGenre(genre.id); nav.navigate("movies") }
                 }
             }
         }
-        if (countries.isNotEmpty()) item {
+        item("countries") {
             FilmexSectionHeader(stringResource(R.string.country_list))
+            if (countries.isEmpty()) {
+                if (search.isCountriesLoading) FilmexLoading() else FilmexErrorState { search.loadCountries() }
+            }
             LazyRow(contentPadding = PaddingValues(horizontal = Cinema.gutter), horizontalArrangement = Arrangement.spacedBy(Cinema.gap)) {
-                items(countries.distinctBy { it.id }, key = { it.id }) { country ->
+                items(countries, key = { it.id }) { country ->
                     FlagCard(country) { nav.navigate("country/${country.id}") }
                 }
             }
@@ -201,9 +220,15 @@ fun FilmexSkeleton() {
 }
 
 @Composable
-fun GenreBrowser(films: MoviesViewModel, shows: SeriesViewModel, nav: NavController) {
+private fun GenreStatus(films: MoviesViewModel, shows: SeriesViewModel) {
+    if (films.genresLoading || shows.genresLoading || films.isLoading || shows.isLoading) FilmexLoading()
+    else FilmexErrorState { films.loadGenres(); shows.loadGenres() }
+}
+
+@Composable
+fun GenreBrowser(films: MoviesViewModel, shows: SeriesViewModel, nav: NavController, book: ShelfBook) {
     var series by rememberSaveable { mutableStateOf(false) }
-    val genres = if (series) shows.genres else films.genres
+    val rows = book.catalog.genres
     Column(Modifier.fillMaxSize().padding(horizontal = Cinema.gutter)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(stringResource(R.string.genres_list), Modifier.weight(1f), style = MaterialTheme.typography.headlineMedium)
@@ -212,7 +237,7 @@ fun GenreBrowser(films: MoviesViewModel, shows: SeriesViewModel, nav: NavControl
             }
         }
         FilmTabs(listOf(stringResource(R.string.movies), stringResource(R.string.series)), if (series) 1 else 0) { series = it == 1 }
-        val rows = remember(genres) { mainGenres(genres) }
+        if (rows.isEmpty()) GenreStatus(films, shows)
         fun pick(id: Int) {
             if (series) shows.selectGenre(id) else films.selectGenre(id)
             nav.navigate(if (series) "series" else "movies") { launchSingleTop = true }

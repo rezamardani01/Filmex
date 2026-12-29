@@ -44,6 +44,7 @@ fun AppNavigation(
     val searchViewModel = viewModel<SearchViewModel>()
     val countryViewModel = viewModel<CountryViewModel>()
     
+    com.filmex.app.screens.SyncCatalog(book, moviesViewModel, seriesViewModel, searchViewModel)
     val motion = com.filmex.app.ui.theme.LocalMotion.current
     NavHost(
         navController = navController,
@@ -66,7 +67,7 @@ fun AppNavigation(
         }
         
         composable(route = AppScreens.Home.route) {
-            com.filmex.app.screens.HomeScreen(moviesViewModel, seriesViewModel, navController, searchViewModel.countries, book)
+            com.filmex.app.screens.HomeScreen(moviesViewModel, seriesViewModel, navController, searchViewModel, book)
         }
         composable("collection") { entry ->
             val key = androidx.compose.runtime.remember(entry) {
@@ -85,7 +86,7 @@ fun AppNavigation(
             SeriesScreen(viewModel = seriesViewModel, navController = navController)
         }
         composable(route = AppScreens.Genres.route) {
-            com.filmex.app.screens.GenreBrowser(moviesViewModel, seriesViewModel, navController)
+            com.filmex.app.screens.GenreBrowser(moviesViewModel, seriesViewModel, navController, book)
         }
         composable(route = AppScreens.Search.route) {
             SearchScreen(viewModel = searchViewModel, navController = navController)

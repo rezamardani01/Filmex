@@ -51,16 +51,23 @@ class SeriesViewModel : ViewModel() {
         loadSeries()
     }
     
+    var genresLoading by mutableStateOf(false)
+        private set
+
     fun loadGenres() {
+        if (genresLoading) return
+        genresLoading = true
         viewModelScope.launch {
             try {
-                genres = genreRepository.getGenres()
-            } catch (e: Exception) {
-                errorMessage = e.message
+                genreRepository.getGenres().takeIf { it.isNotEmpty() }?.let { genres = it }
+            } catch (_: Exception) {
+                ensureActive() // The catalogue can still supply genres from individual titles.
+            } finally {
+                genresLoading = false
             }
         }
     }
-    
+
     fun selectGenre(genreId: Int) {
         if (genreId == selectedGenreId) return
         selectedGenreId = genreId

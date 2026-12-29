@@ -19,6 +19,9 @@ class MoviesViewModel : ViewModel() {
     private val repository = MovieRepository()
     private val genreRepository = GenreRepository()
     
+    var recent by mutableStateOf<List<Movie>>(emptyList())
+        private set
+
     var movies by mutableStateOf<List<Movie>>(emptyList())
         private set
     
@@ -51,16 +54,23 @@ class MoviesViewModel : ViewModel() {
         loadMovies()
     }
     
+    var genresLoading by mutableStateOf(false)
+        private set
+
     fun loadGenres() {
+        if (genresLoading) return
+        genresLoading = true
         viewModelScope.launch {
             try {
-                genres = genreRepository.getGenres()
-            } catch (e: Exception) {
-                errorMessage = e.message
+                genreRepository.getGenres().takeIf { it.isNotEmpty() }?.let { genres = it }
+            } catch (_: Exception) {
+                ensureActive() // The catalogue can still supply genres from individual titles.
+            } finally {
+                genresLoading = false
             }
         }
     }
-    
+
     fun selectGenre(genreId: Int) {
         if (genreId == selectedGenreId) return
         selectedGenreId = genreId
@@ -101,6 +111,7 @@ class MoviesViewModel : ViewModel() {
                 
                 if (page == 0) {
                     movies = filteredMovies.distinctBy { it.id }
+                    if (selectedGenreId == 0 && selectedFilterType == FilterType.DEFAULT) recent = movies
                 } else {
                     movies = (movies + filteredMovies).distinctBy { it.type to it.id }
                 }

@@ -48,6 +48,8 @@ class CountryViewModel : ViewModel() {
     fun setCountryId(id: Int) {
         if (countryId != id) {
             countryId = id
+            posters = emptyList()
+            countryName = ""
             loadCountryName()
             refresh()
         }
@@ -94,8 +96,9 @@ class CountryViewModel : ViewModel() {
                 
                 ensureActive()
                 val filteredPosters = newPosters.filter { poster ->
-                    LanguageUtils.shouldDisplayTitle(poster.title)
-                }
+                    LanguageUtils.shouldDisplayTitle(poster.title) &&
+                        (poster.country.isEmpty() || poster.country.any { it.id == currentCountryId })
+                }.sortedByDescending { it.isMovie() }
                 
                 // If we get fewer posters than expected, we've reached the end
                 canLoadMore = filteredPosters.isNotEmpty()

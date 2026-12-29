@@ -53,6 +53,9 @@ data class Page(val entries: List<Movie> = emptyList(), val next: Int = 0,
     val busy: Boolean = false, val failed: Boolean = false, val end: Boolean = false)
 
 class ShelfBook : ViewModel() {
+    var catalog by mutableStateOf(Catalog())
+        internal set
+    val randomSeed = kotlin.random.Random.nextInt()
     private val slots = Semaphore(2)
     private val regions = com.filmex.app.data.repository.CountryPostersRepository()
     private val movies = MovieRepository()
