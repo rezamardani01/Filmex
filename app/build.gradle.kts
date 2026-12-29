@@ -155,9 +155,6 @@ dependencies {
     // ViewModel
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.7")
     
-    // Leanback for TV support
-    implementation(libs.androidx.leanback)
-    implementation(libs.androidx.leanback.preference)
     
     testImplementation(libs.junit)
     androidTestImplementation("com.squareup.okhttp3:mockwebserver:4.12.0")
