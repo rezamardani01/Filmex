@@ -35,7 +35,9 @@
 
 ## اجرای واقعی اندروید ۱۴
 
-[API 34 · R8 · d288beb](https://github.com/rezamardani01/Filmex/actions/runs/52485528761)
+[اجرای واقعی عنوان‌ها و پوسترها](https://github.com/rezamardani01/Filmex/actions/runs/52538980356) · [سایر صفحه‌ها از اجرای پیشین](https://github.com/rezamardani01/Filmex/actions/runs/52485528761)
+
+[نتایج جستجو](docs/screenshots/results.png) · [گوشی کوچک](docs/screenshots/small-home.png) · [تبلت](docs/screenshots/tablet-home.png) · [تلویزیون اندرویدی](docs/screenshots/tv-home.png)
 
 | ورود | خانه | فیلم‌ها |
 |:---:|:---:|:---:|

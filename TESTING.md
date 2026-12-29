@@ -1,3 +1,13 @@
+# Bilingual titles and header preview
+
+[Device gallery](https://github.com/rezamardani01/Filmex/actions/runs/52538980356) · [Android tests](https://github.com/rezamardani01/Filmex/actions/runs/52539602689) · [Release checks](https://github.com/rezamardani01/Filmex/actions/runs/52538980108)
+
+CCloud read title and description separately. Its language filter excluded Persian titles. Filmex reads نام پارسی and نام پارسی سریال from the metadata above the synopsis and retains the original title in serialized ExtraFacts. Missing Persian labels fall back to the existing name. No translation service is involved. Old records need a retained description or an updated catalogue entry for recovery.
+
+The preview uses com.filmex.app.preview with a test certificate and separate storage. It was captured on an API 34 phone emulator at 1080 × 1920, at 720 × 1280 and with a tablet-sized display. The dedicated API 36 Android TV image reported the leanback feature. The test clicked through to the movie shown at home, saved a favorite and relaunched the process before reading favorites. Long titles, physical placement under an LTR parent and missing translations were tested separately. The gallery is a visual check, not certification for TV remote navigation.
+
+The four-swipe SwiftShader sample showed 86 slow frames out of 116 (74.14%), P95 117 ms, and 96,982 KB PSS. The previous signed capture showed 89/128 (69.53%), P95 85 ms and 104,109 KB PSS after a different navigation history. These single runs use live content and different runners. They cannot isolate the cost of the new posters or establish physical-device smoothness.
+
 # Playback correction
 
 The original capture tested player navigation without requiring playback progress. [The online test](https://github.com/rezamardani01/Filmex/actions/runs/52526584736) reproduced Media3 error 2007. The film and episode links used legacy HTTP hosts. The policy now permits only the two observed CDN domain families. [Retesting](https://github.com/rezamardani01/Filmex/actions/runs/52530392562) reached a socket timeout (2002) on both samples. Online playback remains unverified from this runner. A successful screen capture alone is insufficient to release.

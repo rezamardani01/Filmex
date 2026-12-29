@@ -35,7 +35,9 @@ Browse movies and series in Persian, find a season or episode, and resume playba
 
 ## On Android 14
 
-[API 34 · R8 · d288beb](https://github.com/rezamardani01/Filmex/actions/runs/52485528761)
+[Persian title and poster preview](https://github.com/rezamardani01/Filmex/actions/runs/52538980356) · [Other screens from the previous build](https://github.com/rezamardani01/Filmex/actions/runs/52485528761)
+
+[Search results](docs/screenshots/results.png) · [Compact phone](docs/screenshots/small-home.png) · [Tablet](docs/screenshots/tablet-home.png) · [Android TV](docs/screenshots/tv-home.png)
 
 | Launch | Home | Movies |
 |:---:|:---:|:---:|
