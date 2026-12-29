@@ -76,7 +76,8 @@ import com.filmex.app.utils.StorageUtils
 @Composable
 fun MoviesScreen(
     viewModel: MoviesViewModel = viewModel(),
-    navController: NavController? = null
+    navController: NavController? = null,
+    knownGenres: List<com.filmex.app.data.model.Genre> = emptyList()
 ) {
     val sourceRows = viewModel.movies
     val criteria = androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(com.filmex.app.data.model.Refinement()) }
@@ -86,7 +87,9 @@ fun MoviesScreen(
     val isLoading = viewModel.isLoading
     val isLoadingMore = viewModel.isLoadingMore
     val errorMessage = viewModel.errorMessage
-    val genres = viewModel.genres
+    val genres = androidx.compose.runtime.remember(viewModel.genres, knownGenres) {
+        (viewModel.genres + knownGenres).distinctBy { it.id }
+    }
     val selectedGenreId = viewModel.selectedGenreId
     val selectedFilterType = viewModel.selectedFilterType
 

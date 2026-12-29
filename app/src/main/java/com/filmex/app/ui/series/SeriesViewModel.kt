@@ -46,14 +46,14 @@ class SeriesViewModel : ViewModel() {
     var selectedFilterType by mutableStateOf(FilterType.DEFAULT)
         private set
     
+    var genresLoading by mutableStateOf(false)
+        private set
+
     init {
         loadGenres()
         loadSeries()
     }
     
-    var genresLoading by mutableStateOf(false)
-        private set
-
     fun loadGenres() {
         if (genresLoading) return
         genresLoading = true

@@ -49,14 +49,14 @@ class MoviesViewModel : ViewModel() {
     var selectedFilterType by mutableStateOf(FilterType.DEFAULT)
         private set
     
+    var genresLoading by mutableStateOf(false)
+        private set
+
     init {
         loadGenres()
         loadMovies()
     }
     
-    var genresLoading by mutableStateOf(false)
-        private set
-
     fun loadGenres() {
         if (genresLoading) return
         genresLoading = true

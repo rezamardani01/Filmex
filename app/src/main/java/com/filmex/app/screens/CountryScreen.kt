@@ -190,6 +190,8 @@ fun CountryScreen(
                     onRetry = { viewModel.retry() }
                 )
             }
+            posters.isEmpty() -> com.filmex.app.components.FilmexEmptyState(
+                androidx.compose.ui.res.stringResource(com.filmex.app.R.string.no_match))
             else -> {
                 CountryPosterGrid(
                     posters = posters,
