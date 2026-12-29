@@ -77,7 +77,12 @@ private val scenes = listOf("اکشن","ترس","کمدی","عاشق","علمی"
     "ماجرا","فانتزی","درام","مستند","انیمه","تاریخ","وسترن","ورزش","موسیقی","معما","خانواد","هیجان","250","همه","سال","دریا")
 
 // Both sprite sheets are shared across the home row and genre grid.
-private val sheets = mutableMapOf<Int, ImageBitmap>()
+private val sheets = java.util.concurrent.ConcurrentHashMap<Int, ImageBitmap>()
+
+internal fun trimArtwork() {
+    // Composables still holding a sheet may continue drawing it.
+    sheets.clear()
+}
 
 @Composable
 fun Scene(index: Int, modifier: Modifier) {
@@ -88,7 +93,8 @@ fun Scene(index: Int, modifier: Modifier) {
             synchronized(sheets) {
                 sheets.getOrPut(id) {
                     android.graphics.BitmapFactory.decodeResource(resources, id,
-                        android.graphics.BitmapFactory.Options().apply { inScaled = false }).asImageBitmap()
+                        android.graphics.BitmapFactory.Options().apply { inScaled = false
+                            if (resources.displayMetrics.density <= 1f) inSampleSize = 2 }).asImageBitmap()
                 }
             }
         }

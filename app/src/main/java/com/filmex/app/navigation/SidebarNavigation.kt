@@ -49,8 +49,7 @@ fun SidebarNavigation(navController: NavController) {
             .padding(top = 24.dp, bottom = 24.dp), // Add padding top and bottom
         containerColor = androidx.compose.material3.MaterialTheme.colorScheme.surface,
         header = {
-            androidx.compose.foundation.Image(
-                androidx.compose.ui.res.painterResource(com.filmex.app.R.drawable.filmex_symbol),
+            coil.compose.AsyncImage(com.filmex.app.R.drawable.filmex_symbol,
                 null, Modifier.size(52.dp)
             )
         }

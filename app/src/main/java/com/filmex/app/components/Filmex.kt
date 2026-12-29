@@ -85,7 +85,7 @@ fun FilmexIconButton(icon: androidx.compose.ui.graphics.vector.ImageVector, labe
 @Composable
 fun FilmexTopBar(onSearch: () -> Unit) {
     Row(Modifier.fillMaxWidth().padding(horizontal = Cinema.gutter), verticalAlignment = Alignment.CenterVertically) {
-        Image(painterResource(R.drawable.filmex_symbol), null, Modifier.size(52.dp))
+        coil.compose.AsyncImage(com.filmex.app.R.drawable.filmex_symbol, null, Modifier.size(52.dp))
         Text(stringResource(R.string.app_name), Modifier.weight(1f), style = MaterialTheme.typography.headlineSmall)
         FilmexIconButton(Icons.Default.Search, stringResource(R.string.search), onSearch)
     }

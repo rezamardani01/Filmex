@@ -111,7 +111,7 @@ fun AboutScreen(navController: NavController?) {
                     }
                 }
                 Column(Modifier.align(Alignment.BottomStart).padding(14.dp), verticalArrangement = Arrangement.spacedBy(5.dp), horizontalAlignment = Alignment.Start) {
-                    Image(painterResource(R.drawable.filmex_symbol), null, Modifier.size(42.dp))
+                    coil.compose.AsyncImage(com.filmex.app.R.drawable.filmex_symbol, null, Modifier.size(42.dp))
                     Text(stringResource(R.string.wordmark), color = Color.White, style = MaterialTheme.typography.headlineSmall)
                     Text(stringResource(R.string.slogan), color = Color.White)
                 }

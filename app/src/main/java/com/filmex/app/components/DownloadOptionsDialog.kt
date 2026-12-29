@@ -67,7 +67,7 @@ fun DownloadOptionsDialog(
                 color = MaterialTheme.colorScheme.primary.copy(.12f),
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(.46f)), shape = Cinema.corner) {
                 Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Image(painterResource(R.drawable.filmex_symbol), null, Modifier.size(34.dp))
+                    coil.compose.AsyncImage(com.filmex.app.R.drawable.filmex_symbol, null, Modifier.size(34.dp))
                     Text(stringResource(R.string.fx_save), Modifier.weight(1f).padding(horizontal = 10.dp),
                         style = MaterialTheme.typography.titleMedium)
                     Icon(Icons.Default.Download, null, tint = MaterialTheme.colorScheme.primary)

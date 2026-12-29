@@ -345,9 +345,9 @@ fun DownloadMenu(
                         Icon(Icons.Default.Download, null, tint = MaterialTheme.colorScheme.primary)
                         Text(source.quality, Modifier.weight(1f).padding(horizontal = 10.dp))
                         if (com.filmex.app.Transfers.supported(source.url)) {
-                            Icon(androidx.compose.ui.res.painterResource(com.filmex.app.R.drawable.filmex_symbol),
+                            coil.compose.AsyncImage(com.filmex.app.R.drawable.filmex_symbol,
                                 androidx.compose.ui.res.stringResource(com.filmex.app.R.string.fx_save),
-                                Modifier.size(22.dp), tint = androidx.compose.ui.graphics.Color.Unspecified)
+                                Modifier.size(22.dp))
                         }
                     }
                     androidx.compose.material3.HorizontalDivider()

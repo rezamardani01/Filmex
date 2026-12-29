@@ -19,7 +19,7 @@ fun FilmexLoading(size: Dp = 40.dp, message: String? = null) {
         .90f, 1f, infiniteRepeatable(tween(1000), RepeatMode.Reverse), label = "breath"
     )
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Image(painterResource(R.drawable.filmex_symbol), null, Modifier.size(size).graphicsLayer {
+        coil.compose.AsyncImage(com.filmex.app.R.drawable.filmex_symbol, null, Modifier.size(size).graphicsLayer {
             scaleX = breath.value
             scaleY = breath.value
             alpha = (breath.value - .65f) / .35f
