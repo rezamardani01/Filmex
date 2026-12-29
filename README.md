@@ -30,7 +30,7 @@ Browse movies and series in Persian, find a season or episode, and resume playba
 
 - Browse by genre or country, filter results, and see Persian titles when provided.
 - Pick a quality, audio track or subtitle. Swipe horizontally to seek, vertically to change brightness or volume.
-- Save favorites and manage two concurrent downloads. Offline support covers compatible authorized files and unprotected single-playlist HLS. Availability depends on providers and HTTPS support.
+- Save favorites and manage two concurrent downloads. Offline support covers compatible authorized files and unprotected single-playlist HLS. Availability depends on providers. Some [legacy video links](SECURITY.md) are unencrypted.
 - Keep Play Protect enabled. Stop if it reports harm. No Google approval is claimed.
 
 ## On Android 14

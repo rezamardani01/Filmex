@@ -17,7 +17,8 @@ if sys.argv[1] == "instrument":
         while (true) {
             delay(1000)
             val uri = android.net.Uri.parse(selected?.url ?: videoUrl)
-            android.util.Log.i("FilmexTest", "state=${exoPlayer?.playbackState} host=${uri.host} scheme=${uri.scheme} ready=${exoPlayer?.playWhenReady}")
+            if (exoPlayer?.playbackState != androidx.media3.common.Player.STATE_IDLE)
+                android.util.Log.i("FilmexTest", "state=${exoPlayer?.playbackState} host=${uri.host} scheme=${uri.scheme} ready=${exoPlayer?.playWhenReady}")
             if ((exoPlayer?.currentPosition ?: 0L) > 500 && exoPlayer?.isPlaying == true)
                 android.util.Log.i("FilmexTest", "playing ms=${exoPlayer?.currentPosition}")
         }
@@ -61,6 +62,8 @@ for kind in ["movie", "series"]:
     events = shell("logcat", "-d", "-s", "FilmexTest:I", "*:S")
     print(kind, "player opened", "VideoPlayerActivity" in shell("dumpsys", "activity", "top"), flush=True)
     for line in events.splitlines():
+        if "state=" in line:
+            continue
         if "FilmexTest" in line:
             print(kind, line.split("FilmexTest")[-1], flush=True)
     passed.append("playing ms=" in events)
