@@ -22,7 +22,7 @@ import com.filmex.app.data.model.Source
 import kotlinx.coroutines.*
 
 private data class TransferRow(val id: String, val title: String, val state: Int,
-    val bytes: Long, val total: Long, val rate: Long)
+    val bytes: Long, val total: Long, val rate: Long, val percent: Int)
 
 @Composable
 fun Downloads() {
@@ -38,6 +38,7 @@ fun Downloads() {
                     val file = Transfers.file(c, id)
                     val work = manager.getWorkInfosForUniqueWork(id).get().firstOrNull { !it.state.isFinished }
                     val state = when {
+                        Transfers.file(c, "$id.m3u8").isFile && total > 0 -> R.string.dl_done
                         file.exists() && file.length() == total && total > 0 -> R.string.dl_done
                         p.contains("$id.state") -> when (p.getString("$id.state", "")) {
                             "pause" -> R.string.dl_pause
@@ -52,8 +53,8 @@ fun Downloads() {
                         else -> R.string.dl_wait
                     }
                     TransferRow(id, p.getString(id, "").orEmpty(), state,
-                        if (state == R.string.dl_done) total else Transfers.file(c, "$id.part").length(),
-                        total, work?.progress?.getLong("rate", 0L) ?: 0L)
+                        if (state == R.string.dl_done) total else p.getLong("$id.bytes", Transfers.file(c, "$id.part").length()),
+                        total, work?.progress?.getLong("rate", 0L) ?: 0L, p.getInt("$id.percent", -1))
                 }
             }
             delay(if (value.any { it.state == R.string.fx_running || it.state == R.string.dl_wait }) 1000 else 1800)
@@ -89,7 +90,7 @@ fun Downloads() {
                     Text(row.title, style = MaterialTheme.typography.titleMedium, maxLines = 2,
                         overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                     val progress by androidx.compose.animation.core.animateFloatAsState(
-                        (row.bytes.toFloat() / row.total.coerceAtLeast(1)).coerceIn(0f, 1f), label = "download")
+                        if (row.percent >= 0) row.percent / 100f else (row.bytes.toFloat() / row.total.coerceAtLeast(1)).coerceIn(0f, 1f), label = "download")
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(p.getString("${row.id}.quality", "").orEmpty(), style = MaterialTheme.typography.labelSmall)
                         Box(Modifier.weight(1f).padding(horizontal = 8.dp).height(5.dp)
@@ -100,7 +101,7 @@ fun Downloads() {
                             style = MaterialTheme.typography.labelMedium)
                     }
                     fun size(bytes: Long) = Formatter.formatShortFileSize(c, bytes)
-                    Text(if (row.rate > 0 && row.state == R.string.fx_running) stringResource(R.string.dl_rate, size(row.bytes), size(row.total),
+                    Text(if (row.total == 0L && row.percent >= 0) size(row.bytes) + " • " + stringResource(row.state) else if (row.rate > 0 && row.state == R.string.fx_running) stringResource(R.string.dl_rate, size(row.bytes), size(row.total),
                         size(row.rate), ((row.total - row.bytes) / row.rate).toString())
                         else if (group == R.string.dl_fail) stringResource(row.state) else if (row.total > 0) size(row.bytes) + " / " + size(row.total) else stringResource(row.state),
                         style = MaterialTheme.typography.bodySmall)
@@ -108,7 +109,8 @@ fun Downloads() {
                         TextButton(onClick = {
                             when (row.state) {
                                 R.string.dl_done -> {
-                                    val source = Source(0, "", "file", Uri.fromFile(Transfers.file(c, row.id)).toString())
+                                    val manifest = Transfers.file(c, "${row.id}.m3u8")
+                                    val source = Source(0, "", "file", Uri.fromFile(if (manifest.exists()) manifest else Transfers.file(c, row.id)).toString())
                                     VideoPlayerActivity.play(c, WatchPoint(row.id.hashCode() or Int.MIN_VALUE, row.title, ""),
                                         source, listOf(source))
                                 }

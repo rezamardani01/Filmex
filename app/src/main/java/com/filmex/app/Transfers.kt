@@ -15,6 +15,7 @@ import java.io.File
 import java.util.UUID
 
 internal object Transfers {
+    private val cleanup = java.util.concurrent.Executors.newSingleThreadExecutor()
     val slots = Semaphore(2)
     val locks = Array(16) { Semaphore(1) }
     @Volatile internal var client = OkHttpClient.Builder().followSslRedirects(false).build()
@@ -55,6 +56,14 @@ internal object Transfers {
         if (delete) {
             file(c, id).delete()
             file(c, "$id.part").delete()
+            file(c, "$id.m3u8").delete()
+            if (file(c, "$id.segments").exists()) cleanup.execute {
+                val dir = file(c, "$id.segments")
+                if (!p.contains(id)) {
+                    dir.listFiles()?.forEach { it.delete() }
+                    dir.delete()
+                }
+            }
         }
     }
 }
@@ -96,9 +105,19 @@ class FilmWorker(private val c: Context, params: WorkerParameters) : CoroutineWo
                     if (response.code == 416) part.delete()
                     val body = checkNotNull(response.body)
                     val mime = response.header("Content-Type").orEmpty().substringBefore(';').trim().lowercase()
-                    if (mime.contains("mpegurl") || mime.contains("dash+xml")) reason = R.string.fx_protected
+                    if (mime.contains("mpegurl") || response.request.url.encodedPath.endsWith(".m3u8", true)) {
+                        reason = R.string.fx_protected
+                        check(response.code == 200)
+                        val input = body.source()
+                        check(!input.request(2L * 1024 * 1024))
+                        val text = input.readUtf8()
+                        val parts = parseVod(response.request.url, text)
+                        reason = R.string.dl_fail
+                        return@transfer downloadSegments(parts, text)
+                    }
+                    if (mime.contains("dash+xml")) reason = R.string.fx_protected
                     else if (mime.contains("html") || mime.contains("json")) reason = R.string.fx_unavailable
-                    check(mime in setOf("video/mp4", "video/quicktime", "video/webm", "video/x-matroska", "video/x-m4v", "application/octet-stream"))
+                    check(mime in setOf("video/mp4", "video/quicktime", "video/webm", "video/x-matroska", "application/x-matroska", "application/mp4", "video/x-m4v", "application/octet-stream"))
                     val append = response.code == 206 && offset > 0
                     check(append || response.code == 200)
                     val size = body.contentLength()
@@ -167,6 +186,69 @@ class FilmWorker(private val c: Context, params: WorkerParameters) : CoroutineWo
         }
     }
     }
+    private suspend fun downloadSegments(parts: List<VodSegment>, raw: String): Result {
+        val dir = Transfers.file(c, "$key.segments")
+        check(dir.isDirectory || dir.mkdir())
+        val version = UUID.nameUUIDFromBytes(raw.toByteArray()).toString()
+        if (p.getString("$key.version", null) != version) {
+            dir.listFiles()?.forEach { it.delete() }
+            p.edit().putString("$key.version", version).apply()
+        }
+        val manifest = StringBuilder("#EXTM3U\n#EXT-X-VERSION:3\n#EXT-X-TARGETDURATION:")
+            .append(kotlin.math.ceil(parts.maxOf { it.seconds }).toInt()).append("\n#EXT-X-MEDIA-SEQUENCE:0\n")
+        var bytes = 0L
+        var last = android.os.SystemClock.elapsedRealtime()
+        var received = 0L
+        for ((i, segment) in parts.withIndex()) {
+            currentCoroutineContext().ensureActive()
+            check(p.contains(key))
+            if (!allowed()) return Result.retry()
+            val name = "$i.ts"
+            val file = File(dir, name)
+            if (!file.isFile) {
+                val temp = File(dir, "current.part")
+                val request = Request.Builder().url(segment.url).build()
+                Transfers.client.newCall(request).execute().use { r ->
+                    check(r.code == 200 && r.request.url.host == segment.url.host)
+                    val stream = checkNotNull(r.body).byteStream()
+                    val buffer = ByteArray(65536)
+                    temp.outputStream().use { out ->
+                        while (true) {
+                            currentCoroutineContext().ensureActive()
+                            val n = stream.read(buffer)
+                            if (n < 0) break
+                            check(dir.usableSpace > 8388608 && temp.length() < 268435456)
+                            out.write(buffer, 0, n)
+                            received += n
+                        }
+                    }
+                }
+                check(temp.inputStream().use { it.read() } == 0x47 && temp.length() % 188 == 0L)
+                if (i == 0) check(hasVideoTrack(temp))
+                currentCoroutineContext().ensureActive()
+                check(p.contains(key) && temp.renameTo(file))
+            }
+            bytes += file.length()
+            manifest.append("#EXTINF:").append(segment.seconds).append(",\n$key.segments/$name\n")
+            val now = android.os.SystemClock.elapsedRealtime()
+            if (now - last >= 1000 || i == parts.lastIndex) {
+                val rate = received * 1000 / (now - last).coerceAtLeast(1L)
+                p.edit().putLong("$key.bytes", bytes).putInt("$key.percent", 100 * (i + 1) / parts.size).apply()
+                setProgress(workDataOf("rate" to rate))
+                setForeground(notification(100 * (i + 1) / parts.size))
+                last = now
+                received = 0
+            }
+        }
+        currentCoroutineContext().ensureActive()
+        val tmp = Transfers.file(c, "$key.part")
+        tmp.writeText(manifest.append("#EXT-X-ENDLIST\n").toString())
+        check(p.contains(key))
+        p.edit().putLong("$key.total", bytes).apply()
+        check(tmp.renameTo(Transfers.file(c, "$key.m3u8")))
+        return Result.success()
+    }
+
     private fun hasVideoTrack(file: File): Boolean {
         val extractor = android.media.MediaExtractor()
         return try {

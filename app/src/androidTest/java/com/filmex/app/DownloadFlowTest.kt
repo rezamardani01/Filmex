@@ -90,4 +90,44 @@ class DownloadFlowTest {
             runCatching { server.shutdown() }
         }
     }
+
+    @Test fun clearVodPlaysWithServerStopped() {
+        val instrumentation = InstrumentationRegistry.getInstrumentation()
+        val c = instrumentation.targetContext
+        val bytes = instrumentation.context.assets.open("fragment.ts").use { it.readBytes() }
+        val server = MockWebServer()
+        val cert = HeldCertificate.Builder().addSubjectAlternativeName("localhost").build()
+        val host = HandshakeCertificates.Builder().heldCertificate(cert).build()
+        val peer = HandshakeCertificates.Builder().addTrustedCertificate(cert.certificate).build()
+        server.useHttps(host.sslSocketFactory(), false)
+        server.enqueue(MockResponse().setHeader("Content-Type","application/vnd.apple.mpegurl")
+            .setBody("#EXTM3U\n#EXT-X-TARGETDURATION:15\n#EXTINF:15,\nfragment.ts\n#EXT-X-ENDLIST\n"))
+        server.enqueue(MockResponse().setHeader("Content-Type","video/mp2t").setBody(Buffer().write(bytes)))
+        server.start()
+        val original = Transfers.client
+        val url = server.url("/film.m3u8").toString()
+        val id = UUID.nameUUIDFromBytes(url.toByteArray()).toString()
+        try {
+            Transfers.client = original.newBuilder().sslSocketFactory(peer.sslSocketFactory(), peer.trustManager).build()
+            compose.setContent { MaterialTheme { Downloads() } }
+            Assert.assertTrue(Transfers.add(c, url, "VOD", "480", ""))
+            compose.waitUntil(30000) { Transfers.file(c, "$id.m3u8").isFile }
+            server.shutdown()
+            val monitor = instrumentation.addMonitor(VideoPlayerActivity::class.java.name, null, false)
+            val button = c.getString(R.string.ui_play)
+            compose.waitUntil(12000) { compose.onAllNodesWithText(button).fetchSemanticsNodes().isNotEmpty() }
+            compose.onAllNodesWithText(button)[0].performClick()
+            val activity = instrumentation.waitForMonitorWithTimeout(monitor, 10000) as VideoPlayerActivity
+            compose.waitUntil(20000) {
+                var played = false
+                instrumentation.runOnMainSync { played = activity.playbackPositionMs > 250 }
+                played
+            }
+            activity.runOnUiThread { activity.finish() }
+        } finally {
+            Transfers.stop(c, id, true)
+            Transfers.client = original
+            runCatching { server.shutdown() }
+        }
+    }
 }
