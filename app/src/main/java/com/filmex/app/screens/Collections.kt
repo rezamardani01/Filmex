@@ -62,7 +62,16 @@ class ShelfBook : ViewModel() {
     private val regions = com.filmex.app.data.repository.CountryPostersRepository()
     private val movies = MovieRepository()
     private val series = SeriesRepository()
-    private val pages = mutableMapOf<Shelf, MutableState<Page>>()
+    private val pages = LinkedHashMap<Shelf, MutableState<Page>>(32, .75f, true)
+
+    private fun trimPages() {
+        val it = pages.entries.iterator()
+        while (pages.size > 32 && it.hasNext()) {
+            val (key, page) = it.next()
+            // Keep the spotlight and initial pages. An active load must retain its state holder.
+            if (!page.value.busy && (key.region != 0 || key.genre != 0 || key.year != 0)) it.remove()
+        }
+    }
     private fun state(key: Shelf) = pages.getOrPut(key) { mutableStateOf(Page()) }
     var generation by mutableIntStateOf(0)
         private set
@@ -73,7 +82,8 @@ class ShelfBook : ViewModel() {
     }
 
     fun refresh() {
-        pages.clear()
+        // Keep the last rendered rows until fresh page zero replaces them.
+        pages.values.forEach { it.value = Page(entries = it.value.entries.take(12)) }
         generation++
     }
 
@@ -92,11 +102,13 @@ class ShelfBook : ViewModel() {
             }
             currentCoroutineContext().ensureActive()
             if (token != generation) return
-            val entries = (old.entries + result.filter {
+            val previous = if (old.next == 0) emptyList() else old.entries
+            val entries = (previous + result.filter {
                 it.title.isNotBlank() && (key.year == 0 || it.year == key.year) &&
                     (key.order != FilterType.BY_IMDB || it.imdb in 0.1..10.0)
             }).distinctBy { it.type to it.id }
-            state(key).value = Page(entries, old.next + 1, end = result.isEmpty() || entries.size == old.entries.size)
+            state(key).value = Page(entries, old.next + 1, end = result.isEmpty() || entries.size == previous.size)
+            trimPages()
         } catch (error: Exception) {
             if (token == generation) state(key).value = old.copy(failed = currentCoroutineContext().isActive)
             currentCoroutineContext().ensureActive()
@@ -124,20 +136,24 @@ fun ShelfRow(key: Shelf, book: ShelfBook, nav: NavController, seed: List<Movie>?
         book.load(key, seed = seed)
     }
     when {
-        page.failed -> Row(Modifier.fillMaxWidth().padding(horizontal = Cinema.gutter),
+        page.failed && page.entries.isEmpty() -> Row(Modifier.fillMaxWidth().padding(horizontal = Cinema.gutter),
             verticalAlignment = Alignment.CenterVertically) {
             Text(stringResource(R.string.retry_shelf, key.title), Modifier.weight(1f))
             TextButton(onClick = { scope.launch { book.load(key) } }) { Text(stringResource(R.string.ui_retry)) }
         }
-        page.busy || (page.next == 0 && !page.end) -> Row(Modifier.fillMaxWidth().padding(Cinema.gutter), horizontalArrangement = Arrangement.spacedBy(Cinema.gap)) {
+        page.entries.isEmpty() && (page.busy || (page.next == 0 && !page.end)) -> Row(Modifier.fillMaxWidth().padding(Cinema.gutter), horizontalArrangement = Arrangement.spacedBy(Cinema.gap)) {
             repeat(3) {
-                Box(Modifier.width(Cinema.poster).aspectRatio(.54f)
+                Box(Modifier.width(if (com.filmex.app.utils.DeviceUtils.isTv(context)) Cinema.tvPoster else Cinema.poster)
+                    .padding(top = 36.dp, bottom = 36.dp).aspectRatio(2f / 3)
                     .background(MaterialTheme.colorScheme.surfaceVariant, Cinema.corner))
             }
         }
         page.entries.isNotEmpty() -> {
             Row(Modifier.fillMaxWidth().padding(horizontal = Cinema.gutter), verticalAlignment = Alignment.CenterVertically) {
                 Text(key.title, Modifier.weight(1f), style = MaterialTheme.typography.titleLarge)
+                if (page.failed) TextButton(onClick = { scope.launch { book.load(key) } }) {
+                    Text(stringResource(R.string.ui_retry))
+                }
                 TextButton(onClick = {
                     nav.currentBackStackEntry?.savedStateHandle?.set("shelf", key)
                     nav.navigate("collection")
@@ -148,7 +164,7 @@ fun ShelfRow(key: Shelf, book: ShelfBook, nav: NavController, seed: List<Movie>?
             }
             LazyRow(contentPadding = PaddingValues(horizontal = Cinema.gutter),
                 horizontalArrangement = Arrangement.spacedBy(Cinema.gap)) {
-                items(page.entries.take(12), key = { "${it.type}:${it.id}" }) { entry ->
+                items(page.entries.take(12), contentType = { "poster" }, key = { "${it.type}:${it.id}" }) { entry ->
                     Box(Modifier.width(if (com.filmex.app.utils.DeviceUtils.isTv(context)) Cinema.tvPoster else Cinema.poster)) {
                         FilmexContentCard(entry, compact = true) { openEntry(context, nav, entry, key.shows) }
                     }

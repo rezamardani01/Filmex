@@ -202,7 +202,7 @@ fun MovieGrid(
         horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(12.dp),
         verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(12.dp)
     ) {
-        itemsIndexed(moviesList, key = { _, item -> item.id }) { index, movie ->
+        itemsIndexed(moviesList, key = { _, item -> item.id }, contentType = { _, _ -> "poster" }) { index, movie ->
             MovieItem(
                 movie = movie,
                 onClick = {

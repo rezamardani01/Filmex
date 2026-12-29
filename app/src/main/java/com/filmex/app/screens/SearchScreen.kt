@@ -111,7 +111,7 @@ fun SearchScreen(
                 }) { Text(stringResource(R.string.clear_queries)) }
             }
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                items(recent) { title ->
+                items(recent.distinct(), key = { it }) { title ->
                     androidx.compose.material3.OutlinedButton(onClick = {
                         viewModel.updateSearchQuery(title)
                         viewModel.triggerSearch()
@@ -136,7 +136,7 @@ fun SearchScreen(
                         .padding(top = 16.dp),
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    items(viewModel.countries) { country ->
+                    items(viewModel.countries.distinctBy { it.id }, key = { it.id }) { country ->
                         CountryStoryItem(
                             country = country,
                             onClick = {

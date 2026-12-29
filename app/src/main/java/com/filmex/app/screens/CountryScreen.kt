@@ -258,7 +258,7 @@ fun CountryPosterGrid(
     onLoadMore: () -> Unit,
     navController: NavController? = null
 ) {
-    val postersList = posters.toList()
+    val postersList = posters
     val context = LocalContext.current
 
     LazyVerticalGrid(
@@ -268,7 +268,7 @@ fun CountryPosterGrid(
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        itemsIndexed(postersList) { index, poster ->
+        itemsIndexed(postersList, key = { _, item -> "${item.type}:${item.id}" }, contentType = { _, _ -> "poster" }) { index, poster ->
             CountryPosterItem(
                 poster = poster,
                 onClick = {

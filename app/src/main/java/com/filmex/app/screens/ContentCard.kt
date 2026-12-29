@@ -65,7 +65,7 @@ fun FilmexContentCard(movie: Movie, compact: Boolean = false, onClick: () -> Uni
             }
         }
         Column(Modifier.padding(vertical = 6.dp)) {
-            Text(movie.title, maxLines = 2, minLines = 1, overflow = TextOverflow.Ellipsis,
+            Text(movie.title, maxLines = 2, minLines = if (compact) 2 else 1, overflow = TextOverflow.Ellipsis,
                 style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
             val info = remember(movie, compact) {
                 (movie.genres.take(if (compact) 1 else 2).map { it.title } +

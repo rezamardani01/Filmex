@@ -202,7 +202,7 @@ fun SeriesGrid(
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        itemsIndexed(seriesList, key = { _, item -> item.id }) { index, seriesItem ->
+        itemsIndexed(seriesList, key = { _, item -> item.id }, contentType = { _, _ -> "poster" }) { index, seriesItem ->
             FilmexSeriesCard(
                 series = seriesItem,
                 onClick = {
@@ -262,7 +262,7 @@ fun FilmexSeriesCard(
     series: Series,
     onClick: () -> Unit
 ) {
-    FilmexContentCard(series.toMovie(), onClick = onClick)
+    FilmexContentCard(remember(series) { series.toMovie() }, onClick = onClick)
 }
 
 @Composable

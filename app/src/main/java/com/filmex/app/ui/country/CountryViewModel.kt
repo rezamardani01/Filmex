@@ -57,6 +57,7 @@ class CountryViewModel : ViewModel() {
     
     fun selectFilterType(filterType: FilterType) {
         if (selectedFilterType != filterType) {
+            posters = emptyList()
             selectedFilterType = filterType
             refresh()
         }
@@ -104,9 +105,11 @@ class CountryViewModel : ViewModel() {
                 canLoadMore = filteredPosters.isNotEmpty()
                 
                 if (page == 0) {
-                    posters = filteredPosters
+                    posters = filteredPosters.distinctBy { it.type to it.id }
                 } else {
+                    val before = posters.size
                     posters = (posters + filteredPosters).distinctBy { it.type to it.id }
+                    canLoadMore = posters.size > before
                 }
                 
                 currentPage = page

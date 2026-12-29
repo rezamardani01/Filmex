@@ -97,7 +97,7 @@ fun HomeScreen(films: MoviesViewModel, shows: SeriesViewModel, nav: NavControlle
     }
     // Populate the two initial rows before scrolling, using the existing first pages.
     LaunchedEffect(book.generation, films.recent, films.isLoading) {
-        if (!films.isLoading && films.recent.isNotEmpty()) book.load(shelves[0], seed = films.recent)
+        if (!films.isLoading && films.selectedGenreId == 0 && films.selectedFilterType == FilterType.DEFAULT && films.recent.isNotEmpty()) book.load(shelves[0], seed = films.recent)
     }
     LaunchedEffect(book.generation, series, shows.isLoading) {
         if (!shows.isLoading && shows.selectedGenreId == 0 && shows.selectedFilterType == FilterType.DEFAULT &&
@@ -142,7 +142,7 @@ fun HomeScreen(films: MoviesViewModel, shows: SeriesViewModel, nav: NavControlle
                         .background(if (pager.currentPage == i) MaterialTheme.colorScheme.primary else Color.Gray, Cinema.corner))
                 }
             }
-            } else Box(Modifier.fillMaxWidth().height(300.dp), contentAlignment = Alignment.Center) {
+            } else Box(Modifier.fillMaxWidth().heightIn(min = 325.dp, max = 460.dp).aspectRatio(1.13f), contentAlignment = Alignment.Center) {
                 if (previous == null || films.isLoading || page.busy || (page.next == 0 && !page.failed)) FilmexLoading()
                 else if (films.errorMessage != null || page.failed) FilmexErrorState { book.refresh(); films.retry() }
                 else FilmexEmptyState()
@@ -208,15 +208,8 @@ fun FilmexLoadingIndicator() {
 
 @Composable
 fun FilmexSkeleton() {
-    val transition = androidx.compose.animation.core.rememberInfiniteTransition(label = "loading")
-    val pulse by transition.animateFloat(
-        initialValue = .45f, targetValue = .9f,
-        animationSpec = androidx.compose.animation.core.infiniteRepeatable(
-            androidx.compose.animation.core.tween(750), androidx.compose.animation.core.RepeatMode.Reverse
-        ), label = "pulse"
-    )
-    Box(Modifier.fillMaxWidth().aspectRatio(.54f).clip(Cinema.corner)
-        .graphicsLayer { alpha = pulse }.background(MaterialTheme.colorScheme.surfaceVariant))
+    Box(Modifier.fillMaxWidth().aspectRatio(.54f)
+        .background(MaterialTheme.colorScheme.surfaceVariant, Cinema.corner))
 }
 
 @Composable
