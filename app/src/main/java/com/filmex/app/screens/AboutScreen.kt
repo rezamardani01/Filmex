@@ -82,7 +82,7 @@ internal suspend fun checkRelease(): Int = withContext(Dispatchers.IO) {
 private fun AboutLink(icon: ImageVector, label: Int, url: String) {
     val context = LocalContext.current
     Row(Modifier.fillMaxWidth().cinemaTap {
-        val action = if (url.startsWith("mailto:")) Intent.ACTION_SENDTO else Intent.ACTION_VIEW
+        val action = Intent.ACTION_VIEW
         runCatching { context.startActivity(Intent(action, Uri.parse(url))) }.onFailure {
             Toast.makeText(context, R.string.cannot_open, Toast.LENGTH_SHORT).show()
         }
@@ -120,45 +120,60 @@ fun AboutScreen(navController: NavController?) {
             Text(stringResource(R.string.version_info, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE.toString(),
                 android.os.Build.SUPPORTED_ABIS.firstOrNull().orEmpty()), style = MaterialTheme.typography.labelMedium)
         }
-        item {
-            Surface(shape = Cinema.corner, border = BorderStroke(1.dp, MaterialTheme.colorScheme.onSurface.copy(.12f))) {
-                Column(Modifier.fillMaxWidth().padding(14.dp)) {
-                    Text(stringResource(R.string.original_role), color = MaterialTheme.colorScheme.primary)
-                    Text(stringResource(R.string.original_name), style = MaterialTheme.typography.titleLarge)
-                    AboutLink(Icons.Default.Code, R.string.original_link, "https://github.com/code3-dev/CCloud")
+        items(2) { index ->
+            val owner = index == 1
+            Surface(Modifier.fillMaxWidth(), shape = Cinema.corner, color = MaterialTheme.colorScheme.onSurface.copy(.045f),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.onSurface.copy(.11f))) {
+                Column(Modifier.padding(14.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(if (owner) Icons.Default.Brush else Icons.Default.Code, null, Modifier.size(28.dp),
+                            tint = MaterialTheme.colorScheme.primary)
+                        Column(Modifier.padding(start = 12.dp)) {
+                            Text(stringResource(if (owner) R.string.official_owner else R.string.original_role),
+                                style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(stringResource(if (owner) R.string.official_dev else R.string.original_name),
+                                style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                        }
+                    }
+                    HorizontalDivider(Modifier.padding(top = 12.dp))
+                    Row {
+                        Box(Modifier.weight(1f)) {
+                            AboutLink(Icons.Default.Code, if (owner) R.string.ui_github_repository else R.string.original_link,
+                                if (owner) repository else "https://github.com/code3-dev/CCloud")
+                        }
+                        if (owner) Box(Modifier.weight(1f)) { AboutLink(Icons.Default.Person, R.string.profile_label, profile) }
+                    }
                 }
             }
         }
         item {
-            Surface(shape = Cinema.corner, border = BorderStroke(1.dp, MaterialTheme.colorScheme.onSurface.copy(.12f))) {
-                Column(Modifier.fillMaxWidth().padding(14.dp)) {
-                    Text(stringResource(R.string.official_owner),
-                        style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
-                    Text(stringResource(R.string.official_dev),
-                        style = MaterialTheme.typography.titleLarge)
-                    AboutLink(Icons.Default.Person, R.string.profile_label, profile)
-                    AboutLink(Icons.Default.Email, R.string.dev_mail, "mailto:" + stringResource(R.string.dev_mail))
-                    HorizontalDivider()
-                    AboutLink(Icons.Default.Code, R.string.ui_github_repository, repository)
+            Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf(R.string.ui_check_for_updates, R.string.open_licenses).forEachIndexed { index, text ->
+                    Surface(onClick = {
+                        if (index == 1) expanded = !expanded
+                        else if (!checking) {
+                            checking = true
+                            scope.launch { result = checkRelease(); checking = false }
+                        }
+                    }, modifier = Modifier.weight(1f).fillMaxHeight(), shape = Cinema.corner,
+                        color = MaterialTheme.colorScheme.primary.copy(.12f)) {
+                        Column(Modifier.padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                            if (index == 0 && checking) FilmexLoading(size = 22.dp)
+                            else Icon(if (index == 0) Icons.Default.SystemUpdate else Icons.Default.Description,
+                                null, tint = MaterialTheme.colorScheme.primary)
+                            Text(stringResource(text), style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center)
+                        }
+                    }
                 }
-            }
-        }
-        item {
-            Column {
-                    AboutLink(Icons.Default.History, R.string.fx_changes, "$repository/blob/development/CHANGELOG.md")
-                    AboutLink(Icons.Default.BugReport, R.string.report_bug, "$repository/issues/new?labels=bug")
-                    AboutLink(Icons.Default.Lightbulb, R.string.suggest, "$repository/issues/new?labels=enhancement")
-            }
-        }
-        item {
-            if (checking) FilmexLoading() else FilmexButton(stringResource(R.string.ui_check_for_updates)) {
-                checking = true
-                scope.launch { result = checkRelease(); checking = false }
             }
             if (result == R.string.release_open || result == R.string.release_unknown) {
                 AboutLink(Icons.Default.Download, result, "$repository/releases/latest")
             } else if (result != 0) Text(stringResource(result))
-            TextButton(onClick = { expanded = !expanded }) { Icon(Icons.Default.Description, null); Text(stringResource(R.string.open_licenses)) }
+            Row {
+                Box(Modifier.weight(1f)) { AboutLink(Icons.Default.BugReport, R.string.report_bug, "$repository/issues/new?labels=bug") }
+                Box(Modifier.weight(1f)) { AboutLink(Icons.Default.Lightbulb, R.string.suggest, "$repository/issues/new?labels=enhancement") }
+            }
+            AboutLink(Icons.Default.History, R.string.fx_changes, "$repository/blob/development/CHANGELOG.md")
             AnimatedVisibility(visible = expanded) {
                 val license = remember { context.assets.open("LICENSE.txt").bufferedReader().use { it.readText() } }
                 Text(license, style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Left)
