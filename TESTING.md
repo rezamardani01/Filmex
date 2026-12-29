@@ -1,3 +1,9 @@
+# Official v1.0.0
+
+The [main build](https://github.com/rezamardani01/Filmex/actions/runs/52546789502), [Android suite](https://github.com/rezamardani01/Filmex/actions/runs/52546789761) and [release checks](https://github.com/rezamardani01/Filmex/actions/runs/52546789484) passed. OSV returned no matches for 140 runtime coordinates. [Publication](https://github.com/rezamardani01/Filmex/actions/runs/52548349871) verified APK signatures and manifests, checked the signed AAB, installed and reinstalled the signed universal build on API 34 and compared each public download with the build output.
+
+The owner confirmed phone playback on the corrected build. [The same-source comparison](https://github.com/rezamardani01/Filmex/actions/runs/52544836453) timed out opening the connection for both the CCloud Media3 configuration and Filmex in CI. The movie and episode each had only one host across quality choices. No HTTP response was received. This test remains unsuccessful and does not establish service availability across networks. The comparison used the CCloud player configuration, not its complete application. Play Protect and Android developer verification have not been independently confirmed.
+
 # Bilingual titles and header preview
 
 [Device gallery](https://github.com/rezamardani01/Filmex/actions/runs/52538980356) · [Android tests](https://github.com/rezamardani01/Filmex/actions/runs/52539602689) · [Release checks](https://github.com/rezamardani01/Filmex/actions/runs/52538980108)

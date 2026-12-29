@@ -22,9 +22,15 @@
 
 فیلم و سریال را به فارسی مرور کنید، قسمت دلخواه را پیدا کنید و تماشا را از همان‌جا ادامه دهید. توسعه‌دهندهٔ فیلمکس رضا مردانی است.
 
-[![صفحهٔ انتشار](https://img.shields.io/badge/Filmex-Releases-e31d36?style=for-the-badge)](https://github.com/rezamardani01/Filmex/releases)
+[![دانلود مستقیم آخرین نسخه](https://img.shields.io/badge/Download_APK-Universal-e31d36?style=for-the-badge)](https://github.com/rezamardani01/Filmex/releases/latest/download/Filmex-universal.apk)
 
-**نسخهٔ ۱٫۰٫۰ در مرحلهٔ بررسی است.** هنوز فایل عمومی تأییدشده‌ای در دسترس نیست. حداقل اندروید ۷ است. در صورت تردید نسخهٔ یونیورسال را انتخاب کنید. امضای آزمایشی با امضای رسمی متفاوت است. [نصب، بررسی SHA-256 و ارتقا](INSTALLATION.md) · [گواهی](SIGNING.md)
+**فیلمکس ۱٫۰٫۰ · اندروید ۷ به بالا**
+
+اگر معماری گوشی را نمی‌دانید نسخهٔ یونیورسال را بگیرید. فایل APK را مستقیم باز کنید. فایل‌های ZIP سورس و AAB برای توسعه‌دهندگان هستند. [نصب و ارتقا](INSTALLATION.md) · [گواهی امضا](SIGNING.md)
+
+[universal APK](https://github.com/rezamardani01/Filmex/releases/download/v1.0.0/Filmex-v1.0.0-universal.apk) · [arm64-v8a APK](https://github.com/rezamardani01/Filmex/releases/download/v1.0.0/Filmex-v1.0.0-arm64-v8a.apk) · [armeabi-v7a APK](https://github.com/rezamardani01/Filmex/releases/download/v1.0.0/Filmex-v1.0.0-armeabi-v7a.apk) · [x86_64 APK](https://github.com/rezamardani01/Filmex/releases/download/v1.0.0/Filmex-v1.0.0-x86_64.apk) · [x86 APK](https://github.com/rezamardani01/Filmex/releases/download/v1.0.0/Filmex-v1.0.0-x86.apk)
+
+[یادداشت انتشار](https://github.com/rezamardani01/Filmex/releases/tag/v1.0.0) · [SHA-256](https://github.com/rezamardani01/Filmex/releases/download/v1.0.0/SHA256SUMS.txt) · [AAB](https://github.com/rezamardani01/Filmex/releases/download/v1.0.0/Filmex-v1.0.0.aab)
 
 ## مرور و پخش
 

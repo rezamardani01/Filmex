@@ -22,9 +22,15 @@
 
 Browse movies and series in Persian, find a season or episode, and resume playback on Android. Filmex is developed by Reza Mardani.
 
-[![Check releases](https://img.shields.io/badge/Check_releases-Filmex-e31d36?style=for-the-badge)](https://github.com/rezamardani01/Filmex/releases)
+[![Download latest APK](https://img.shields.io/badge/Download_APK-Universal-e31d36?style=for-the-badge)](https://github.com/rezamardani01/Filmex/releases/latest/download/Filmex-universal.apk)
 
-**1.0.0 is a release candidate.** There is no verified public APK yet. Test builds use different signing keys. Choose universal when unsure, arm64-v8a for most modern phones, or the matching ABI for older devices. Android 7.0+ required. [Install, verify SHA-256 and update](INSTALLATION.md) · [Certificate](SIGNING.md)
+**Filmex 1.0.0 · Android 7.0+**
+
+Choose Universal if unsure. Open the APK directly. Source archives and AAB files are for developers. [Installation and updates](INSTALLATION.md) · [Signing certificate](SIGNING.md)
+
+[universal APK](https://github.com/rezamardani01/Filmex/releases/download/v1.0.0/Filmex-v1.0.0-universal.apk) · [arm64-v8a APK](https://github.com/rezamardani01/Filmex/releases/download/v1.0.0/Filmex-v1.0.0-arm64-v8a.apk) · [armeabi-v7a APK](https://github.com/rezamardani01/Filmex/releases/download/v1.0.0/Filmex-v1.0.0-armeabi-v7a.apk) · [x86_64 APK](https://github.com/rezamardani01/Filmex/releases/download/v1.0.0/Filmex-v1.0.0-x86_64.apk) · [x86 APK](https://github.com/rezamardani01/Filmex/releases/download/v1.0.0/Filmex-v1.0.0-x86.apk)
+
+[Release notes](https://github.com/rezamardani01/Filmex/releases/tag/v1.0.0) · [SHA-256](https://github.com/rezamardani01/Filmex/releases/download/v1.0.0/SHA256SUMS.txt) · [AAB](https://github.com/rezamardani01/Filmex/releases/download/v1.0.0/Filmex-v1.0.0.aab)
 
 ## Watch and organize
 
