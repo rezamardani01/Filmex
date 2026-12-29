@@ -97,6 +97,11 @@ android {
 }
 
 dependencies {
+    constraints {
+        implementation("com.google.guava:guava:33.7.2-android") {
+            because("Resolve GHSA-xxph-c9ww-hj94 in the transitive Android runtime")
+        }
+    }
     implementation("androidx.work:work-runtime-ktx:2.10.1")
 
     implementation("androidx.core:core-splashscreen:1.0.1")
