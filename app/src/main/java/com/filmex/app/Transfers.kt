@@ -40,6 +40,7 @@ internal object Transfers {
         val p = prefs(c)
         p.edit().remove("$id.state").apply()
         val req = OneTimeWorkRequestBuilder<FilmWorker>()
+            .addTag("transfer:$id")
             .setInputData(workDataOf("id" to id))
             .setConstraints(Constraints.Builder().setRequiredNetworkType(
                 if (p.getBoolean("$id.wifi", false)) NetworkType.UNMETERED else NetworkType.CONNECTED

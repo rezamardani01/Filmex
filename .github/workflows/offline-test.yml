@@ -7,6 +7,8 @@ on:
       - .github/workflows/offline-test.yml
       - app/src/androidTest/**
       - app/src/main/java/com/filmex/app/Transfers.kt
+      - app/src/main/java/com/filmex/app/VideoPlayerActivity.kt
+      - app/src/main/java/com/filmex/app/screens/Downloads.kt
       - app/src/main/java/com/filmex/app/screens/SingleSeriesScreen.kt
       - app/src/main/java/com/filmex/app/components/DownloadOptionsDialog.kt
 permissions:

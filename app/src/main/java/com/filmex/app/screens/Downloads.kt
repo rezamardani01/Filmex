@@ -20,6 +20,9 @@ import com.filmex.app.*
 import com.filmex.app.R
 import com.filmex.app.data.model.Source
 import kotlinx.coroutines.*
+import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.flow.*
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 private data class TransferRow(val id: String, val title: String, val state: Int,
     val bytes: Long, val total: Long, val rate: Long, val percent: Int)
@@ -29,16 +32,28 @@ fun Downloads() {
     val c = LocalContext.current
     val p = remember { Transfers.prefs(c) }
     var wifi by remember { mutableStateOf(p.getBoolean("wifi", false)) }
-    val rows by produceState(emptyList<TransferRow>(), c) {
-        while (isActive) {
-            value = withContext(Dispatchers.IO) {
-                val manager = WorkManager.getInstance(c)
-                p.all.keys.filter { it.length == 36 }.sorted().map { id ->
+    val rows by remember(p) {
+        val app = c.applicationContext
+        val manager = WorkManager.getInstance(app)
+        val changes = callbackFlow {
+            val listener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { _, _ -> trySend(Unit) }
+            p.registerOnSharedPreferenceChangeListener(listener)
+            trySend(Unit)
+            awaitClose { p.unregisterOnSharedPreferenceChangeListener(listener) }
+        }.conflate()
+        combine(changes, manager.getWorkInfosByTagFlow(FilmWorker::class.java.name)) { _, infos ->
+            val active = infos.filterNot { it.state.isFinished }
+            val indexed = active.flatMap { work ->
+                work.tags.filter { it.startsWith("transfer:") }.map { it.removePrefix("transfer:") to work }
+            }.toMap()
+            val legacy = active.any { work -> work.tags.none { it.startsWith("transfer:") } }
+            p.all.keys.filter { it.length == 36 }.sorted().map { id ->
                     val total = p.getLong("$id.total", 0)
-                    val file = Transfers.file(c, id)
-                    val work = manager.getWorkInfosForUniqueWork(id).get().firstOrNull { !it.state.isFinished }
+                    val file = Transfers.file(app, id)
+                    val work = indexed[id] ?: if (legacy)
+                        manager.getWorkInfosForUniqueWork(id).get().firstOrNull { !it.state.isFinished } else null
                     val state = when {
-                        Transfers.file(c, "$id.m3u8").isFile && total > 0 -> R.string.dl_done
+                        Transfers.file(app, "$id.m3u8").isFile && total > 0 -> R.string.dl_done
                         file.exists() && file.length() == total && total > 0 -> R.string.dl_done
                         p.contains("$id.state") -> when (p.getString("$id.state", "")) {
                             "pause" -> R.string.dl_pause
@@ -53,13 +68,11 @@ fun Downloads() {
                         else -> R.string.dl_wait
                     }
                     TransferRow(id, p.getString(id, "").orEmpty(), state,
-                        if (state == R.string.dl_done) total else p.getLong("$id.bytes", Transfers.file(c, "$id.part").length()),
+                        if (state == R.string.dl_done) total else p.getLong("$id.bytes", Transfers.file(app, "$id.part").length()),
                         total, work?.progress?.getLong("rate", 0L) ?: 0L, p.getInt("$id.percent", -1))
-                }
             }
-            delay(if (value.any { it.state == R.string.fx_running || it.state == R.string.dl_wait }) 1000 else 1800)
-        }
-    }
+        }.flowOn(Dispatchers.IO)
+    }.collectAsStateWithLifecycle(initialValue = emptyList())
     LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
             Text(stringResource(R.string.dl_title), style = MaterialTheme.typography.headlineMedium)
@@ -77,7 +90,7 @@ fun Downloads() {
             if (batch.isNotEmpty()) item("section-$group") {
                 Text(stringResource(group), style = MaterialTheme.typography.titleLarge)
             }
-            items(batch, key = { it.id }) { row ->
+            items(batch, key = { it.id }, contentType = { "transfer" }) { row ->
                 Row(Modifier.fillMaxWidth().animateItem(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     coil.compose.AsyncImage(p.getString("${row.id}.poster", null), null,
                         Modifier.width(78.dp).aspectRatio(.68f).clip(Cinema.corner),
@@ -85,15 +98,21 @@ fun Downloads() {
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(row.title, style = MaterialTheme.typography.titleMedium, maxLines = 2,
                         overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
-                    val progress by androidx.compose.animation.core.animateFloatAsState(
-                        if (row.percent >= 0) row.percent / 100f else (row.bytes.toFloat() / row.total.coerceAtLeast(1)).coerceIn(0f, 1f), label = "download")
+                    val target = if (row.percent >= 0) row.percent / 100f else
+                        (row.bytes.toFloat() / row.total.coerceAtLeast(1)).coerceIn(0f, 1f)
+                    val progress = androidx.compose.animation.core.animateFloatAsState(target, label = "download")
+                    val fill = MaterialTheme.colorScheme.primary
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(p.getString("${row.id}.quality", "").orEmpty(), style = MaterialTheme.typography.labelSmall)
                         Box(Modifier.weight(1f).padding(horizontal = 8.dp).height(5.dp)
                             .clip(Cinema.corner).background(MaterialTheme.colorScheme.surfaceVariant)) {
-                            Box(Modifier.fillMaxHeight().fillMaxWidth(progress).background(MaterialTheme.colorScheme.primary))
+                            Canvas(Modifier.fillMaxSize()) {
+                                val w = size.width * progress.value.coerceIn(0f, 1f)
+                                val x = if (layoutDirection == androidx.compose.ui.unit.LayoutDirection.Rtl) size.width - w else 0f
+                                drawRect(fill, androidx.compose.ui.geometry.Offset(x, 0f), androidx.compose.ui.geometry.Size(w, size.height))
+                            }
                         }
-                        Text(com.filmex.app.utils.LanguageUtils.digits((progress * 100).toInt().toString()) + "٪",
+                        Text(com.filmex.app.utils.LanguageUtils.digits((target * 100).toInt().toString()) + "٪",
                             style = MaterialTheme.typography.labelMedium)
                     }
                     fun size(bytes: Long) = Formatter.formatShortFileSize(c, bytes)
