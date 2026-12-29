@@ -44,12 +44,13 @@ jobs:
           python3 - <<'PY'
           from pathlib import Path
           p=Path("app/src/main/java/com/filmex/app/data/repository/PosterTitle.kt")
-          p.write_text(p.read_text().replace("fun JSONObject.posterTitle(): String {", """fun JSONObject.posterTitle(): String {
+          p.write_text(p.read_text().replace("fun JSONObject.posterTitle(): String {", r"""fun JSONObject.posterTitle(): String {
               val fields = keys().asSequence().filter { it.matches(Regex("[a-zA-Z_]{1,30}")) }.toList()
               val persian = fields.filter { opt(it) is String && optString(it).any { ch -> ch in 'آ'..'ی' } }
               val labels = optString("description").replace(Regex("<[^>]+>")," ").take(550)
                   .split(':','：').dropLast(1).map { part -> part.takeLast(28).filter { it in 'آ'..'ی' || it == ' ' }.trim() }
-              android.util.Log.i("TitleFields", "keys=$fields fa=$persian labels=$labels")
+              val sample = optString("description").take(230).map { if (it.isDigit() || it in 'A'..'Z' || it in 'a'..'z') '_' else it }.joinToString("").replace("\n"," / ")
+              android.util.Log.i("TitleFields", "type=${optString("type")} sample=$sample")
           """))
           PY
           chmod +x gradlew
@@ -63,4 +64,4 @@ jobs:
           sleep 17
           adb shell input tap 630 1800
           sleep 10
-          adb logcat -d -s TitleFields:I '*:S' -v raw | sort -u | head -15
+          adb logcat -d -s TitleFields:I '*:S' -v raw | awk '/^type=movie/ && m++ < 4 || /^type=serie/ && n++ < 2'
