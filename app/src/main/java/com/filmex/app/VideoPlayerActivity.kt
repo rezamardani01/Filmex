@@ -489,6 +489,7 @@ fun VideoPlayerScreen(
         
         try {
             exoPlayer.addListener(trackListener)
+            currentTracks = exoPlayer.currentTracks
         } catch (e: Exception) {
             // Ignore listener errors
         }
@@ -514,19 +515,22 @@ fun VideoPlayerScreen(
         }
     }
     
+    var lastCheckpoint by remember(exoPlayer) { mutableStateOf<WatchPoint?>(null) }
     fun checkpoint() {
         val player = exoPlayer ?: return
         if (player.duration <= 0 || !player.isCurrentMediaItemSeekable) return
         val point = watch.copy(source = selected?.id ?: watch.source, position = player.currentPosition, duration = player.duration,
             updated = System.currentTimeMillis())
+        if (lastCheckpoint?.copy(updated = point.updated) == point) return
+        lastCheckpoint = point
         if (options.getBoolean("continue", true) || point.completed) History.save(context, point)
         if (point.completed && !hasMarkedAsWatched && seriesId != null && seasonId != null && episodeId != null) {
             StorageUtils.saveWatchedEpisode(context, WatchedEpisode(seriesId, seasonId, episodeId))
             hasMarkedAsWatched = true
         }
     }
-    LaunchedEffect(exoPlayer) {
-        while (exoPlayer != null) {
+    LaunchedEffect(exoPlayer, isPlaying) {
+        while (exoPlayer != null && isPlaying) {
             delay(5000)
             if (exoPlayer.isPlaying) checkpoint()
         }
@@ -629,7 +633,7 @@ fun VideoPlayerScreen(
                 retryCount++
                 
                 // Store current position before retrying
-                val retryPosition = currentPosition
+                val retryPosition = exoPlayer?.currentPosition ?: currentPosition
                 val wasPlaying = exoPlayer?.playWhenReady ?: true
                 
                 // Attempt to retry after a delay
@@ -683,32 +687,18 @@ fun VideoPlayerScreen(
         }
     }
     
-    // Periodically update the current position for real-time progress tracking
-    LaunchedEffect(exoPlayer, isPlaying) {
-        if (exoPlayer == null) return@LaunchedEffect
-        
-        try {
-            while (true) {
-                delay(if (showControls) 250 else 1000)
-                if (!isSeeking) {
-                    try {
-                        exoPlayer?.let { player ->
-                            buffered = player.bufferedPosition
-                            if (player.isPlaying) {
-                                currentPosition = player.currentPosition
-                                duration = player.duration
-                            }
-                        }
-                    } catch (e: Exception) {
-                        // Ignore position/duration errors
-                    }
-                }
-            }
-        } catch (e: Exception) {
-            // Ignore coroutine errors
-        }
+    // Media3 listeners cover seeks, readiness and pause. Only tick the visible timeline.
+    LaunchedEffect(exoPlayer, isPlaying, showControls, isSeeking) {
+        if (exoPlayer == null || !showControls || isSeeking) return@LaunchedEffect
+        do {
+            buffered = exoPlayer.bufferedPosition
+            currentPosition = exoPlayer.currentPosition
+            if (exoPlayer.duration > 0) duration = exoPlayer.duration
+            if (!isPlaying) break
+            delay(250)
+        } while (true)
     }
-    
+
     // Hide controls after a delay
     LaunchedEffect(showControls, isPlaying, isSeeking, showTrackSelectionDialog, showSpeedDropdown, qualityOpen) {
         try {
@@ -749,9 +739,8 @@ fun VideoPlayerScreen(
         onDispose {
             try {
                 checkpoint()
+            } finally {
                 exoPlayer?.release()
-            } catch (e: Exception) {
-                // Ignore release errors
             }
         }
     }
@@ -1076,7 +1065,7 @@ fun VideoPlayerScreen(
                                         try {
                                             exoPlayer?.let { player ->
                                                 // Store current position and playback state before retrying
-                                                val retryPosition = currentPosition
+                                                val retryPosition = exoPlayer?.currentPosition ?: currentPosition
                                                 val wasPlaying = true
                                                 player.setMediaItem(MediaItem.fromUri(Uri.parse(selected?.url ?: videoUrl)))
                                                 player.prepare()
