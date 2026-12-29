@@ -62,7 +62,7 @@ class SeriesRepository : BaseRepository() {
         return Series(
             id = seriesObj.optInt("id", 0),
             type = seriesObj.optString("type", ""),
-            title = seriesObj.optString("title", ""),
+            title = seriesObj.posterTitle(),
             description = seriesObj.optString("description", "No description available"),
             year = seriesObj.optInt("year", 0),
             imdb = seriesObj.optDouble("imdb", 0.0),

@@ -63,7 +63,7 @@ class MovieRepository : BaseRepository() {
         return Movie(
             id = movieObj.optInt("id", 0),
             type = movieObj.optString("type", ""),
-            title = movieObj.optString("title", ""),
+            title = movieObj.posterTitle(),
             description = movieObj.optString("description", "No description available"),
             year = movieObj.optInt("year", 0),
             imdb = movieObj.optDouble("imdb", 0.0),

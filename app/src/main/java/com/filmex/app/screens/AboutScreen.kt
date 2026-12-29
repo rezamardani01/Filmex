@@ -141,7 +141,6 @@ fun AboutScreen(navController: NavController?) {
                             AboutLink(Icons.Default.Code, if (owner) R.string.ui_github_repository else R.string.original_link,
                                 if (owner) repository else "https://github.com/code3-dev/CCloud")
                         }
-                        if (owner) Box(Modifier.weight(1f)) { AboutLink(Icons.Default.Person, R.string.profile_label, profile) }
                     }
                 }
             }
@@ -170,8 +169,8 @@ fun AboutScreen(navController: NavController?) {
                 AboutLink(Icons.Default.Download, result, "$repository/releases/latest")
             } else if (result != 0) Text(stringResource(result))
             Row {
-                Box(Modifier.weight(1f)) { AboutLink(Icons.Default.BugReport, R.string.report_bug, "$repository/issues/new?labels=bug") }
-                Box(Modifier.weight(1f)) { AboutLink(Icons.Default.Lightbulb, R.string.suggest, "$repository/issues/new?labels=enhancement") }
+                Box(Modifier.weight(1f)) { AboutLink(Icons.Default.BugReport, R.string.report_bug, "$repository/issues/new?title=${Uri.encode("گزارش مشکل: ")}&labels=bug") }
+                Box(Modifier.weight(1f)) { AboutLink(Icons.Default.Lightbulb, R.string.suggest, "$repository/issues/new?title=${Uri.encode("پیشنهاد قابلیت: ")}&labels=enhancement") }
             }
             AboutLink(Icons.Default.History, R.string.fx_changes, "$repository/blob/development/CHANGELOG.md")
             AnimatedVisibility(visible = expanded) {

@@ -47,7 +47,8 @@ import androidx.compose.ui.graphics.StrokeCap
 import kotlin.math.roundToInt
 
 @Composable
-fun GestureSurface(enabled: Boolean, gestures: Boolean, controls: Boolean, tap: () -> Unit, doubleTap: (Boolean) -> Unit) {
+fun GestureSurface(enabled: Boolean, gestures: Boolean, controls: Boolean, tap: () -> Unit,
+                   seekRange: () -> Pair<Long, Long>?, seek: (Long) -> Unit, doubleTap: (Boolean) -> Unit) {
     val context = LocalContext.current
     val audio = remember { context.getSystemService(android.content.Context.AUDIO_SERVICE) as AudioManager }
     val window = (context as Activity).window
@@ -58,6 +59,9 @@ fun GestureSurface(enabled: Boolean, gestures: Boolean, controls: Boolean, tap: 
     val onTap by rememberUpdatedState(tap)
     val onDouble by rememberUpdatedState(doubleTap)
     val showing by rememberUpdatedState(controls)
+    val range by rememberUpdatedState(seekRange)
+    val commit by rememberUpdatedState(seek)
+    var preview by remember(enabled, gestures) { mutableStateOf<Long?>(null) }
     LaunchedEffect(dragging, visible) {
         if (!dragging && visible) { delay(950); visible = false }
     }
@@ -66,7 +70,37 @@ fun GestureSurface(enabled: Boolean, gestures: Boolean, controls: Boolean, tap: 
         .pointerInput(Unit) {
             detectTapGestures(onTap = { onTap() }, onDoubleTap = { onDouble(it.x > size.width / 2f) })
         }
-        .pointerInput(Unit) {
+        .pointerInput(gestures) {
+            if (!gestures) return@pointerInput
+            var start = 0L
+            var duration = 0L
+            var dx = 0f
+            detectHorizontalDragGestures(
+                onDragStart = { point ->
+                    if (!showing || point.y in 68.dp.toPx()..(size.height - 114.dp.toPx())) {
+                        range()?.let { (position, length) ->
+                            start = position
+                            duration = length
+                            dx = 0f
+                            preview = start
+                        }
+                    }
+                },
+                onDragEnd = {
+                    val target = preview
+                    preview = null
+                    if (target != null && target != start) commit(target)
+                },
+                onDragCancel = { preview = null }
+            ) { change, distance ->
+                if (preview != null) {
+                    change.consume()
+                    dx += distance
+                    preview = swipePosition(start, duration, dx / size.width.coerceAtLeast(1))
+                }
+            }
+        }
+        .pointerInput(gestures) {
             val stream = AudioManager.STREAM_MUSIC
             var accept = false
             var raw = 0f
@@ -104,6 +138,11 @@ fun GestureSurface(enabled: Boolean, gestures: Boolean, controls: Boolean, tap: 
                 }
             }
         }) {
+        preview?.let { target ->
+            Text(digits(formatTime(target)), Modifier.align(Alignment.Center)
+                .background(Color.Black.copy(.82f), Cinema.corner).padding(16.dp),
+                color = Color.White, style = MaterialTheme.typography.titleLarge)
+        }
         AnimatedVisibility(visible, Modifier.align(if (volume) androidx.compose.ui.AbsoluteAlignment.CenterRight else androidx.compose.ui.AbsoluteAlignment.CenterLeft)
             .padding(horizontal = 38.dp), enter = fadeIn(), exit = fadeOut()) {
             val fill by animateFloatAsState(value, tween(120), label = "level")
@@ -172,4 +211,9 @@ fun Timeline(position: Long, duration: Long, buffered: Long, seeking: Boolean,
                 Modifier.align(Alignment.TopCenter), style = MaterialTheme.typography.labelSmall, color = Color.White)
         }
     }
+}
+
+internal fun swipePosition(start: Long, duration: Long, fraction: Float): Long {
+    val span = duration.coerceAtMost(120_000L)
+    return (start + (span * fraction).toLong()).coerceIn(0L, duration)
 }

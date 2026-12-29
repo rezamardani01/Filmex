@@ -33,7 +33,7 @@
     <string name="retry_playback">خطای پخش • تلاش دوباره</string>
     <string name="ui_back">بازگشت</string>
     <string name="ui_app_logo">نشان فیلمکس</string>
-    <string name="ui_github_repository">پروژهٔ فیلمکس در گیت‌هاب</string>
+    <string name="ui_github_repository">مخزن گیتهاب فیلمکس</string>
     <string name="ui_developer_email">ایمیل سازندهٔ اصلی</string>
     <string name="ui_open_link">باز کردن پیوند</string>
     <string name="ui_copy_address">کپی نشانی</string>
@@ -251,7 +251,7 @@
     <string name="resume_episode">فصل %1$s • قسمت %2$s</string>
     <string name="next_episode">قسمت بعدی</string>
     <string name="quality_switch">تغییر کیفیت پخش</string>
-    <string name="gestures">کنترل صدا و روشنایی با کشیدن انگشت</string>
+    <string name="gestures">کنترل زمان پخش، صدا و روشنایی با کشیدن انگشت</string>
     <string name="autoplay">پخش خودکار قسمت بعدی</string>
     <string name="default_speed">سرعت پیش‌فرض پخش</string>
     <string name="haptic">بازخورد لمسی منو</string>
@@ -267,7 +267,6 @@
     <string name="speed_value">%1$s برابر</string>
     <string name="official_dev">رضا مردانی  •  Reza Mardani</string>
     <string name="official_owner">بازطراح و توسعه‌دهندهٔ فیلمکس</string>
-    <string name="profile_label">پروفایل GitHub • rezamardani01</string>
     <string name="report_bug">گزارش مشکل</string>
     <string name="suggest">پیشنهاد قابلیت</string>
     <string name="no_release">هنوز نسخهٔ عمومی منتشر نشده است.</string>

@@ -62,7 +62,7 @@ class SearchRepository : BaseRepository() {
     private fun parsePoster(posterObj: JSONObject): Poster {
         return Poster(
             id = posterObj.optInt("id", 0),
-            title = posterObj.optString("title", ""),
+            title = posterObj.posterTitle(),
             type = posterObj.optString("type", ""),
             description = posterObj.optString("description", "No description available"),
             year = posterObj.optInt("year", 0),

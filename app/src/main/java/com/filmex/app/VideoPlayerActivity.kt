@@ -807,7 +807,17 @@ fun VideoPlayerScreen(
             }
         )
         
-        GestureSurface(!locked, options.getBoolean("gestures", true), showControls, { showControls = !showControls }) { forward ->
+        GestureSurface(!locked, options.getBoolean("gestures", true), showControls, { showControls = !showControls },
+            seekRange = {
+                if (exoPlayer.isCurrentMediaItemSeekable && exoPlayer.duration > 0)
+                    exoPlayer.currentPosition to exoPlayer.duration else null
+            },
+            seek = { target ->
+                if (exoPlayer.isCurrentMediaItemSeekable && exoPlayer.duration > 0) {
+                    currentPosition = target.coerceIn(0L, exoPlayer.duration)
+                    exoPlayer.seekTo(currentPosition)
+                }
+            }) { forward ->
             if (exoPlayer.duration > 0) {
                 val step = videoPlayerSettings.seekTimeSeconds * 1000L
                 val target = (exoPlayer.currentPosition + if (forward) step else -step).coerceIn(0L, exoPlayer.duration)

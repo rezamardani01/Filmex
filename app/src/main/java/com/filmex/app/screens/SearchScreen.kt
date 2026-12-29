@@ -192,8 +192,6 @@ fun SearchScreen(
                     Column(
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        Scene(17, Modifier.fillMaxWidth().height(116.dp).clip(com.filmex.app.components.Cinema.corner))
-                        Spacer(modifier = Modifier.height(8.dp))
                         Text(
                             text = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_enter_a_keyword_to_start_searching),
                             style = MaterialTheme.typography.bodyMedium,

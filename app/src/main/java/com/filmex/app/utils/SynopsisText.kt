@@ -39,3 +39,21 @@ internal fun synopsisText(raw: String, title: String): String {
 }
 
 private fun String.substringBeforeMetadata() = metadata.find(this)?.let { substring(0, it.range.first) } ?: this
+
+private val localName = Regex("""(?:نام|عنوان)(?: (?:فارسی|فیلم|سریال|انیمیشن|انیمه|اثر)){0,2}\s*[:：]\s*""")
+private val persianLetter = Regex("[آ-غف-يپچژگکی]")
+
+internal fun localizedTitle(original: String, description: String): String {
+    if (persianLetter.containsMatchIn(original)) return original
+    val clean = description.take(1600).replace(markupBreak, "\n").replace(markup, "")
+        .replace("&nbsp;", " ").replace('ي','ی').replace('ك','ک')
+    val header = clean.take(heading.find(clean)?.range?.first ?: clean.length)
+    for (match in localName.findAll(header)) {
+        val tail = header.substring(match.range.last + 1)
+        val name = tail.take(metadata.find(tail)?.range?.first ?: tail.length)
+            .substringBefore('\n').substringBefore('|').substringBefore('•')
+            .replace(decorations, "").trim().withoutBadge().trim()
+        if (name.length in 1..100 && persianLetter.containsMatchIn(name)) return name
+    }
+    return original
+}
