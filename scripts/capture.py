@@ -96,7 +96,8 @@ def details():
             multiple = bool(find("پخش و انتخاب کیفیت", 1))
             tap(play)
             if multiple:
-                source = next((b for t, b in ui() if t and "•" in t and b[1] > 1000), None)
+                capture("play-quality", 1)
+                source = next((b for t, b in ui() if t and re.search(r"(480|720|1080)p", t)), None)
                 if source:
                     tap(source)
             time.sleep(4)
@@ -111,6 +112,19 @@ def details():
                 capture("player-paused", .6)
                 shell("input", "tap", 950, 330)
                 capture("controls", .6)
+                settings = find("تنظیمات", 1)
+                if not settings:
+                    shell("input", "tap", w // 2, h // 3)
+                    settings = find("تنظیمات", 1)
+                if settings:
+                    tap(settings)
+                    captions = find("زیرنویس‌ها", 1)
+                    if captions:
+                        capture("player-audio", .2)
+                        tap(captions)
+                        capture("player-subtitles", .2)
+                        shell("input", "keyevent", 4)
+                        time.sleep(1)
                 shell("input", "keyevent", 4)
                 time.sleep(2)
             break
@@ -229,6 +243,9 @@ for name, label, slot in [("movies", "فیلم‌ها", 4), ("series", "سریا
             scroll(825)
             capture("more-genres")
         if name == "settings":
+            scroll(480)
+            capture("settings-actions")
+            scroll(-480)
             for name_part, heading in [("display", "نمایش"), ("playback", "پخش"), ("storage", "مدیریت حافظه"), ("history", "سابقه تماشا")]:
                 part = find(heading, 1)
                 if part:
