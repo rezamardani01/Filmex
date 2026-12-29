@@ -63,11 +63,13 @@ fun Modifier.cinemaTap(action: () -> Unit): Modifier {
     val source = remember { MutableInteractionSource() }
     val pressed by source.collectIsPressedAsState()
     val focused by source.collectIsFocusedAsState()
+    val motion = com.filmex.app.ui.theme.LocalMotion.current
     val scale = animateFloatAsState(when {
-        pressed -> .95f
+        !motion -> 1f
+        pressed -> .975f
         focused -> 1.035f
         else -> 1f
-    }, tween(Cinema.motion), label = "card")
+    }, tween(if (motion) Cinema.press else 0), label = "card")
     return graphicsLayer { scaleX = scale.value; scaleY = scale.value }
         .then(if (focused) Modifier.border(2.dp, MaterialTheme.colorScheme.primary, Cinema.corner) else Modifier)
         .clickable(interactionSource = source, indication = LocalIndication.current, onClick = action)
@@ -174,12 +176,13 @@ fun FilmTabs(labels: List<String>, selected: Int, choose: (Int) -> Unit) {
     Row(Modifier.fillMaxWidth().padding(vertical = 5.dp)) {
         labels.forEachIndexed { index, label ->
             val active = index == selected
-            val line by animateDpAsState(if (active) 50.dp else 0.dp, label = "tab")
+            val line = animateFloatAsState(if (active) 1f else 0f,
+                tween(if (com.filmex.app.ui.theme.LocalMotion.current) Cinema.tab else 0), label = "tab")
             Column(Modifier.weight(1f).cinemaTap { choose(index) }.padding(top = 9.dp),
                 horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(label, style = MaterialTheme.typography.titleSmall,
                     color = if (active) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant)
-                Box(Modifier.padding(top = 9.dp).width(line).height(3.dp).background(MaterialTheme.colorScheme.primary, Cinema.corner))
+                Box(Modifier.padding(top = 9.dp).width(50.dp).height(3.dp).graphicsLayer { scaleX = line.value }.background(MaterialTheme.colorScheme.primary, Cinema.corner))
             }
         }
     }

@@ -10,7 +10,8 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.scale
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -32,9 +33,9 @@ fun FilmexBottomNavigation(navController: NavController) {
         color = colors.surface, shadowElevation = 8.dp) {
         BoxWithConstraints(Modifier.fillMaxWidth().padding(vertical = 5.dp)) {
             val width = maxWidth / tabs.size
-            val left by animateDpAsState(width * tabs.indexOfFirst { it.route == route }.coerceAtLeast(0),
-                tween(if (motion) Cinema.enter else 0), label = "tab")
-            if (tabs.any { it.route == route }) Box(Modifier.align(Alignment.BottomStart).offset(x = left).width(width), contentAlignment = Alignment.Center) {
+            val left = animateDpAsState(width * tabs.indexOfFirst { it.route == route }.coerceAtLeast(0),
+                tween(if (motion) Cinema.tab else 0), label = "tab")
+            if (tabs.any { it.route == route }) Box(Modifier.align(Alignment.BottomStart).offset { IntOffset(left.value.roundToPx(), 0) }.width(width), contentAlignment = Alignment.Center) {
                 Box(Modifier.width(15.dp).height(2.dp).background(colors.primary, CircleShape))
             }
             Row(Modifier.fillMaxWidth()) {
@@ -42,7 +43,7 @@ fun FilmexBottomNavigation(navController: NavController) {
                     val active = route == screen.route
                     val tint by animateColorAsState(if (active) colors.primary else colors.onSurfaceVariant,
                         tween(if (motion) Cinema.motion else 0), label = "tint")
-                    val zoom by animateFloatAsState(if (active) 1.08f else .94f, tween(if (motion) Cinema.motion else 0), label = "zoom")
+                    val zoom = animateFloatAsState(if (active) 1.08f else .94f, tween(if (motion) Cinema.motion else 0), label = "zoom")
                     Column(Modifier.weight(1f).heightIn(min = 54.dp)
                         .selectable(active, interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, indication = null, role = Role.Tab) {
                             if (!active) {
@@ -52,7 +53,7 @@ fun FilmexBottomNavigation(navController: NavController) {
                             }
                         }, horizontalAlignment = Alignment.CenterHorizontally) {
                         Box(Modifier.height(32.dp), contentAlignment = Alignment.Center) {
-                            screen.icon?.let { Icon(it, null, Modifier.size(Cinema.icon).scale(zoom), tint = tint) }
+                            screen.icon?.let { Icon(it, null, Modifier.size(Cinema.icon).graphicsLayer { scaleX = zoom.value; scaleY = zoom.value }, tint = tint) }
                         }
                         Text(stringResource(screen.resourceId), color = tint,
                             style = MaterialTheme.typography.labelSmall,
@@ -66,9 +67,13 @@ fun FilmexBottomNavigation(navController: NavController) {
 
 internal fun NavController.openTab(target: String) {
     if (currentDestination?.route == target) return
-    if (target == AppScreens.Home.route && popBackStack(target, false)) return
+    val home = AppScreens.Home.route
+    val save = previousBackStackEntry?.destination?.route == home &&
+        AppScreens.screens.any { it.route == currentDestination?.route }
+    if (target == home && popBackStack(home, inclusive = false, saveState = save)) return
     navigate(target) {
-        popUpTo(AppScreens.Home.route)
+        popUpTo(home) { saveState = save }
         launchSingleTop = true
+        restoreState = target != home
     }
 }

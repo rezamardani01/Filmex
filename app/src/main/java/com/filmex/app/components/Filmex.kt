@@ -23,9 +23,12 @@ object Cinema {
     val icon = 22.dp
     val gap = 9.dp
     val corner = RoundedCornerShape(16.dp)
-    const val motion = 180
-    const val enter = 260
-    const val exit = 160
+    const val press = 110
+    const val motion = 150
+    const val tab = 190
+    const val enter = 230
+    const val exit = 200
+    const val intro = 620
     val gold = Color(0xFFF59E0B)
     val success = Color(0xFF22C55E)
 }

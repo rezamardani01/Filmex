@@ -23,8 +23,9 @@ import com.filmex.app.components.FilmexLoading
 fun SplashScreen(onTimeout: () -> Unit) {
     val intro = remember { androidx.compose.animation.core.Animatable(0f) }
     val finish by rememberUpdatedState(onTimeout)
-    LaunchedEffect(Unit) {
-        intro.animateTo(1f, androidx.compose.animation.core.tween(1250))
+    val motion = com.filmex.app.ui.theme.LocalMotion.current
+    LaunchedEffect(motion) {
+        if (motion) intro.animateTo(1f, androidx.compose.animation.core.tween(com.filmex.app.components.Cinema.intro))
         finish()
     }
     BoxWithConstraints(Modifier.fillMaxSize().background(Brush.radialGradient(

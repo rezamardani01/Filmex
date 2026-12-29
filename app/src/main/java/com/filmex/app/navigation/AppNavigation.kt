@@ -46,12 +46,27 @@ fun AppNavigation(
     
     com.filmex.app.screens.SyncCatalog(book, moviesViewModel, seriesViewModel, searchViewModel)
     val motion = com.filmex.app.ui.theme.LocalMotion.current
+    val tabs = androidx.compose.runtime.remember { AppScreens.screens.map { it.route } }
     NavHost(
         navController = navController,
-        enterTransition = { fadeIn(tween(if (motion) Cinema.enter else 0)) + slideInHorizontally(tween(if (motion) Cinema.enter else 0)) { -it / 10 } },
-        exitTransition = { fadeOut(tween(if (motion) Cinema.exit else 0)) + slideOutHorizontally(tween(if (motion) Cinema.exit else 0)) { it / 14 } },
-        popEnterTransition = { fadeIn(tween(if (motion) Cinema.enter else 0)) + slideInHorizontally(tween(if (motion) Cinema.enter else 0)) { it / 10 } },
-        popExitTransition = { fadeOut(tween(if (motion) Cinema.exit else 0)) + slideOutHorizontally(tween(if (motion) Cinema.exit else 0)) { -it / 14 } },
+        enterTransition = {
+            val from = tabs.indexOf(initialState.destination.route.orEmpty())
+            val to = tabs.indexOf(targetState.destination.route.orEmpty())
+            val tab = from >= 0 && to >= 0
+            val ms = if (!motion) 0 else if (tab) Cinema.tab else Cinema.enter
+            fadeIn(tween(ms)) + slideInHorizontally(tween(ms)) {
+                if (!tab) -it / 12 else if (to > from) -it / 24 else it / 24
+            }
+        },
+        exitTransition = {
+            val tab = initialState.destination.route.orEmpty() in tabs && targetState.destination.route.orEmpty() in tabs
+            val ms = if (!motion) 0 else if (tab) Cinema.tab else Cinema.exit
+            if (tab) fadeOut(tween(ms)) else fadeOut(tween(ms)) + slideOutHorizontally(tween(ms)) { it / 18 }
+        },
+        popEnterTransition = { fadeIn(tween(if (motion) Cinema.enter else 0)) +
+            slideInHorizontally(tween(if (motion) Cinema.enter else 0)) { it / 18 } },
+        popExitTransition = { fadeOut(tween(if (motion) Cinema.exit else 0)) +
+            slideOutHorizontally(tween(if (motion) Cinema.exit else 0)) { -it / 12 } },
         startDestination = AppScreens.Splash.route
     ) {
         composable(route = AppScreens.Splash.route) {
