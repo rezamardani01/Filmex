@@ -2,6 +2,7 @@ package com.filmex.app.data.repository
 
 import com.filmex.app.data.model.Country
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import okhttp3.Request
 import org.json.JSONArray
@@ -10,7 +11,24 @@ import org.json.JSONObject
 class CountryRepository : BaseRepository() {
     private val BASE_URL = "https://server-hi-speed-iran.info/api/country/all"
     
-    suspend fun getAllCountries(): List<Country> {
+    private companion object {
+        val mutex = kotlinx.coroutines.sync.Mutex()
+        var last = 0L
+        var countries = emptyList<Country>()
+    }
+
+    suspend fun getAllCountries(): List<Country> = mutex.withLock {
+        if (countries.isNotEmpty() && android.os.SystemClock.elapsedRealtime() - last < 300000L)
+            return@withLock countries
+        fetch().also {
+            if (it.isNotEmpty()) {
+                countries = it
+                last = android.os.SystemClock.elapsedRealtime()
+            }
+        }
+    }
+
+    private suspend fun fetch(): List<Country> {
         return withContext(Dispatchers.IO) {
             try {
                 val url = "$BASE_URL/$API_KEY/"

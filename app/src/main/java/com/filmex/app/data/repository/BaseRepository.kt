@@ -10,9 +10,11 @@ import java.util.concurrent.TimeUnit
 open class BaseRepository {
     private companion object {
         val client = OkHttpClient.Builder()
-            .connectTimeout(30, TimeUnit.SECONDS)
-            .readTimeout(30, TimeUnit.SECONDS)
+            .connectTimeout(8, TimeUnit.SECONDS)
+            .callTimeout(25, TimeUnit.SECONDS)
+            .readTimeout(18, TimeUnit.SECONDS)
             .build()
+        val requests = CatalogRequests(client)
     }
 
     protected val API_KEY = "4F5A9C3D9A86FA54EACEDDD635185"
@@ -23,25 +25,7 @@ open class BaseRepository {
         "https://windowsdiba.info"
     )
 
-    private suspend fun fetch(request: Request): String =
-        kotlinx.coroutines.suspendCancellableCoroutine { continuation ->
-            val call = client.newCall(request)
-            continuation.invokeOnCancellation { call.cancel() }
-            call.enqueue(object : okhttp3.Callback {
-                override fun onFailure(call: okhttp3.Call, e: java.io.IOException) {
-                    continuation.resumeWith(Result.failure(e))
-                }
-
-                override fun onResponse(call: okhttp3.Call, response: okhttp3.Response) {
-                    continuation.resumeWith(runCatching {
-                        response.use {
-                            check(it.isSuccessful) { "HTTP ${it.code}" }
-                            checkNotNull(it.body?.string()) { "Empty response" }
-                        }
-                    })
-                }
-            })
-        }
+    private suspend fun fetch(request: Request) = requests.get(request)
 
     protected suspend fun executeRequest(
         primaryUrl: String,
@@ -51,7 +35,9 @@ open class BaseRepository {
             fetch(requestBuilder(primaryUrl))
         } catch (primary: Exception) {
             ensureActive()
-            for (host in helperServers) {
+            if (primary is CatalogStatus && primary.code in 400..499) throw primary
+            for ((index, host) in helperServers.withIndex()) {
+                kotlinx.coroutines.delay(150L shl index.coerceAtMost(3))
                 try {
                     return@withContext fetch(requestBuilder(primaryUrl.replace(Regex("^https?://[^/]+"), host)))
                 } catch (failure: Exception) {
