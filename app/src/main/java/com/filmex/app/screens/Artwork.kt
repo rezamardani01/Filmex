@@ -77,28 +77,26 @@ private val scenes = listOf("اکشن","ترس","کمدی","عاشق","علمی"
 
 @Composable
 fun Scene(index: Int, modifier: Modifier) {
-    val atlas = androidx.compose.ui.graphics.ImageBitmap.imageResource(R.drawable.genre_atlas)
+    val atlas = androidx.compose.ui.graphics.ImageBitmap.imageResource(if (index >= 24) R.drawable.genre_more else R.drawable.genre_atlas)
+    val cols = if (index >= 24) 3 else 4
+    val rows = if (index >= 24) 4 else 6
+    val cell = index % 24
     Canvas(modifier) {
-        val w = atlas.width / 4
-        val h = atlas.height / 6
+        val w = atlas.width / cols
+        val h = atlas.height / rows
         val ratio = size.width / size.height
         val sw = minOf(w - 6, ((h - 6) * ratio).toInt()).coerceAtLeast(1)
         val sh = minOf(h - 6, ((w - 6) / ratio).toInt()).coerceAtLeast(1)
-        drawImage(atlas, srcOffset = androidx.compose.ui.unit.IntOffset(index % 4 * w + (w - sw)/2,
-            index / 4 * h + (h - sh)/2), srcSize = androidx.compose.ui.unit.IntSize(sw, sh),
+        drawImage(atlas, srcOffset = androidx.compose.ui.unit.IntOffset(cell % cols * w + (w - sw)/2,
+            cell / cols * h + (h - sh)/2), srcSize = androidx.compose.ui.unit.IntSize(sw, sh),
             dstSize = androidx.compose.ui.unit.IntSize(size.width.toInt(), size.height.toInt()))
     }
 }
 
 @Composable
 fun GenreTile(label: String, selected: Boolean, action: () -> Unit) {
-    val normalized = label.replace("۲۵۰", "250").replace("ي","ی").replace("ك","ک")
-    val index = when {
-        "250" in normalized -> 20
-        normalized.any { it.isDigit() } -> 22
-        else -> scenes.indexOfFirst { it in normalized }.takeIf { it >= 0 } ?: 21
-    }
-    val (icon, hue) = styles.firstOrNull { it.first == scenes[index] }?.second ?: styles.last().second
+    val index = genreScene(label) ?: 21
+    val (icon, hue) = styles.firstOrNull { it.first == scenes.getOrNull(index) }?.second ?: styles.last().second
     Box(Modifier.width(156.dp).heightIn(min = 88.dp).cinemaTap(action).clip(Cinema.corner)
         .border(if (selected) 2.dp else 1.dp, if (selected) Color.White else hue.copy(alpha=.45f), Cinema.corner)) {
         Scene(index, Modifier.matchParentSize())
@@ -152,3 +150,21 @@ fun FilmTabs(labels: List<String>, selected: Int, choose: (Int) -> Unit) {
         }
     }
 }
+
+private val extraGenres = listOf("آخرالزمان","بیوگراف","اجتماعی","رزمی","موزیکال","کلاسیک","کودک","بقا","خونآشام","پزشکی","ابرقهرمان","استندآپ")
+
+internal fun genreScene(title: String): Int? {
+    val name = title.replace("ي","ی").replace("ك","ک").replace("‌","").replace(" ","")
+    if (name.any { it.isDigit() } || listOf("برترین", "آموزش", "دانلود", "اسکار", "دوبله", "زیرنویس").any { it in name }) return null
+    extraGenres.indexOfFirst { it in name }.takeIf { it >= 0 }?.let { return it + 24 }
+    return when {
+        "زندگینامه" in name -> 25
+        "مهیج" in name -> 19
+        "وحشت" in name -> 1
+        "رمانتیک" in name -> 3
+        else -> scenes.take(20).indexOfFirst { it in name }.takeIf { it >= 0 }
+    }
+}
+
+internal fun mainGenres(genres: List<Genre>) = genres.filter { it.id > 0 && genreScene(it.title) != null }
+    .distinctBy { genreScene(it.title) }.sortedBy { genreScene(it.title) }

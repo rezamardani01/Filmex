@@ -60,10 +60,7 @@ fun HomeScreen(films: MoviesViewModel, shows: SeriesViewModel, nav: NavControlle
             StorageUtils.loadAllFavorites(context)
         }
     }
-    val genreTiles = remember(films.genres) {
-        films.genres.distinctBy { it.id }.filter { it.id > 0 && !isYearTile(it.title) }
-            .sortedBy { it.title.any { c -> c.isDigit() } }
-    }
+    val genreTiles = remember(films.genres) { mainGenres(films.genres) }
     val year = java.util.Calendar.getInstance().get(java.util.Calendar.YEAR)
     val shelves = listOf(
         Shelf(stringResource(R.string.new_movies)),
@@ -74,7 +71,7 @@ fun HomeScreen(films: MoviesViewModel, shows: SeriesViewModel, nav: NavControlle
             order = FilterType.BY_YEAR, year = year),
         Shelf(stringResource(R.string.year_shelf, stringResource(R.string.series), digits(year.toString())),
             true, order = FilterType.BY_YEAR, year = year)
-    ) + genreTiles.flatMap {
+    ) + films.genres.distinctBy { it.id }.filter { it.id > 0 }.flatMap {
         listOf(Shelf(it.title, genre = it.id), Shelf(stringResource(R.string.series) + " • " + it.title, true, it.id))
     } + countries.distinctBy { it.id }.filter { it.id > 0 && it.title.isNotBlank() }.map {
         Shelf(regions[it.title.trim().lowercase()] ?: it.title, region = it.id)
@@ -215,18 +212,10 @@ fun GenreBrowser(films: MoviesViewModel, shows: SeriesViewModel, nav: NavControl
             }
         }
         FilmTabs(listOf(stringResource(R.string.movies), stringResource(R.string.series)), if (series) 1 else 0) { series = it == 1 }
-        val (years, rows) = remember(genres) {
-            genres.distinctBy { it.id }.filter { it.id > 0 }.partition { isYearTile(it.title) }
-        }
+        val rows = remember(genres) { mainGenres(genres) }
         fun pick(id: Int) {
             if (series) shows.selectGenre(id) else films.selectGenre(id)
             nav.navigate(if (series) "series" else "movies") { launchSingleTop = true }
-        }
-        if (years.isNotEmpty()) LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp),
-            contentPadding = PaddingValues(vertical = 8.dp)) {
-            items(years.asReversed(), key = { it.id }) { year ->
-                FilmexFilterChip(digits(year.title), false) { pick(year.id) }
-            }
         }
         androidx.compose.foundation.lazy.grid.LazyVerticalGrid(
             columns = androidx.compose.foundation.lazy.grid.GridCells.Adaptive(144.dp),
@@ -243,5 +232,3 @@ fun GenreBrowser(films: MoviesViewModel, shows: SeriesViewModel, nav: NavControl
         }
     }
 }
-
-private fun isYearTile(title: String) = title.count { it.isDigit() } == 4 && "سال" in title
