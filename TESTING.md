@@ -1,3 +1,11 @@
+# پنجرهٔ زبان و تنظیمات نمایش
+
+[ساخت 7fcce9d](https://github.com/rezamardani01/Filmex/actions/runs/52445364976) شامل تست‌های واحد و ساخت [APK آزمایشی](https://github.com/rezamardani01/Filmex/actions/runs/52445364976/artifacts/18113346071) است. SHA-256 فایل دریافتی با خروجی ساخت مطابقت داشت.
+
+`033fe003a45f2b74bc200b8032a12b9a17ffe2a3ebcb127e31281d1a9d5eaea5`
+
+[سه آزمون روی Android 14](https://github.com/rezamardani01/Filmex/actions/runs/52444808519) روی 146406c اجرا شدند. در آزمون TrackDialogTest یک ترک صدا و ۲۰ ترک زیرنویس کنترل‌شده به پنجرهٔ واقعی برنامه داده شد. آزمون به تب زیرنویس رفت، تا آخر فهرست پیمایش کرد، قابل مشاهده بودن دکمهٔ بستن را بررسی کرد و پس از انتخاب آخرین زیرنویس، ثبت اندیس ۱۹ در DefaultTrackSelector و فراخوانی بستن پنجره را تأیید کرد. دو آزمون انتقال آفلاین نیز موفق بودند. تغییر بعدی برنامه صرفاً مربوط به منابع آیکون نصب بود.
+
 # بررسی خانه و جزئیات
 
 [ساخت 9501b9e](https://github.com/rezamardani01/Filmex/actions/runs/52441392628) شامل اجرای تست‌های واحد و ساخت [APK آزمایشی](https://github.com/rezamardani01/Filmex/actions/runs/52441392628/artifacts/18110338706) است. SHA-256 فایل APK پس از دریافت با خروجی ساخت مطابقت داشت.

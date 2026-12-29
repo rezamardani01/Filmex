@@ -8,7 +8,15 @@
 
 ## گالری تصاویر برنامه
 
-[اجرای واقعی Android 14 روی 9501b9e](https://github.com/rezamardani01/Filmex/actions/runs/52441392599) شامل گوشی، عرض کوچک و نمایشگر بزرگ است. با انتخاب هر عکس فایل اصلی را ببینید. [مقایسهٔ قبل و بعد](docs/COMPARE.md) و [گزارش عملکرد](PERFORMANCE.md) نیز در دسترس‌اند.
+[اجرای واقعی Android 14 روی 7fcce9d](https://github.com/rezamardani01/Filmex/actions/runs/52445365160) شامل گوشی، عرض کوچک و نمایشگر بزرگ است. با انتخاب هر عکس فایل اصلی را ببینید. [مقایسهٔ قبل و بعد](docs/COMPARE.md) و [گزارش عملکرد](PERFORMANCE.md) نیز در دسترس‌اند.
+
+| آیکون نصب | انتخاب کیفیت پخش | اقدام‌های تنظیمات |
+|:---:|:---:|:---:|
+| [![آیکون نصب](docs/screenshots/launcher.png)](docs/screenshots/launcher.png) | [![انتخاب کیفیت پخش](docs/screenshots/play-quality.png)](docs/screenshots/play-quality.png) | [![اقدام‌های تنظیمات](docs/screenshots/settings-actions.png)](docs/screenshots/settings-actions.png) |
+
+| زبان صدا | زیرنویس‌ها |
+|:---:|:---:|
+| [![زبان صدا](docs/screenshots/player-audio.png)](docs/screenshots/player-audio.png) | [![زیرنویس‌ها](docs/screenshots/player-subtitles.png)](docs/screenshots/player-subtitles.png) |
 
 | ورود | خانه | بازگشت به خانه |
 |:---:|:---:|:---:|
@@ -70,7 +78,7 @@
 |:---:|:---:|
 | [![صدا](docs/screenshots/volume.png)](docs/screenshots/volume.png) | [![روشنایی](docs/screenshots/brightness.png)](docs/screenshots/brightness.png) |
 
-در این اجرا پلیر مدت ویدئو را دریافت نکرد و زمان روی ۰۰:۰۰ ماند. بنابراین تصویر پخش فعال یا ادامهٔ تماشا در گالری نیست.
+در این اجرا تب‌های زبان و زیرنویس بدون ترک در دسترس ثبت شدند. [آزمون جداگانهٔ ۲۰ زیرنویس](TESTING.md) انتخاب گزینهٔ آخر را بررسی کرد. پلیر مدت ویدئو را دریافت نکرد و زمان روی ۰۰:۰۰ ماند. بنابراین تصویر پخش فعال یا ادامهٔ تماشا در گالری نیست.
 
 ## نصب نسخهٔ آزمایشی
 
