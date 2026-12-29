@@ -382,7 +382,7 @@ fun VideoPlayerScreen(
     var buffered by remember { mutableStateOf(0L) }
     var showControls by remember { mutableStateOf(true) }
     var isSeeking by remember { mutableStateOf(false) }
-    var playerError by remember { mutableStateOf<String?>(null) }
+    var playerError by remember { mutableStateOf<Int?>(null) }
     var isRetrying by remember { mutableStateOf(false) }
     var showForwardIndicator by remember { mutableStateOf(false) }
     var showRewindIndicator by remember { mutableStateOf(false) }
@@ -632,8 +632,17 @@ fun VideoPlayerScreen(
                 isRetrying = true
                 buffering = false
                 showControls = true
-                playerError = "playback"
-                if (retryCount >= 2) return
+                val status = (error.cause as? androidx.media3.datasource.HttpDataSource.InvalidResponseCodeException)?.responseCode
+                playerError = when {
+                    error.errorCode == androidx.media3.common.PlaybackException.ERROR_CODE_IO_CLEARTEXT_NOT_PERMITTED -> R.string.playback_insecure
+                    status == 403 || status == 401 -> R.string.playback_denied
+                    status == 404 || status == 410 -> R.string.playback_gone
+                    error.errorCode == androidx.media3.common.PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED ||
+                        error.errorCode == androidx.media3.common.PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_TIMEOUT -> R.string.playback_network
+                    else -> R.string.retry_playback
+                }
+                if (retryCount >= 2 || playerError == R.string.playback_insecure ||
+                    status in listOf(401, 403, 404, 410)) return
                 retryCount++
                 
                 // Store current position before retrying
@@ -1070,7 +1079,7 @@ fun VideoPlayerScreen(
                         // Retry button when there's an error
                         if (isRetrying) {
                             Text(
-                                text = androidx.compose.ui.res.stringResource(R.string.retry_playback),
+                                text = androidx.compose.ui.res.stringResource(playerError ?: R.string.retry_playback),
                                 color = Color.White,
                                 style = MaterialTheme.typography.bodySmall,
                                 modifier = Modifier

@@ -356,4 +356,8 @@
         <item>قرمز پیش‌فرض</item><item>سبزآبی</item><item>زرشکی</item><item>صورتی</item>
         <item>بنفش</item><item>سبز</item><item>آبی</item><item>طلایی</item>
     </string-array>
+    <string name="playback_insecure">پیوند ناامن • تلاش دوباره</string>
+    <string name="playback_denied">دسترسی رد شد • تلاش دوباره</string>
+    <string name="playback_gone">فایل در دسترس نیست • تلاش دوباره</string>
+    <string name="playback_network">خطای اتصال • تلاش دوباره</string>
 </resources>

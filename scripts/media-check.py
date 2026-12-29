@@ -5,20 +5,19 @@ import sys
 if sys.argv[1] == "instrument":
     file = Path("app/src/main/java/com/filmex/app/VideoPlayerActivity.kt")
     code = file.read_text()
-    # Check HTTPS support through normal player requests in this disposable build.
-    code = code.replace("MediaItem.fromUri(Uri.parse(selected?.url ?: videoUrl))",
-        'MediaItem.fromUri((selected?.url ?: videoUrl).replaceFirst("http://", "https://"))')
     hook = "override fun onPlayerError(error: androidx.media3.common.PlaybackException) {"
     assert hook in code
     file.write_text(code.replace(hook, hook + """
                 val target = android.net.Uri.parse(selected?.url ?: videoUrl)
                 val cause = error.cause
-                val status = (cause as? androidx.media3.datasource.HttpDataSource.InvalidResponseCodeException)?.responseCode
-                android.util.Log.i("FilmexTest", "failure code=${error.errorCode} http=$status reason=${cause?.javaClass?.simpleName} detail=${cause?.cause?.javaClass?.simpleName} scheme=${target.scheme} host=${target.host} port=${target.port}")
+                val response = (cause as? androidx.media3.datasource.HttpDataSource.InvalidResponseCodeException)?.responseCode
+                android.util.Log.i("FilmexTest", "failure code=${error.errorCode} http=$response reason=${cause?.javaClass?.simpleName} detail=${cause?.cause?.javaClass?.simpleName} scheme=${target.scheme} host=${target.host} port=${target.port}")
 """).replace("fun checkpoint() {", """
     LaunchedEffect(exoPlayer) {
         while (true) {
             delay(1000)
+            val uri = android.net.Uri.parse(selected?.url ?: videoUrl)
+            android.util.Log.i("FilmexTest", "state=${exoPlayer?.playbackState} host=${uri.host} scheme=${uri.scheme} ready=${exoPlayer?.playWhenReady}")
             if ((exoPlayer?.currentPosition ?: 0L) > 500 && exoPlayer?.isPlaying == true)
                 android.util.Log.i("FilmexTest", "playing ms=${exoPlayer?.currentPosition}")
         }
@@ -55,7 +54,10 @@ for kind in ["movie", "series"]:
             source = next((b for t,b in ui() if t and t.startswith("پخش ")), None)
             if source:
                 tap(source)
-    time.sleep(18)
+    for _ in range(10):
+        time.sleep(5)
+        if "playing ms=" in shell("logcat", "-d", "-s", "FilmexTest:I", "*:S"):
+            break
     events = shell("logcat", "-d", "-s", "FilmexTest:I", "*:S")
     print(kind, "player opened", "VideoPlayerActivity" in shell("dumpsys", "activity", "top"), flush=True)
     for line in events.splitlines():
