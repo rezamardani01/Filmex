@@ -69,11 +69,6 @@ fun HomeScreen(films: MoviesViewModel, shows: SeriesViewModel, nav: NavControlle
                 .putStringSet("spotlight", featured.map { it.id.toString() }.toSet()).apply()
         }
     }
-    val favorites by produceState(emptyList<com.filmex.app.data.model.FavoriteItem>(), context) {
-        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-            StorageUtils.loadAllFavorites(context)
-        }
-    }
     val (genreTiles, countries) = book.catalog
     val labels = LocalContext.current.resources
     val shelves = remember(book.catalog, year, labels) {
@@ -191,17 +186,6 @@ fun HomeScreen(films: MoviesViewModel, shows: SeriesViewModel, nav: NavControlle
             }
         }
 
-        if (favorites.isNotEmpty()) item {
-            FilmexSectionHeader(stringResource(R.string.favorites))
-            LazyRow(contentPadding = PaddingValues(horizontal = Cinema.gutter), horizontalArrangement = Arrangement.spacedBy(Cinema.gap)) {
-                items(favorites, key = { "${it.type}:${it.id}" }) { f ->
-                    OutlinedButton(onClick = {
-                        StorageUtils.saveFavoriteToDatabase(context, f)
-                        nav.navigate("single_${f.type}/${f.id}")
-                    }) { Text(f.title) }
-                }
-            }
-        }
         if (shows.errorMessage != null && series.isEmpty()) item { FilmexErrorState { shows.retry() } }
         itemsIndexed(shelves, contentType = { _, _ -> "titles" }, key = { index, shelf -> "shelf-${shelf.shows}-${shelf.order}-${shelf.year}-${shelf.genre}-${shelf.region}" }) { index, shelf ->
             val seed = when {

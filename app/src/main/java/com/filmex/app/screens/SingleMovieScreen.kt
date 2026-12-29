@@ -387,17 +387,9 @@ fun MovieDetailsContent(
             }
         }
         if (showQualities) {
-            com.filmex.app.components.FilmexBottomSheet(
-                androidx.compose.ui.res.stringResource(com.filmex.app.R.string.play_options),
-                dismiss = { showQualities = false }
-            ) {
-                Column(Modifier.verticalScroll(rememberScrollState())) {
-                    movie.sources.forEach { source ->
-                        TextButton(onClick = { showQualities = false; onPlayClick(source) }) {
-                            Text(androidx.compose.ui.res.stringResource(com.filmex.app.R.string.quality_source, source.quality, source.type))
-                        }
-                    }
-                }
+            PlaybackQualitySheet(movie, { showQualities = false }) { source ->
+                showQualities = false
+                onPlayClick(source)
             }
         }
         Metadata(movie)
