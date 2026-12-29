@@ -69,12 +69,8 @@ fun Downloads() {
             }
         }
         if (rows.isEmpty()) item {
-            Box(Modifier.fillMaxWidth().aspectRatio(2f).clip(Cinema.corner)) {
-                Scene(21, Modifier.matchParentSize())
-                Text(stringResource(R.string.dl_empty), Modifier.align(Alignment.BottomCenter)
-                    .background(androidx.compose.ui.graphics.Color.Black.copy(.76f), Cinema.corner).padding(10.dp),
-                    color = androidx.compose.ui.graphics.Color.White)
-            }
+            Text(stringResource(R.string.dl_empty), Modifier.padding(vertical = 22.dp),
+                color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         listOf(R.string.fx_running, R.string.dl_wait, R.string.dl_pause, R.string.dl_done, R.string.dl_fail).forEach { group ->
             val batch = rows.filter { it.state == group || (group == R.string.dl_fail && it.state in listOf(R.string.dl_space, R.string.fx_protected, R.string.fx_unavailable, R.string.fx_unknown_size)) }

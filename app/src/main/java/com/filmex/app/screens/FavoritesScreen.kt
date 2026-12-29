@@ -682,10 +682,8 @@ fun FavoritesScreen(navController: NavController) {
                         .weight(1f),
                     contentAlignment = Alignment.Center
                 ) {
-                    Scene(22, Modifier.fillMaxWidth().aspectRatio(2f))
-                    com.filmex.app.components.FilmexEmptyState(
-                        androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_no_favorites_yet)
-                    )
+                    Text(stringResource(R.string.ui_no_favorites_yet), Modifier.padding(18.dp),
+                        style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             } else {
                 // State variables for the confirmation dialog
