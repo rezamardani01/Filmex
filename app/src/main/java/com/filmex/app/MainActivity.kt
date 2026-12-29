@@ -81,15 +81,10 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 fun MainApp() {
-    val themeManager = ThemeManager(androidx.compose.ui.platform.LocalContext.current)
+    val themeManager = com.filmex.app.ui.theme.rememberThemeManager()
     var themeSettings by remember { mutableStateOf(themeManager.loadThemeSettings()) }
     val context = androidx.compose.ui.platform.LocalContext.current
     var fontSettings by remember { mutableStateOf(StorageUtils.loadFontSettings(context)) }
-    
-    // Save theme settings when they change
-    LaunchedEffect(themeSettings) {
-        themeManager.saveThemeSettings(themeSettings)
-    }
     
     FilmexTheme(themeSettings, fontSettings) {
         MainScreen(
@@ -173,7 +168,7 @@ fun MainScreen(
 @Preview(showBackground = true)
 @Composable
 fun MainScreenPreview() {
-    val themeManager = ThemeManager(androidx.compose.ui.platform.LocalContext.current)
+    val themeManager = com.filmex.app.ui.theme.rememberThemeManager()
     val themeSettings = themeManager.loadThemeSettings()
     
     FilmexTheme(themeSettings) {

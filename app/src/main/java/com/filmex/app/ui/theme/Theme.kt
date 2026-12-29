@@ -128,10 +128,10 @@ fun FilmexTheme(
     }
     
     // Load font family based on font settings
-    val fontFamily = FontManager.loadFontFamily(context, fontSettings.fontType)
+    val fontFamily = remember(context, fontSettings.fontType) { FontManager.loadFontFamily(context, fontSettings.fontType) }
     
     val accent = themeSettings.primaryColor
-    val colorScheme = if (darkTheme) darkColorScheme(
+    val colorScheme = remember(darkTheme, accent) { if (darkTheme) darkColorScheme(
         primary = accent, onPrimary = if (accent.luminance() > .18f) Color.Black else Color.White, secondary = accent,
         primaryContainer = Color(0xFFB91C1C), onPrimaryContainer = Color.White,
         background = Color(0xFF0B0B0F), surface = Color(0xFF15151B),
@@ -141,7 +141,7 @@ fun FilmexTheme(
     ) else lightColorScheme(
         primary = if (accent == defaultPrimaryColor) Color(0xFFB91C1C) else accent,
         secondary = accent
-    )
+    ) }
 
     val preferences = remember(context) { context.getSharedPreferences("experience", 0) }
     var scale by remember { mutableFloatStateOf(preferences.getFloat("font_scale", 1f)) }
@@ -157,7 +157,7 @@ fun FilmexTheme(
     val density = LocalDensity.current
     val tvScale = if (com.filmex.app.utils.DeviceUtils.isTv(context)) 1.14f else 1f
     androidx.compose.runtime.CompositionLocalProvider(
-        LocalMotion provides motion,
+        LocalMotion provides (motion && (android.os.Build.VERSION.SDK_INT < 26 || android.animation.ValueAnimator.areAnimatorsEnabled())),
         LocalDensity provides Density(density.density, density.fontScale * scale * tvScale),
         androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Rtl
     ) {

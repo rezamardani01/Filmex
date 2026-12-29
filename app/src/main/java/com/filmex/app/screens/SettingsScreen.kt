@@ -117,7 +117,7 @@ fun SettingsScreen(
     onFontSettingsChanged: (FontSettings) -> Unit = {}, // Add this parameter
     navController: NavController? = null
 ) {
-    val themeManager = ThemeManager(androidx.compose.ui.platform.LocalContext.current)
+    val themeManager = com.filmex.app.ui.theme.rememberThemeManager()
     var themeSettings by remember { mutableStateOf(themeManager.loadThemeSettings()) }
     val context = LocalContext.current
     var subtitleSettings by remember { mutableStateOf(StorageUtils.loadSubtitleSettings(context)) }
