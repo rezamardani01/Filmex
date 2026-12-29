@@ -1,35 +1,9 @@
-# آماده‌سازی انتشار فیلمکس
+# Release procedure
 
-## وضعیت فعلی
-
-گردش کار build-filmex.yml با Java 17 و SDK 36 فقط APK آزمایشی عمومی را می‌سازد. شاخهٔ development خروجی انتشار تولید نمی‌کند. قبل از انتشار عمومی، نسخه و کد نسخه را با سابقهٔ بستهٔ com.filmex.app تطبیق دهید.
-
-- Manifest دسترسی به اینترنت و بررسی شبکه را درخواست می‌کند. روشنایی با ویژگی پنجره تغییر می‌کند و مجوز نوشتن تنظیمات سراسری اضافه نشده است.
-- برنامه برای سازگاری با منابع پخش قدیمی هنوز ترافیک HTTP را مجاز می‌داند. فایل network_security_config.xml به Manifest متصل نیست. پیش از محدود کردن HTTP، میزبان‌های واقعی پخش، پوستر و تغییر مسیر را با دادهٔ مجاز بررسی کنید.
-- اطلاعات کلاینت که از قبل در کد بوده‌اند با R8 محرمانه نمی‌شوند. برای انتشار عمومی، دسترسی‌های حساس را در سرویس مالک نگه دارید. داده‌های جستجو، سابقه، فایل‌های حاوی نشانی‌ها و علاقه‌مندی‌ها از پشتیبان‌گیری خودکار خارج شده‌اند.
-- کوچک‌سازی کد و منابع برای Release فعال است. قواعد محافظت Media3 گسترده‌اند. ساخت Release و آزمون مسیرهای بازتاب، سریال‌سازی و ترک‌های پخش همچنان لازم است.
-
-## کلید مالک
-
-مالک می‌تواند در Android Studio از Build > Generate Signed Bundle / APK گزینهٔ ایجاد مخزن کلید تازه را انتخاب کند. فایل را بیرون از پروژه ذخیره کند و برای فایل، نام مستعار کلید و گذرواژه‌ها نسخهٔ پشتیبان امن نگه دارد. در صورت وجود کلید انتشار، همان هویت معتبر لازم است. [راهنمای امضای اندروید](https://developer.android.com/studio/publish/app-signing)
-
-در Settings > Secrets and variables > Actions مخزن، چهار مقدار گردش کار build-appshare.yml را به صورت Repository Secret وارد کنید.
-
-| نام | محتوا |
-| --- | --- |
-| KEY_STORE | محتوای فایل کلید با کدگذاری Base64 در یک خط |
-| KEY_STORE_PASSWORD | گذرواژهٔ فایل |
-| KEY_ALIAS | نام مستعار کلید |
-| KEY_PASSWORD | گذرواژهٔ کلید |
-
-Base64 فقط قالب انتقال است. کلید یا مقدار رمز را در گزارش اجرا، Git، چت یا مستندات قرار ندهید. [مدیریت Secrets در GitHub](https://docs.github.com/en/actions/security-for-github-actions/security-guides/using-secrets-in-github-actions)
-
-## کنترل نهایی
-
-گردش کار قدیمی انتشار با تگ v* یا اجرای دستی فعال می‌شود. در وضعیت فعلی بعضی مراحل آن ادامه پس از خطا را مجاز می‌دانند و تنظیمات Gradle در صورت نبود فایل می‌تواند به امضای Debug برگردد. تا بررسی اسرار، تنظیم دسترسی انتشار و تطبیق اثر انگشت گواهی با مالک، تگ انتشار نسازید. قبل از انتشار، یک ساخت محلی Release را روی دستگاه تمیز و در سناریوی ارتقا نصب کنید. با فرمان زیر اثر انگشت گواهی APK را مقایسه کنید.
-
-```sh
-apksigner verify --verbose --print-certs Filmex-universal.apk
-```
-
-امضای معتبر به‌تنهایی تضمینی برای حذف هشدار Play Protect نیست. در این فاز تنظیمات امضای مالک تغییر نکرده و انتشار عمومی انجام نشده است.
+1. Confirm content rights, previous version codes, service credentials, developer verification and key recovery. Review [security](SECURITY.md), [testing](TESTING.md) and [performance](PERFORMANCE.md). Resolve blockers before tagging.
+2. Update versionName, increment versionCode for upgrades, add bilingual notes under docs/releases and verify the ABI and permission lists. Run release checks, offline tests and capture on development. The emulator-only property cannot sign a tag.
+3. Configure the two protected environments in [SIGNING.md](SIGNING.md). After owner approval merge by reviewed PR into the default branch. Confirm its head, then push an annotated vX.Y.Z tag at that exact commit.
+4. [Publish Filmex](.github/workflows/release-filmex.yml) builds unsigned binaries, checks lint and unit tests, signs with Android build tools and jarsigner, checks the certificate, identity and ABIs, and records checksums.
+5. Before approving publication, test the exact signed artifact on a clean device and as an update where applicable. Review Play Protect, permissions, playback, subtitles, offline mode and network recovery. Reject on any material regression.
+6. Publication checks a draft round trip before publishing and compares anonymous downloads byte for byte afterwards. A post-publication failure requires immediate investigation and withdrawal of affected files. Inspect an existing draft before retrying. Never move a public tag.
+7. Only after anonymous checks pass, add the verified download links to both READMEs. The stable asset is Filmex-universal.apk. Keep R8 mappings outside public assets for crash analysis.

@@ -34,3 +34,16 @@ git switch development
 - [فیلترها](app/src/main/java/com/filmex/app/screens/Filters.kt) روی دادهٔ دریافتی کار می‌کنند. همهٔ ژانرهای انتخاب‌شده باید روی اثر وجود داشته باشند. حذف فیلتر به ترتیب اولیهٔ سرویس برمی‌گردد.
 - [اجرای شبیه‌ساز](.github/workflows/screenshots.yml) از scripts/capture.py استفاده می‌کند. فایل‌های تازه در build/screenshots ساخته می‌شوند تا تصاویر قبلی بخشی از خروجی جدید نشوند. پیش از ورود به docs/screenshots تصویر هر صفحه را بررسی کنید.
 - راهنمای [پخش](PLAYER.md)، [کارایی](PERFORMANCE.md)، [آزمون](TESTING.md) و [انتشار](RELEASE.md) را هنگام تغییر مسیرهای مرتبط مرور کنید.
+
+## Local release checks
+
+Use JDK 17, Android SDK 36 and a clean checkout. Use separate invocations for APK splits and the bundle.
+
+```sh
+./gradlew :app:testDebugUnitTest :app:lintRelease :app:assembleRelease
+./gradlew :app:bundleRelease -PfilmexBundle
+./gradlew -I scripts/dependencies.init.gradle :app:releaseCoordinates
+python3 scripts/check-dependencies.py
+```
+
+The advisory check sends Maven package coordinates and versions to OSV. It needs Python 3.10+ and network access. Local release outputs are unsigned. The filmexEmulatorOnly flag is restricted to testing. Never distribute those builds.

@@ -1,134 +1,83 @@
-# فیلمِکس | Filmex
+![Filmex](docs/design/filmex-header.svg)
 
-**دنیای بدون مرز فیلم و سریال**
+[English](README.md) · [فارسی](README.fa.md)
 
-فیلمکس یک برنامهٔ اندرویدی فارسی برای مرور فیلم و سریال و پخش با Media3 است. رابط با Kotlin، Jetpack Compose و Material 3 نوشته شده و از Android API 24 به بالا پشتیبانی می‌کند.
+[![Build](https://github.com/rezamardani01/Filmex/actions/workflows/build-filmex.yml/badge.svg?branch=development)](https://github.com/rezamardani01/Filmex/actions/workflows/build-filmex.yml)
+![Latest](https://img.shields.io/github/v/release/rezamardani01/Filmex)
+![Downloads](https://img.shields.io/github/downloads/rezamardani01/Filmex/total)
+![Stars](https://img.shields.io/github/stars/rezamardani01/Filmex)
+![Forks](https://img.shields.io/github/forks/rezamardani01/Filmex)
+![Size](https://img.shields.io/github/repo-size/rezamardani01/Filmex)
+![Last commit](https://img.shields.io/github/last-commit/rezamardani01/Filmex/development)
+[![MIT](https://img.shields.io/github/license/rezamardani01/Filmex)](LICENSE)
 
-![نور پروژکتور فیلمکس](app/src/main/res/drawable/theater.jpg)
+![Android](https://img.shields.io/badge/Android-7.0%2B-197453)
+![Kotlin](https://img.shields.io/badge/Kotlin-2.0.21-7040b0)
+![Compose](https://img.shields.io/badge/Jetpack-Compose-1760a8)
+![Media3](https://img.shields.io/badge/Media3-ExoPlayer-a91835)
 
-## گالری تصاویر برنامه
+# Filmex
 
-[اجرای Release فاز چهارم روی Android 14](https://github.com/rezamardani01/Filmex/actions/runs/52479088210) · [ویدئوهای واقعی قبل و بعد](BENCHMARK.md#ویدئوها)
+**No signup. No subscription. Just cinema.**
 
-| ورود | خانه | فیلم‌ها |
+Browse movies and series in Persian, find a season or episode, and resume playback on Android. Filmex is developed by Reza Mardani.
+
+[![Check releases](https://img.shields.io/badge/Check_releases-Filmex-e31d36?style=for-the-badge)](https://github.com/rezamardani01/Filmex/releases)
+
+**1.0.0 is a release candidate.** There is no verified public APK yet. Test builds use different signing keys. Choose universal when unsure, arm64-v8a for most modern phones, or the matching ABI for older devices. Android 7.0+ required. [Install, verify SHA-256 and update](INSTALLATION.md) · [Certificate](SIGNING.md)
+
+## Watch and organize
+
+- Browse by genre or country, filter results, and see Persian titles when provided.
+- Pick a quality, audio track or subtitle. Swipe horizontally to seek, vertically to change brightness or volume.
+- Save favorites and manage two concurrent downloads. Offline support covers compatible authorized files and unprotected single-playlist HLS. Availability depends on providers and HTTPS support.
+- Keep Play Protect enabled. Stop if it reports harm. No Google approval is claimed.
+
+## On Android 14
+
+[API 34 · R8 · d288beb](https://github.com/rezamardani01/Filmex/actions/runs/52485528761)
+
+| Launch | Home | Movies |
 |:---:|:---:|:---:|
-| [![ورود](docs/screenshots/phase4/launch.png)](docs/screenshots/phase4/launch.png) | [![خانه](docs/screenshots/phase4/home.png)](docs/screenshots/phase4/home.png) | [![فیلم‌ها](docs/screenshots/phase4/movies.png)](docs/screenshots/phase4/movies.png) |
+| [![Launch](docs/screenshots/launch.png)](docs/screenshots/launch.png) | [![Home](docs/screenshots/home.png)](docs/screenshots/home.png) | [![Movies](docs/screenshots/movies.png)](docs/screenshots/movies.png) |
 
-| سریال‌ها | جزئیات | جستجو |
+| Series | Genre Browser | Countries |
 |:---:|:---:|:---:|
-| [![سریال‌ها](docs/screenshots/phase4/series.png)](docs/screenshots/phase4/series.png) | [![جزئیات](docs/screenshots/phase4/movie-details.png)](docs/screenshots/phase4/movie-details.png) | [![جستجو](docs/screenshots/phase4/search.png)](docs/screenshots/phase4/search.png) |
+| [![Series](docs/screenshots/series.png)](docs/screenshots/series.png) | [![Genre Browser](docs/screenshots/genre-browser.png)](docs/screenshots/genre-browser.png) | [![Countries](docs/screenshots/countries.png)](docs/screenshots/countries.png) |
 
-| پلیر | علاقه‌ها | تنظیمات |
+| Search | Filters | Movie Details |
 |:---:|:---:|:---:|
-| [![پلیر](docs/screenshots/phase4/player.png)](docs/screenshots/phase4/player.png) | [![علاقه‌ها](docs/screenshots/phase4/favorites.png)](docs/screenshots/phase4/favorites.png) | [![تنظیمات](docs/screenshots/phase4/settings.png)](docs/screenshots/phase4/settings.png) |
+| [![Search](docs/screenshots/search.png)](docs/screenshots/search.png) | [![Filters](docs/screenshots/filters.png)](docs/screenshots/filters.png) | [![Movie Details](docs/screenshots/movie-details.png)](docs/screenshots/movie-details.png) |
 
-در عکس پلیر، زمان پخش روی صفر است. [آزمون پخش محلی](TESTING.md) پیشرفت واقعی زمان پخش را جداگانه بررسی می‌کند.
-
-### تصاویر تکمیلی نسخهٔ پیشین
-
-[اجرای واقعی Android 14 روی 7fcce9d](https://github.com/rezamardani01/Filmex/actions/runs/52445365160) شامل گوشی، عرض کوچک و نمایشگر بزرگ است. با انتخاب هر عکس فایل اصلی را ببینید. [مقایسهٔ قبل و بعد](docs/COMPARE.md) و [گزارش عملکرد](PERFORMANCE.md) نیز در دسترس‌اند.
-
-| آیکون نصب | انتخاب کیفیت پخش | اقدام‌های تنظیمات |
+| Series Details | Episodes | Play Quality |
 |:---:|:---:|:---:|
-| [![آیکون نصب](docs/screenshots/launcher.png)](docs/screenshots/launcher.png) | [![انتخاب کیفیت پخش](docs/screenshots/play-quality.png)](docs/screenshots/play-quality.png) | [![اقدام‌های تنظیمات](docs/screenshots/settings-actions.png)](docs/screenshots/settings-actions.png) |
+| [![Series Details](docs/screenshots/series-details.png)](docs/screenshots/series-details.png) | [![Episodes](docs/screenshots/episodes.png)](docs/screenshots/episodes.png) | [![Play Quality](docs/screenshots/play-quality.png)](docs/screenshots/play-quality.png) |
 
-| زبان صدا | زیرنویس‌ها |
-|:---:|:---:|
-| [![زبان صدا](docs/screenshots/player-audio.png)](docs/screenshots/player-audio.png) | [![زیرنویس‌ها](docs/screenshots/player-subtitles.png)](docs/screenshots/player-subtitles.png) |
-
-| ورود | خانه | بازگشت به خانه |
+| Player | Player Audio | Player Subtitles |
 |:---:|:---:|:---:|
-| [![ورود](docs/screenshots/welcome.png)](docs/screenshots/welcome.png) | [![خانه](docs/screenshots/home.png)](docs/screenshots/home.png) | [![بازگشت به خانه](docs/screenshots/returned-home.png)](docs/screenshots/returned-home.png) |
+| [![Player](docs/screenshots/player.png)](docs/screenshots/player.png) | [![Player Audio](docs/screenshots/player-audio.png)](docs/screenshots/player-audio.png) | [![Player Subtitles](docs/screenshots/player-subtitles.png)](docs/screenshots/player-subtitles.png) |
 
-| اجرای تازه | ادامهٔ خانه | نتایج کشور |
+| Downloads | Favorites | Settings |
 |:---:|:---:|:---:|
-| [![اجرای تازه](docs/screenshots/home-fresh.png)](docs/screenshots/home-fresh.png) | [![ادامهٔ خانه](docs/screenshots/home-more.png)](docs/screenshots/home-more.png) | [![نتایج کشور](docs/screenshots/country-results.png)](docs/screenshots/country-results.png) |
+| [![Downloads](docs/screenshots/downloads.png)](docs/screenshots/downloads.png) | [![Favorites](docs/screenshots/favorites.png)](docs/screenshots/favorites.png) | [![Settings](docs/screenshots/settings.png)](docs/screenshots/settings.png) |
 
-| ژانرهای اصلی | سایر ژانرها | ردیف ژانرها |
+| About | Settings Display | Seasons |
 |:---:|:---:|:---:|
-| [![ژانرهای اصلی](docs/screenshots/genre-browser.png)](docs/screenshots/genre-browser.png) | [![سایر ژانرها](docs/screenshots/more-genres.png)](docs/screenshots/more-genres.png) | [![ردیف ژانرها](docs/screenshots/genres.png)](docs/screenshots/genres.png) |
+| [![About](docs/screenshots/about.png)](docs/screenshots/about.png) | [![Settings Display](docs/screenshots/settings-display.png)](docs/screenshots/settings-display.png) | [![Seasons](docs/screenshots/seasons.png)](docs/screenshots/seasons.png) |
 
-| کشورها | مجموعه‌ها | نمایش مجموعه |
-|:---:|:---:|:---:|
-| [![کشورها](docs/screenshots/countries.png)](docs/screenshots/countries.png) | [![مجموعه‌ها](docs/screenshots/collections.png)](docs/screenshots/collections.png) | [![نمایش مجموعه](docs/screenshots/collection.png)](docs/screenshots/collection.png) |
 
-| فیلم‌ها | سریال‌ها | فیلترهای کاتالوگ |
-|:---:|:---:|:---:|
-| [![فیلم‌ها](docs/screenshots/movies.png)](docs/screenshots/movies.png) | [![سریال‌ها](docs/screenshots/series.png)](docs/screenshots/series.png) | [![فیلترهای کاتالوگ](docs/screenshots/movie-filters.png)](docs/screenshots/movie-filters.png) |
+[Motion recordings / ویدئوها](BENCHMARK.md#ویدئوها) · [Tests / آزمون‌ها](TESTING.md) · [Performance / عملکرد](PERFORMANCE.md)
 
-| جزئیات فیلم | مشخصات و داستان | جزئیات سریال |
-|:---:|:---:|:---:|
-| [![جزئیات فیلم](docs/screenshots/movie-details.png)](docs/screenshots/movie-details.png) | [![مشخصات و داستان](docs/screenshots/movie-metadata.png)](docs/screenshots/movie-metadata.png) | [![جزئیات سریال](docs/screenshots/series-details.png)](docs/screenshots/series-details.png) |
+## Development · توسعه
 
-| زیر خلاصهٔ داستان | ردیف‌های کیفیت | علاقه‌های خالی |
-|:---:|:---:|:---:|
-| [![زیر خلاصهٔ داستان](docs/screenshots/movie-qualities.png)](docs/screenshots/movie-qualities.png) | [![ردیف‌های کیفیت](docs/screenshots/quality-rows.png)](docs/screenshots/quality-rows.png) | [![علاقه‌های خالی](docs/screenshots/favorites-empty.png)](docs/screenshots/favorites-empty.png) |
+Kotlin → Jetpack Compose / Material 3 → ViewModels → repositories · OkHttp / Coil · Media3 · WorkManager
 
-| انتخاب فصل | قسمت‌ها | علاقه‌مندی‌ها |
-|:---:|:---:|:---:|
-| [![انتخاب فصل](docs/screenshots/seasons.png)](docs/screenshots/seasons.png) | [![قسمت‌ها](docs/screenshots/episodes.png)](docs/screenshots/episodes.png) | [![علاقه‌مندی‌ها](docs/screenshots/favorites.png)](docs/screenshots/favorites.png) |
+JDK 17 · Android SDK 36 · `./gradlew :app:assembleDebug -PfilmexUniversalDebug`
 
-| انتخاب کیفیت | دانلود با فیلمکس | مدیریت دانلودها |
-|:---:|:---:|:---:|
-| [![انتخاب کیفیت](docs/screenshots/download-choice.png)](docs/screenshots/download-choice.png) | [![دانلود با فیلمکس](docs/screenshots/download-options.png)](docs/screenshots/download-options.png) | [![مدیریت دانلودها](docs/screenshots/downloads.png)](docs/screenshots/downloads.png) |
+[Build](DEVELOPMENT.md) · [Design](DESIGN_SYSTEM.md) · [Motion](MOTION_SYSTEM.md) · [Player](PLAYER.md) · [Changelog](CHANGELOG.md) · [Roadmap](ROADMAP.md) · [Contributing](CONTRIBUTING.md) · [Issues](https://github.com/rezamardani01/Filmex/issues/new/choose) · [Security](SECURITY.md) · [Privacy](PRIVACY.md) · [Release](RELEASE.md)
 
-| جستجو | نتایج | فیلترها |
-|:---:|:---:|:---:|
-| [![جستجو](docs/screenshots/search.png)](docs/screenshots/search.png) | [![نتایج](docs/screenshots/results.png)](docs/screenshots/results.png) | [![فیلترها](docs/screenshots/filters.png)](docs/screenshots/filters.png) |
+## Credits · مجوز
 
-| تنظیمات | نمایش | پخش |
-|:---:|:---:|:---:|
-| [![تنظیمات](docs/screenshots/settings.png)](docs/screenshots/settings.png) | [![نمایش](docs/screenshots/settings-display.png)](docs/screenshots/settings-display.png) | [![پخش](docs/screenshots/settings-playback.png)](docs/screenshots/settings-playback.png) |
+Filmex by Reza Mardani · Based on [CCloud](https://github.com/code3-dev/CCloud) · [MIT](LICENSE) © 2025 Hossein Pira.
 
-| سابقه | حافظه | دربارهٔ فیلمکس |
-|:---:|:---:|:---:|
-| [![سابقه](docs/screenshots/settings-history.png)](docs/screenshots/settings-history.png) | [![حافظه](docs/screenshots/settings-storage.png)](docs/screenshots/settings-storage.png) | [![دربارهٔ فیلمکس](docs/screenshots/about.png)](docs/screenshots/about.png) |
-
-| عرض ۷۲۰ پیکسل | نمایشگر بزرگ |
-|:---:|:---:|
-| [![عرض ۷۲۰ پیکسل](docs/screenshots/home-720.png)](docs/screenshots/home-720.png) | [![نمایشگر بزرگ](docs/screenshots/home-1920.png)](docs/screenshots/home-1920.png) |
-
-| کنترل‌های پخش آنلاین در انتظار دریافت ویدئو |
-|:---:|
-| [![کنترل‌های پخش آنلاین در انتظار دریافت ویدئو](docs/screenshots/player.png)](docs/screenshots/player.png) |
-
-| صدا | روشنایی |
-|:---:|:---:|
-| [![صدا](docs/screenshots/volume.png)](docs/screenshots/volume.png) | [![روشنایی](docs/screenshots/brightness.png)](docs/screenshots/brightness.png) |
-
-در این اجرا تب‌های زبان و زیرنویس بدون ترک در دسترس ثبت شدند. [آزمون جداگانهٔ ۲۰ زیرنویس](TESTING.md) انتخاب گزینهٔ آخر را بررسی کرد. پلیر مدت ویدئو را دریافت نکرد و زمان روی ۰۰:۰۰ ماند. بنابراین تصویر پخش فعال یا ادامهٔ تماشا در گالری نیست.
-
-## سنجش فاز چهارم
-
-[مقایسهٔ قبل و بعد](BENCHMARK.md) · [گزارش بهینه‌سازی](OPTIMIZATION.md) · [سیستم حرکت](MOTION_SYSTEM.md) · [آزمون‌ها](TESTING.md)
-
-## نصب نسخهٔ آزمایشی
-
-در [ساخت‌های شاخهٔ development](https://github.com/rezamardani01/Filmex/actions/workflows/build-filmex.yml?query=branch%3Adevelopment) یک اجرای سبز را باز کنید. پس از ورود به GitHub، از قسمت Artifacts بستهٔ Filmex-debug را بگیرید. فایل ZIP شامل یک فایل Filmex-debug.apk است.
-
-نسخهٔ 1.0.0 با کد 1 و شناسهٔ `com.filmex.app` کنار نسخهٔ پایه نصب می‌شود. علاقه‌مندی‌ها و تنظیمات برنامهٔ قبلی خودکار منتقل نمی‌شوند.
-
-## راهنمای استفاده
-
-- در منوی شناور «ژانرها» را باز کنید و بین فیلم و سریال جابه‌جا شوید. جستجو از سربرگ خانه و ژانرها باز می‌شود.
-- اگر اجازهٔ ذخیره دارید، در جزئیات «دانلود» را بزنید، کیفیت را انتخاب کنید و «دانلود با فیلمکس» را بزنید. نشانی‌های HTTP و HTTPS بدون وابستگی به پسوند بررسی می‌شوند. پیوند HTTP رمزگذاری نشده است. برای تکمیل دریافت، نوع پاسخ، حجم و وجود مسیر ویدئویی باید تأیید شوند. دانلودها را در تنظیمات مدیریت کنید. حداکثر دو انتقال هم‌زمان اجرا می‌شود.
-- گزینهٔ وای‌فای برای دانلودهای جدید اعمال می‌شود و به وای‌فای بدون محدودیت مصرف نیاز دارد. نمایش اعلان به مجوز اندروید وابسته است. فایل‌ها در فضای خصوصی برنامه ذخیره می‌شوند و با حذف برنامه از بین می‌روند.
-- اگر سرور اعتبارسنج فایل و پاسخ جزئی معتبر ندهد، ادامه از همان بایت ممکن نیست. پاسخ کامل از ابتدا نوشته می‌شود. برای HLS، فقط ویدئوی کامل و بدون رمزگذاری با قطعه‌های مستقل MPEG-TS در همان میزبان پشتیبانی می‌شود. فهرست‌های چندکیفیتی اصلی، DASH، پخش زنده، منابع حفاظت‌شده و فایل‌های مستقیم بدون حجم معلوم پشتیبانی نمی‌شوند.
-- پیش‌نمایش فقط با لمس کاربر و در صورت دریافت نشانی مستقیم سازگار از فیلدهای `trailer`، `trailer_url` یا `preview_url` شروع می‌شود.
-- در خانه، با هر اجرای تازه تا شش فیلم از میان تازه‌ترین فیلم‌های فهرست انتخاب می‌شوند. اگر گزینه‌های کافی باشد، فیلم‌های اجرای قبلی در اولویت پایین‌تری قرار می‌گیرند. «همه ژانرها» صفحهٔ ژانرها را باز می‌کند. برای دیدن عنوان‌های هر کشور، پرچم آن را زیر ردیف ژانرها انتخاب کنید. کشورها و دسته‌ها به موجودی سرویس بستگی دارند. بخش برترین‌های IMDb فهرست را از سرور دریافت می‌کند. فیلترهای ترکیبی فیلم‌ها، سریال‌ها و جستجو روی نتایج دریافت‌شده اعمال می‌شوند.
-- در فیلم و سریال، ژانر و ترتیب نمایش را انتخاب کنید. کشورها از خانه و جستجو در دسترس‌اند.
-- قلب را برای ذخیرهٔ اثر بزنید. فهرست‌های شخصی را در علاقه‌مندی‌ها مدیریت کنید.
-- در صفحهٔ فیلم کیفیت پخش را انتخاب کنید. برای سریال ابتدا فصل و قسمت را باز کنید. زبان صدا و زیرنویس به ترک‌های موجود بستگی دارد.
-- تاریخچهٔ جستجو روی دستگاه ذخیره می‌شود. برای پاک کردن آن، کادر جستجو را خالی و «پاک کردن تاریخچه» را انتخاب کنید.
-
-نمایش محتوا به دسترسی سرورهای فعلی وابسته است. مجوز نرم‌افزار به محتوای سرویس‌های ثالث تعمیم پیدا نمی‌کند.
-
-[راهنمای توسعه](DEVELOPMENT.md) · [سیستم طراحی](DESIGN_SYSTEM.md) · [گزارش تغییرات](CHANGELOG.md) · [نقشهٔ راه](ROADMAP.md)
-
-[حرکت‌ها](MOTION_DESIGN.md) · [پلیر](PLAYER.md) · [آزمون‌ها](TESTING.md) · [کارایی](PERFORMANCE.md) · [انتشار](RELEASE.md)
-
-## مجوز
-
-این پروژه از [CCloud](https://github.com/code3-dev/CCloud) مشتق شده است. متن کامل [MIT](LICENSE) در برنامه نیز از صفحهٔ درباره قابل مشاهده است.
-
-Copyright (c) 2025 Hossein Pira
+Media and third-party services remain subject to their own rights and terms.
