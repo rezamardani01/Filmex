@@ -6,6 +6,9 @@ on:
     paths:
       - .github/workflows/media-check.yml
       - scripts/media-check.py
+      - app/src/main/java/com/filmex/app/screens/CinemaHeader.kt
+      - app/src/main/java/com/filmex/app/screens/SingleMovieScreen.kt
+      - app/src/main/java/com/filmex/app/screens/SingleSeriesScreen.kt
       - app/src/main/java/com/filmex/app/VideoPlayerActivity.kt
       - app/src/main/res/xml/network_security_config.xml
 permissions:

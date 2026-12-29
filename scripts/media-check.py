@@ -33,6 +33,13 @@ for kind in ["movie", "series"]:
     launch(10)
     shell("logcat", "-c")
     if kind == "movie":
+        # Check the real pager before opening whichever recommendation is visible.
+        def hero_labels():
+            return {t for t, b in ui() if t and 150 < b[1] < 650}
+        previous = hero_labels()
+        shell("input", "swipe", 170, 415, 940, 415, 550)
+        time.sleep(2)
+        print("Recommendation changed", previous != hero_labels(), flush=True)
         tap(find("مشاهده جزئیات"))
         option = find("پخش و انتخاب کیفیت", 1)
         if option:
