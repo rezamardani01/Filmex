@@ -78,7 +78,11 @@ fun MoviesScreen(
     viewModel: MoviesViewModel = viewModel(),
     navController: NavController? = null
 ) {
-    val movies = viewModel.movies
+    val sourceRows = viewModel.movies
+    val criteria = androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(com.filmex.app.data.model.Refinement()) }
+    val input = remember(sourceRows) { sourceRows }
+    val matches = remember(input, criteria.value) { criteria.value.filter(input) }
+    val movies = matches
     val isLoading = viewModel.isLoading
     val isLoadingMore = viewModel.isLoadingMore
     val errorMessage = viewModel.errorMessage
@@ -90,6 +94,7 @@ fun MoviesScreen(
         // Genre filter section
         GenreFilterSection(
             title = com.filmex.app.R.string.movies, search = { navController?.navigate("search") { launchSingleTop = true } },
+            input = input, filteredCount = matches.size, refinement = criteria.value, update = { criteria.value = it },
             genres = genres,
             selectedGenreId = selectedGenreId,
             selectedFilterType = selectedFilterType,
@@ -108,7 +113,13 @@ fun MoviesScreen(
                     onRetry = { viewModel.retry() }
                 )
             }
-            movies.isEmpty() -> com.filmex.app.components.FilmexEmptyState()
+            movies.isEmpty() -> {
+                com.filmex.app.components.FilmexEmptyState(androidx.compose.ui.res.stringResource(com.filmex.app.R.string.no_match))
+                if (viewModel.canLoadMore && sourceRows.isNotEmpty())
+                    com.filmex.app.components.FilmexButton(androidx.compose.ui.res.stringResource(com.filmex.app.R.string.next_page)) {
+                        viewModel.loadMoreMovies()
+                    }
+            }
             else -> {
                 MovieGrid(
                     movies = movies,

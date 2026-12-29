@@ -77,7 +77,11 @@ fun SeriesScreen(
     viewModel: SeriesViewModel = viewModel(),
     navController: NavController? = null
 ) {
-    val series = viewModel.series
+    val sourceRows = viewModel.series
+    val criteria = androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(com.filmex.app.data.model.Refinement()) }
+    val input = remember(sourceRows) { sourceRows.map { it.toMovie() } }
+    val matches = remember(input, criteria.value) { criteria.value.filter(input) }
+    val series = remember(matches, sourceRows) { val byId = sourceRows.associateBy { it.id }; matches.mapNotNull { byId[it.id] } }
     val isLoading = viewModel.isLoading
     val isLoadingMore = viewModel.isLoadingMore
     val errorMessage = viewModel.errorMessage
@@ -89,6 +93,7 @@ fun SeriesScreen(
         // Genre filter section
         GenreFilterSection(
             title = com.filmex.app.R.string.series, search = { navController?.navigate("search") { launchSingleTop = true } },
+            input = input, filteredCount = matches.size, refinement = criteria.value, update = { criteria.value = it },
             genres = genres,
             selectedGenreId = selectedGenreId,
             selectedFilterType = selectedFilterType,
@@ -108,7 +113,13 @@ fun SeriesScreen(
                     onRetry = { viewModel.retry() }
                 )
             }
-            series.isEmpty() -> com.filmex.app.components.FilmexEmptyState()
+            series.isEmpty() -> {
+                com.filmex.app.components.FilmexEmptyState(androidx.compose.ui.res.stringResource(com.filmex.app.R.string.no_match))
+                if (viewModel.canLoadMore && sourceRows.isNotEmpty())
+                    com.filmex.app.components.FilmexButton(androidx.compose.ui.res.stringResource(com.filmex.app.R.string.next_page)) {
+                        viewModel.loadMoreSeries()
+                    }
+            }
             else -> {
                 SeriesGrid(
                     series = series,

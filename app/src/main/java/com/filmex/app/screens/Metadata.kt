@@ -91,7 +91,7 @@ fun Metadata(entry: Movie, seasons: Int = 0) {
 @Composable
 fun Synopsis(description: String, title: String) {
     val text = description.trim()
-    if (text.isEmpty() || text.equals("null", true) || text == title.trim()) return
+    if (text.isEmpty() || text.lowercase() in listOf("null", "no description available", "n/a", "unknown") || text == title.trim()) return
     Surface(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 4.dp),
         shape = RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.onSurface.copy(.045f),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.onSurface.copy(.11f))) {
