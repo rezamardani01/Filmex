@@ -295,6 +295,18 @@ for line in stats.splitlines():
 for line in shell("dumpsys", "meminfo", APP).splitlines():
     if "TOTAL PSS" in line:
         print(line)
+# Only capture the app drawer on this fresh, dedicated CI emulator.
+shell("input", "keyevent", 3)
+time.sleep(2)
+shell("input", "swipe", 540, 1730, 540, 250, 420)
+time.sleep(2)
+shell("uiautomator", "dump", "/sdcard/window.xml")
+drawer = ET.fromstring(adb("exec-out", "cat", "/sdcard/window.xml"))
+if any("launcher" in n.get("package", "") and
+       any(label in (n.get("text", "") + n.get("content-desc", "")).lower()
+           for label in ("filmex", "فیلمکس", "فیلمِکس")) for n in drawer.iter("node")):
+    (OUT / "launcher.png").write_bytes(adb("exec-out", "screencap", "-p"))
+
 for width, height, density in [(720, 1280, 360), (1920, 1200, 240)]:
     shell("wm", "size", f"{width}x{height}")
     shell("wm", "density", density)
