@@ -1,0 +1,159 @@
+name: Publish Filmex
+on:
+  push:
+    branches: [development]
+    paths: ['.github/workflows/release-filmex.yml']
+    tags: ['v*.*.*']
+permissions:
+  contents: read
+concurrency: filmex-publication
+jobs:
+  package:
+    if: github.repository == 'rezamardani01/Filmex'
+    runs-on: ubuntu-latest
+    environment: filmex-signing
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check release tag or one-off development candidate
+        env:
+          DEFAULT: ${{ github.event.repository.default_branch }}
+        run: |
+          set -eu
+          if [[ "$GITHUB_REF_TYPE" == branch ]]; then
+            test "$GITHUB_REF_NAME" = development
+            DEFAULT=development
+            GITHUB_REF_NAME=v1.0.0
+          fi
+          echo "FILMEX_VERSION=$GITHUB_REF_NAME" >> "$GITHUB_ENV"
+          [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          test "$(git rev-parse HEAD)" = "$(git rev-parse "origin/$DEFAULT")"
+          grep -Fq "versionName = \"${GITHUB_REF_NAME#v}\"" app/build.gradle.kts
+          code=$(awk '/^ *versionCode = / {print $3}' app/build.gradle.kts)
+          [[ "$code" =~ ^[1-9][0-9]*$ ]]
+          echo "VERSION_CODE=$code" >> "$GITHUB_ENV"
+          test -s "docs/releases/$GITHUB_REF_NAME.md"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools platforms;android-36 build-tools;36.0.0'
+      - name: Test, lint and build unsigned binaries
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon :app:testDebugUnitTest :app:lintRelease :app:assembleRelease
+          ./gradlew --no-daemon :app:bundleRelease -PfilmexBundle
+          ./gradlew --no-daemon :app:dependencies --configuration releaseRuntimeClasspath > dependencies.txt
+          if grep -F ' FAILED' dependencies.txt; then exit 1; fi
+          ./gradlew --no-daemon -I scripts/dependencies.init.gradle :app:releaseCoordinates
+          python3 scripts/check-dependencies.py
+      - name: Sign and validate
+        env:
+          KEY_STORE: ${{ secrets.KEY_STORE }}
+          KEY_STORE_PASSWORD: ${{ secrets.KEY_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: bash scripts/release-sign.sh
+      - run: cp "docs/releases/$FILMEX_VERSION.md" notes.md
+      - name: Check deliverables
+        run: |
+          test "$(find dist -type f | wc -l)" = 8
+          stat -c "%n %s" dist/*
+          cat dist/SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: signed
+          path: |
+            dist/
+            notes.md
+          if-no-files-found: error
+          retention-days: 2
+  smoke:
+    needs: package
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: signed
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools platforms;android-36 build-tools;36.0.0 emulator system-images;android-34;default;x86_64'
+      - name: Install, update and exercise signed universal APK
+        run: |
+          (cd dist && sha256sum -c SHA256SUMS.txt)
+          sudo chmod 666 /dev/kvm
+          export ANDROID_USER_HOME="$HOME/.android"
+          export ANDROID_AVD_HOME="$ANDROID_USER_HOME/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
+          echo no | avdmanager create avd -n filmex -k 'system-images;android-34;default;x86_64' --force
+          if ! test -s "$ANDROID_AVD_HOME/filmex.ini"; then
+            ini=$(find "$HOME" -name filmex.ini -print -quit)
+            test -n "$ini"
+            export ANDROID_AVD_HOME=$(dirname "$ini")
+          fi
+          "$ANDROID_HOME/emulator/emulator" -list-avds | grep -Fx filmex
+          adb start-server
+          "$ANDROID_HOME/emulator/emulator" -avd filmex -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader_indirect -memory 3072 > "$RUNNER_TEMP/emulator.log" 2>&1 &
+          pid=$!
+          sleep 5
+          kill -0 "$pid" || { tail -30 "$RUNNER_TEMP/emulator.log"; exit 1; }
+          timeout 240 bash -c 'until adb shell getprop sys.boot_completed 2>/dev/null | grep -q 1; do sleep 3; done' || { tail -30 "$RUNNER_TEMP/emulator.log"; exit 1; }
+          adb shell wm size 1080x1920
+          adb shell wm density 400
+          adb shell input keyevent 82
+          adb install dist/Filmex-universal.apk
+          adb install -r dist/Filmex-universal.apk
+          python3 scripts/capture.py
+          python3 scripts/phase4_stress.py release
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: signed-device-checks
+          path: |
+            build/screenshots/*.png
+            build/measure/
+  publish:
+    if: github.ref_type == 'tag'
+    needs: smoke
+    runs-on: ubuntu-latest
+    environment: filmex-publication
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: signed
+      - name: Verify draft assets before making the release public
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          tag="$GITHUB_REF_NAME"
+          (cd dist && sha256sum -c SHA256SUMS.txt)
+          title="Filmex $tag"
+          if [[ "$tag" == v1.0.0 ]]; then title="Filmex v1.0.0 — First Official Release"; fi
+          gh release create "$tag" --verify-tag --draft --title "$title" --notes-file notes.md dist/*
+          gh release download "$tag" --dir roundtrip
+          diff -qr dist roundtrip
+          (cd roundtrip && sha256sum -c SHA256SUMS.txt)
+          gh release edit "$tag" --draft=false --latest
+          mkdir public-download
+          for file in dist/*; do
+            curl -fsSL --retry 5 --retry-all-errors "https://github.com/$GH_REPO/releases/download/$tag/${file##*/}" -o "public-download/${file##*/}"
+          done
+          diff -qr dist public-download
+          curl -fsSL --retry 5 --retry-all-errors "https://github.com/$GH_REPO/releases/latest/download/Filmex-universal.apk" -o latest.apk
+          cmp latest.apk dist/Filmex-universal.apk
