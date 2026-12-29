@@ -15,7 +15,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.imageResource
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -75,9 +76,24 @@ fun Modifier.cinemaTap(action: () -> Unit): Modifier {
 private val scenes = listOf("اکشن","ترس","کمدی","عاشق","علمی","جنایی","انیمیشن","جنگ",
     "ماجرا","فانتزی","درام","مستند","انیمه","تاریخ","وسترن","ورزش","موسیقی","معما","خانواد","هیجان","250","همه","سال","دریا")
 
+// Both sprite sheets are shared across the home row and genre grid.
+private val sheets = mutableMapOf<Int, ImageBitmap>()
+
 @Composable
 fun Scene(index: Int, modifier: Modifier) {
-    val atlas = androidx.compose.ui.graphics.ImageBitmap.imageResource(if (index >= 24) R.drawable.genre_more else R.drawable.genre_atlas)
+    val id = if (index >= 24) R.drawable.genre_more else R.drawable.genre_atlas
+    val resources = LocalContext.current.applicationContext.resources
+    val sheet by produceState<ImageBitmap?>(null, id) {
+        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            synchronized(sheets) {
+                sheets.getOrPut(id) {
+                    android.graphics.BitmapFactory.decodeResource(resources, id,
+                        android.graphics.BitmapFactory.Options().apply { inScaled = false }).asImageBitmap()
+                }
+            }
+        }
+    }
+    val atlas = sheet ?: return
     val cols = if (index >= 24) 3 else 4
     val rows = if (index >= 24) 4 else 6
     val cell = index % 24
@@ -109,26 +125,38 @@ fun GenreTile(label: String, selected: Boolean, action: () -> Unit) {
     }
 }
 
+private val countryCodes by lazy {
+    buildMap {
+        for (code in java.util.Locale.getISOCountries()) {
+            val locale = java.util.Locale("", code)
+            for (name in listOf(code, locale.getDisplayCountry(java.util.Locale("fa")),
+                locale.getDisplayCountry(java.util.Locale.ENGLISH))) put(name.lowercase(), code)
+        }
+        putAll(mapOf("usa" to "US", "آمریکا" to "US", "امریکا" to "US", "uk" to "GB",
+            "انگلستان" to "GB", "انگلیس" to "GB", "turkey" to "TR", "türkiye" to "TR"))
+    }
+}
 internal val regions by lazy {
     val fa = java.util.Locale("fa")
-    java.util.Locale.getISOCountries().flatMap { code ->
-        val locale = java.util.Locale("", code)
-        listOf(code, locale.getDisplayCountry(fa), locale.getDisplayCountry(java.util.Locale.ENGLISH)).map {
-            it.lowercase() to locale.getDisplayCountry(fa)
-        }
-    }.toMap()
+    countryCodes.mapValues { java.util.Locale("", it.value).getDisplayCountry(fa) }
 }
 
 @Composable
 fun FlagCard(country: Country, action: () -> Unit) {
-    val title = remember(country.title) { regions[country.title.trim().lowercase()] ?: country.title }
+    val name = country.title.trim().lowercase()
+    val title = regions[name] ?: country.title
+    val flag = remember(name) {
+        countryCodes[name]?.map { String(Character.toChars(0x1F1E6 + (it - 'A'))) }?.joinToString("")
+    }
     Column(Modifier.width(88.dp).cinemaTap(action).padding(5.dp),
         horizontalAlignment = Alignment.CenterHorizontally) {
-        AsyncImage(country.image.ifBlank { null }, null,
-            Modifier.fillMaxWidth().aspectRatio(1.55f).clip(RoundedCornerShape(9.dp))
-                .background(MaterialTheme.colorScheme.surfaceVariant),
-            contentScale = ContentScale.Fit, error = painterResource(R.drawable.genre_other),
-            fallback = painterResource(R.drawable.genre_other))
+        Box(Modifier.fillMaxWidth().aspectRatio(1.55f).clip(RoundedCornerShape(9.dp))
+            .background(MaterialTheme.colorScheme.surfaceVariant), contentAlignment = Alignment.Center) {
+            var unavailable by remember(country.image) { mutableStateOf(country.image.isBlank()) }
+            if (!unavailable) AsyncImage(country.image, null, Modifier.fillMaxSize(),
+                contentScale = ContentScale.Fit, onError = { unavailable = true })
+            else Text(flag ?: "🌐", fontSize = 32.sp)
+        }
         Spacer(Modifier.height(5.dp))
         Text(title, style = MaterialTheme.typography.labelMedium, maxLines = 2,
             textAlign = TextAlign.Center, overflow = TextOverflow.Ellipsis)
@@ -166,5 +194,6 @@ internal fun genreScene(title: String): Int? {
     }
 }
 
-internal fun mainGenres(genres: List<Genre>) = genres.filter { it.id > 0 && genreScene(it.title) != null }
-    .distinctBy { genreScene(it.title) }.sortedBy { genreScene(it.title) }
+internal fun mainGenres(genres: List<Genre>) = genres.filter { it.id > 0 }
+    .distinctBy { it.id }.mapNotNull { g -> genreScene(g.title)?.let { it to g } }
+    .distinctBy { it.first }.sortedBy { it.first }.map { it.second }
