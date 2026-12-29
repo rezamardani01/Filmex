@@ -22,7 +22,13 @@ jobs:
           packages: 'platform-tools platforms;android-36 build-tools;36.0.0'
       - run: |
           chmod +x gradlew
-          ./gradlew :app:assembleRelease :app:bundleRelease :app:lintRelease --continue --console=plain
+          ./gradlew :app:assembleRelease :app:lintRelease --continue --console=plain
+          ./gradlew :app:bundleRelease -PfilmexBundle --console=plain
+      - name: Review Maven advisories
+        if: always()
+        run: |
+          ./gradlew -I scripts/dependencies.init.gradle :app:releaseCoordinates
+          python3 scripts/check-dependencies.py
       - if: always()
         run: |
           find app/build/outputs -name '*.apk' -o -name '*.aab'

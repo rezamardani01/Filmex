@@ -448,19 +448,19 @@ fun SourceOptionsDialog(
     onPlay: (Source) -> Unit
 ) {
     val context = LocalContext.current
-        DownloadOptionsDialog(
-            title = label,
-            play = { onDismiss(); onPlay(source) },
-            poster = poster,
-            source = source,
-            onDismiss = onDismiss,
-            onCopyLink = { DownloadUtils.copyToClipboard(context, source.url) },
-            onDownloadWithBrowser = { DownloadUtils.openUrl(context, source.url) },
-            onDownloadWithADM = { DownloadUtils.openWithADM(context, source.url) },
-            onOpenInVLC = { DownloadUtils.openWithVLC(context, source.url) },
-            onOpenInMXPlayer = { DownloadUtils.openWithMXPlayer(context, source.url) },
-            onOpenInKMPlayer = { DownloadUtils.openWithKMPlayer(context, source.url) }
-        )
+    DownloadOptionsDialog(
+        title = label,
+        play = { onDismiss(); onPlay(source) },
+        poster = poster,
+        source = source,
+        onDismiss = onDismiss,
+        onCopyLink = { DownloadUtils.copyToClipboard(context, source.url) },
+        onDownloadWithBrowser = { DownloadUtils.openUrl(context, source.url) },
+        onDownloadWithADM = { DownloadUtils.openWithADM(context, source.url) },
+        onOpenInVLC = { DownloadUtils.openWithVLC(context, source.url) },
+        onOpenInMXPlayer = { DownloadUtils.openWithMXPlayer(context, source.url) },
+        onOpenInKMPlayer = { DownloadUtils.openWithKMPlayer(context, source.url) }
+    )
 }
 
 fun openUrl(context: Context, url: String) {

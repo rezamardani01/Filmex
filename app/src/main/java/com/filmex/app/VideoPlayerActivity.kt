@@ -107,6 +107,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 // Extension function to set subtitle text size on PlayerView
+@androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
 fun PlayerView.setSubtitleTextSize(spSize: Float) {
     // Convert sp to pixels
     val displayMetrics = context.resources.displayMetrics
@@ -117,6 +118,7 @@ fun PlayerView.setSubtitleTextSize(spSize: Float) {
 }
 
 // Extension function to set subtitle colors and font
+@androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
 fun PlayerView.setSubtitleColors(settings: SubtitleSettings, typeface: Typeface? = null) {
     // Create a custom CaptionStyleCompat with the typeface
     // Use transparent background as default
@@ -135,6 +137,7 @@ fun PlayerView.setSubtitleColors(settings: SubtitleSettings, typeface: Typeface?
     // This is a known limitation of ExoPlayer's subtitle rendering system.
 }
 
+@androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
 class VideoPlayerActivity : ComponentActivity() {
     companion object {
         const val EXTRA_VIDEO_URL = "video_url"
@@ -342,6 +345,7 @@ class VideoPlayerActivity : ComponentActivity() {
     }
 }
 
+@androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
 @Composable
 fun VideoPlayerScreen(
     watch: WatchPoint,

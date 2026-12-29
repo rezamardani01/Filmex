@@ -25,6 +25,7 @@ import androidx.media3.common.Tracks
 import androidx.media3.exoplayer.trackselection.DefaultTrackSelector
 import java.util.Locale
 
+@androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
 @Composable
 internal fun TrackSelectionDialog(tracks: Tracks, trackSelector: DefaultTrackSelector?, onDismiss: () -> Unit) {
     var audio by remember { mutableStateOf(true) }
