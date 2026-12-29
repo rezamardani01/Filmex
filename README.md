@@ -1,91 +1,243 @@
-![Filmex](docs/design/filmex-header.svg)
+<div align="center">
 
-[English](README.md) · [فارسی](README.fa.md)
-
-[![Build](https://github.com/rezamardani01/Filmex/actions/workflows/build-filmex.yml/badge.svg?branch=development)](https://github.com/rezamardani01/Filmex/actions/workflows/build-filmex.yml)
-![Latest](https://img.shields.io/github/v/release/rezamardani01/Filmex)
-![Downloads](https://img.shields.io/github/downloads/rezamardani01/Filmex/total)
-![Stars](https://img.shields.io/github/stars/rezamardani01/Filmex)
-![Forks](https://img.shields.io/github/forks/rezamardani01/Filmex)
-![Size](https://img.shields.io/github/repo-size/rezamardani01/Filmex)
-![Last commit](https://img.shields.io/github/last-commit/rezamardani01/Filmex/development)
-[![MIT](https://img.shields.io/github/license/rezamardani01/Filmex)](LICENSE)
-
-![Android](https://img.shields.io/badge/Android-7.0%2B-197453)
-![Kotlin](https://img.shields.io/badge/Kotlin-2.0.21-7040b0)
-![Compose](https://img.shields.io/badge/Jetpack-Compose-1760a8)
-![Media3](https://img.shields.io/badge/Media3-ExoPlayer-a91835)
+<img src="app/src/main/res/drawable-nodpi/filmex_symbol.png" width="130" alt="Filmex Logo">
 
 # Filmex
 
-**No signup. No subscription. Just cinema.**
+### Your cinema, reimagined.
 
-Browse movies and series in Persian, find a season or episode, and resume playback on Android. Filmex is developed by Reza Mardani.
+A modern, free and open-source Android application for discovering, watching and organizing movies and TV series in Persian.
 
-[![Download latest APK](https://img.shields.io/badge/Download_APK-Universal-e31d36?style=for-the-badge)](https://github.com/rezamardani01/Filmex/releases/latest/download/Filmex-universal.apk)
+**No registration. No subscription. Just cinema.**
 
-**Filmex 1.0.0 · Android 7.0+**
+<br>
 
-Choose Universal if unsure. Open the APK directly. Source archives and AAB files are for developers. [Installation and updates](INSTALLATION.md) · [Signing certificate](SIGNING.md)
+<a href="https://github.com/rezamardani01/Filmex/releases/latest/download/Filmex-universal.apk">
+  <img src="https://img.shields.io/badge/Download_APK-E50914?style=for-the-badge&logo=android&logoColor=white" alt="Download APK">
+</a>
+<a href="README.fa.md">
+  <img src="https://img.shields.io/badge/Persian_Edition-212121?style=for-the-badge" alt="Persian Edition">
+</a>
 
-[universal APK](https://github.com/rezamardani01/Filmex/releases/download/v1.0.0/Filmex-v1.0.0-universal.apk) · [arm64-v8a APK](https://github.com/rezamardani01/Filmex/releases/download/v1.0.0/Filmex-v1.0.0-arm64-v8a.apk) · [armeabi-v7a APK](https://github.com/rezamardani01/Filmex/releases/download/v1.0.0/Filmex-v1.0.0-armeabi-v7a.apk) · [x86_64 APK](https://github.com/rezamardani01/Filmex/releases/download/v1.0.0/Filmex-v1.0.0-x86_64.apk) · [x86 APK](https://github.com/rezamardani01/Filmex/releases/download/v1.0.0/Filmex-v1.0.0-x86.apk)
+<br><br>
 
-[Release notes](https://github.com/rezamardani01/Filmex/releases/tag/v1.0.0) · [SHA-256](https://github.com/rezamardani01/Filmex/releases/download/v1.0.0/SHA256SUMS.txt) · [AAB](https://github.com/rezamardani01/Filmex/releases/download/v1.0.0/Filmex-v1.0.0.aab)
+[![Release](https://img.shields.io/github/v/release/rezamardani01/Filmex?style=flat-square&color=E50914&label=Release)](https://github.com/rezamardani01/Filmex/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/rezamardani01/Filmex/total?style=flat-square&color=E50914)](https://github.com/rezamardani01/Filmex/releases)
+[![Stars](https://img.shields.io/github/stars/rezamardani01/Filmex?style=flat-square&color=E50914)](https://github.com/rezamardani01/Filmex/stargazers)
+[![License](https://img.shields.io/badge/License-MIT-E50914?style=flat-square)](LICENSE)
 
-## Watch and organize
+[Features](#features) · [Screenshots](#screenshots) · [Installation](#installation) · [Development](#development) · [Contributing](#contributing)
 
-- Browse by genre or country, filter results, and see Persian titles when provided.
-- Pick a quality, audio track or subtitle. Swipe horizontally to seek, vertically to change brightness or volume.
-- Save favorites and manage two concurrent downloads. Offline support covers compatible authorized files and unprotected single-playlist HLS. Availability depends on providers. Some [legacy video links](SECURITY.md) are unencrypted.
-- Keep Play Protect enabled. Stop if it reports harm. No Google approval is claimed.
+</div>
 
-## On Android 14
+---
 
-[Persian title and poster preview](https://github.com/rezamardani01/Filmex/actions/runs/52538980356) · [Other screens from the previous build](https://github.com/rezamardani01/Filmex/actions/runs/52485528761)
+## About Filmex
 
-[Search results](docs/screenshots/results.png) · [Compact phone](docs/screenshots/small-home.png) · [Tablet](docs/screenshots/tablet-home.png) · [Android TV](docs/screenshots/tv-home.png)
+Filmex is an open-source Android application focused on delivering a simple, visually refined and enjoyable entertainment experience for Persian-speaking audiences.
 
-| Launch | Home | Movies |
-|:---:|:---:|:---:|
-| [![Launch](docs/screenshots/launch.png)](docs/screenshots/launch.png) | [![Home](docs/screenshots/home.png)](docs/screenshots/home.png) | [![Movies](docs/screenshots/movies.png)](docs/screenshots/movies.png) |
+Built with modern Android technologies, Filmex brings content discovery, video playback, offline downloads and personal favorites together in one unified application.
 
-| Series | Genre Browser | Countries |
-|:---:|:---:|:---:|
-| [![Series](docs/screenshots/series.png)](docs/screenshots/series.png) | [![Genre Browser](docs/screenshots/genre-browser.png)](docs/screenshots/genre-browser.png) | [![Countries](docs/screenshots/countries.png)](docs/screenshots/countries.png) |
+## Features
 
-| Search | Filters | Movie Details |
-|:---:|:---:|:---:|
-| [![Search](docs/screenshots/search.png)](docs/screenshots/search.png) | [![Filters](docs/screenshots/filters.png)](docs/screenshots/filters.png) | [![Movie Details](docs/screenshots/movie-details.png)](docs/screenshots/movie-details.png) |
+| Feature | Description |
+| :--- | :--- |
+| 🎬 Content discovery | Explore movies and TV series across different categories. |
+| 🔍 Advanced search | Find content using combined search filters. |
+| 🌍 Smart filters | Discover content by genre, country and release year. |
+| 🎨 Modern interface | Cinematic dark design with smooth transitions. |
+| ▶️ Integrated video player | Select playback quality, audio tracks and subtitles. |
+| 👆 Gesture controls | Adjust playback position, brightness and volume. |
+| 📥 Download manager | Manage up to two concurrent downloads. |
+| 📺 Offline playback | Watch compatible downloaded content offline. |
+| ❤️ Favorites | Organize your favorite movies and series. |
+| ⏯️ Resume playback | Continue watching from where you left off. |
+| 📱 Adaptive interface | Designed for different Android screen sizes. |
+| 🔓 No account required | No registration or subscription required. |
+| 💻 Open source | Explore, modify and contribute to the source code. |
 
-| Series Details | Episodes | Play Quality |
-|:---:|:---:|:---:|
-| [![Series Details](docs/screenshots/series-details.png)](docs/screenshots/series-details.png) | [![Episodes](docs/screenshots/episodes.png)](docs/screenshots/episodes.png) | [![Play Quality](docs/screenshots/play-quality.png)](docs/screenshots/play-quality.png) |
+## Screenshots
 
-| Player | Player Audio | Player Subtitles |
-|:---:|:---:|:---:|
-| [![Player](docs/screenshots/player.png)](docs/screenshots/player.png) | [![Player Audio](docs/screenshots/player-audio.png)](docs/screenshots/player-audio.png) | [![Player Subtitles](docs/screenshots/player-subtitles.png)](docs/screenshots/player-subtitles.png) |
+<div align="center">
 
-| Downloads | Favorites | Settings |
-|:---:|:---:|:---:|
-| [![Downloads](docs/screenshots/downloads.png)](docs/screenshots/downloads.png) | [![Favorites](docs/screenshots/favorites.png)](docs/screenshots/favorites.png) | [![Settings](docs/screenshots/settings.png)](docs/screenshots/settings.png) |
+<img src="docs/screenshots/home.png" width="185" alt="Home">
+<img src="docs/screenshots/movies.png" width="185" alt="Movies">
+<img src="docs/screenshots/series.png" width="185" alt="TV Series">
 
-| About | Settings Display | Seasons |
-|:---:|:---:|:---:|
-| [![About](docs/screenshots/about.png)](docs/screenshots/about.png) | [![Settings Display](docs/screenshots/settings-display.png)](docs/screenshots/settings-display.png) | [![Seasons](docs/screenshots/seasons.png)](docs/screenshots/seasons.png) |
+**Home · Movies · TV Series**
 
+<br>
 
-[Motion recordings / ویدئوها](BENCHMARK.md#ویدئوها) · [Tests / آزمون‌ها](TESTING.md) · [Performance / عملکرد](PERFORMANCE.md)
+<img src="docs/screenshots/search.png" width="185" alt="Search">
+<img src="docs/screenshots/movie-details.png" width="185" alt="Movie Details">
+<img src="docs/screenshots/episodes.png" width="185" alt="Episodes">
 
-## Development · توسعه
+**Search · Movie Details · Episodes**
 
-Kotlin → Jetpack Compose / Material 3 → ViewModels → repositories · OkHttp / Coil · Media3 · WorkManager
+</div>
 
-JDK 17 · Android SDK 36 · `./gradlew :app:assembleDebug -PfilmexUniversalDebug`
+<details>
+<summary><b>View more screenshots</b></summary>
 
-[Build](DEVELOPMENT.md) · [Design](DESIGN_SYSTEM.md) · [Motion](MOTION_SYSTEM.md) · [Player](PLAYER.md) · [Changelog](CHANGELOG.md) · [Roadmap](ROADMAP.md) · [Contributing](CONTRIBUTING.md) · [Issues](https://github.com/rezamardani01/Filmex/issues/new/choose) · [Security](SECURITY.md) · [Privacy](PRIVACY.md) · [Release](RELEASE.md)
+<br>
 
-## Credits · مجوز
+<div align="center">
 
-Filmex by Reza Mardani · Based on [CCloud](https://github.com/code3-dev/CCloud) · [MIT](LICENSE) © 2025 Hossein Pira.
+<img src="docs/screenshots/genre-browser.png" width="175" alt="Genres">
+<img src="docs/screenshots/countries.png" width="175" alt="Countries">
+<img src="docs/screenshots/filters.png" width="175" alt="Filters">
 
-Media and third-party services remain subject to their own rights and terms.
+<br>
+
+<img src="docs/screenshots/downloads.png" width="175" alt="Downloads">
+<img src="docs/screenshots/favorites.png" width="175" alt="Favorites">
+<img src="docs/screenshots/settings.png" width="175" alt="Settings">
+
+<br>
+
+<img src="docs/screenshots/player.png" width="550" alt="Video Player">
+
+</div>
+
+- [Tablet interface](docs/screenshots/tablet-home.png)
+- [Android TV interface](docs/screenshots/tv-home.png)
+- [Compact phone interface](docs/screenshots/small-home.png)
+
+</details>
+
+## Installation
+
+<div align="center">
+
+<a href="https://github.com/rezamardani01/Filmex/releases/latest/download/Filmex-universal.apk">
+  <img src="https://img.shields.io/badge/Download_Latest_Version-E50914?style=for-the-badge&logo=android&logoColor=white" alt="Download Latest Version">
+</a>
+
+<br>
+
+[All releases](https://github.com/rezamardani01/Filmex/releases) · [Installation guide](INSTALLATION.md)
+
+</div>
+
+1. Download the latest APK from GitHub.
+2. Verify the file and signing certificate.
+3. Install Filmex on your Android device.
+4. Launch the application.
+
+### System Requirements
+
+| Requirement | Details |
+| :--- | :--- |
+| Operating system | Android 7.0 or later |
+| Architectures | ARM64, ARMv7, x86, x86-64 |
+| Application ID | `com.filmex.app` |
+| Account | Not required |
+| Subscription | Not required |
+| Internet connection | Required for online content |
+
+> Download Filmex only from its official repository. Keep Google Play Protect enabled and verify the release checksum and signing certificate.
+
+[Signing information](SIGNING.md)
+
+## Technology Stack
+
+<div align="center">
+
+![Android](https://img.shields.io/badge/Android-202124?style=for-the-badge&logo=android&logoColor=3DDC84)
+![Kotlin](https://img.shields.io/badge/Kotlin-202124?style=for-the-badge&logo=kotlin&logoColor=7F52FF)
+![Compose](https://img.shields.io/badge/Jetpack_Compose-202124?style=for-the-badge&logo=jetpackcompose&logoColor=4285F4)
+![Gradle](https://img.shields.io/badge/Gradle-202124?style=for-the-badge&logo=gradle&logoColor=white)
+
+</div>
+
+| Technology | Purpose |
+| :--- | :--- |
+| Kotlin | Programming language |
+| Jetpack Compose | Declarative user interface |
+| Material 3 | Design system |
+| Media3 and ExoPlayer | Video playback |
+| OkHttp | Networking |
+| Coil | Image loading |
+| WorkManager | Background tasks |
+| Gradle | Build automation |
+
+## Development
+
+### Prerequisites
+
+- Android Studio
+- JDK 17
+- Android SDK 36
+- Git
+
+### Build from Source
+
+```bash
+git clone https://github.com/rezamardani01/Filmex.git
+cd Filmex
+./gradlew :app:assembleDebug -PfilmexUniversalDebug
+```
+
+See the [development guide](DEVELOPMENT.md) for additional information.
+
+## Documentation
+
+| Document | Description |
+| :--- | :--- |
+| [Changelog](CHANGELOG.md) | Release history |
+| [Roadmap](ROADMAP.md) | Future development plans |
+| [Development](DEVELOPMENT.md) | Build instructions |
+| [Design System](DESIGN_SYSTEM.md) | Interface design |
+| [Testing](TESTING.md) | Testing procedures |
+| [Performance](PERFORMANCE.md) | Performance documentation |
+| [Security](SECURITY.md) | Security policy |
+| [Privacy](PRIVACY.md) | Privacy information |
+| [Release Process](RELEASE.md) | Release workflow |
+
+## Contributing
+
+Contributions are welcome.
+
+- Report bugs
+- Suggest new features
+- Improve performance
+- Improve documentation
+- Submit pull requests
+
+[Report an issue](https://github.com/rezamardani01/Filmex/issues/new/choose) · [Contribution guidelines](CONTRIBUTING.md)
+
+## Content and Availability
+
+Content availability, streaming quality and download compatibility depend on third-party providers.
+
+Only access content that you are authorized to use. The application's open-source license does not grant rights to third-party media.
+
+Some legacy video links may use unencrypted connections. See the [security documentation](SECURITY.md) for details.
+
+## Credits and License
+
+**Filmex Development and Redesign**
+
+[Reza Mardani](https://github.com/rezamardani01)
+
+**Original Project**
+
+[CCloud](https://github.com/code3-dev/CCloud) by Hossein Pira.
+
+Filmex is distributed under the [MIT License](LICENSE), preserving the original copyright and license notice.
+
+---
+
+<div align="center">
+
+<img src="app/src/main/res/drawable-nodpi/filmex_symbol.png" width="65" alt="Filmex">
+
+### Filmex
+
+Free. Open source. Community driven.
+
+If you enjoy Filmex, consider giving the project a ⭐.
+
+[Repository](https://github.com/rezamardani01/Filmex) · [Download](https://github.com/rezamardani01/Filmex/releases/latest) · [Issues](https://github.com/rezamardani01/Filmex/issues)
+
+</div>

@@ -1,91 +1,250 @@
-![Filmex](docs/design/filmex-header.svg)
+<div align="center" dir="rtl">
 
-[English](README.md) · [فارسی](README.fa.md)
-
-[![Build](https://github.com/rezamardani01/Filmex/actions/workflows/build-filmex.yml/badge.svg?branch=development)](https://github.com/rezamardani01/Filmex/actions/workflows/build-filmex.yml)
-![Latest](https://img.shields.io/github/v/release/rezamardani01/Filmex)
-![Downloads](https://img.shields.io/github/downloads/rezamardani01/Filmex/total)
-![Stars](https://img.shields.io/github/stars/rezamardani01/Filmex)
-![Forks](https://img.shields.io/github/forks/rezamardani01/Filmex)
-![Size](https://img.shields.io/github/repo-size/rezamardani01/Filmex)
-![Last commit](https://img.shields.io/github/last-commit/rezamardani01/Filmex/development)
-[![MIT](https://img.shields.io/github/license/rezamardani01/Filmex)](LICENSE)
-
-![Android](https://img.shields.io/badge/Android-7.0%2B-197453)
-![Kotlin](https://img.shields.io/badge/Kotlin-2.0.21-7040b0)
-![Compose](https://img.shields.io/badge/Jetpack-Compose-1760a8)
-![Media3](https://img.shields.io/badge/Media3-ExoPlayer-a91835)
+<img src="app/src/main/res/drawable-nodpi/filmex_symbol.png" width="130" alt="لوگوی فیلمکس">
 
 # فیلمکس
 
+### سینما، به سبکی متفاوت
+
+اپلیکیشن رایگان و متن‌باز اندروید برای کشف، تماشا و مدیریت فیلم‌ها و سریال‌ها با رابط کاربری فارسی.
+
 **بدون ثبت‌نام، بدون اشتراک، فقط سینما.**
 
-فیلم و سریال را به فارسی مرور کنید، قسمت دلخواه را پیدا کنید و تماشا را از همان‌جا ادامه دهید. توسعه‌دهندهٔ فیلمکس رضا مردانی است.
+<br>
 
-[![دانلود مستقیم آخرین نسخه](https://img.shields.io/badge/Download_APK-Universal-e31d36?style=for-the-badge)](https://github.com/rezamardani01/Filmex/releases/latest/download/Filmex-universal.apk)
+<a href="https://github.com/rezamardani01/Filmex/releases/latest/download/Filmex-universal.apk">
+  <img src="https://img.shields.io/badge/دانلود_فیلمکس-E50914?style=for-the-badge&logo=android&logoColor=white" alt="دانلود فیلمکس">
+</a>
+<a href="README.md">
+  <img src="https://img.shields.io/badge/نسخه_انگلیسی-212121?style=for-the-badge" alt="نسخه انگلیسی">
+</a>
 
-**فیلمکس ۱٫۰٫۰ · اندروید ۷ به بالا**
+<br><br>
 
-اگر معماری گوشی را نمی‌دانید نسخهٔ یونیورسال را بگیرید. فایل APK را مستقیم باز کنید. فایل‌های ZIP سورس و AAB برای توسعه‌دهندگان هستند. [نصب و ارتقا](INSTALLATION.md) · [گواهی امضا](SIGNING.md)
+[![نسخه](https://img.shields.io/github/v/release/rezamardani01/Filmex?style=flat-square&color=E50914&label=نسخه)](https://github.com/rezamardani01/Filmex/releases/latest)
+[![دانلودها](https://img.shields.io/github/downloads/rezamardani01/Filmex/total?style=flat-square&color=E50914&label=دانلودها)](https://github.com/rezamardani01/Filmex/releases)
+[![ستاره‌ها](https://img.shields.io/github/stars/rezamardani01/Filmex?style=flat-square&color=E50914&label=ستاره‌ها)](https://github.com/rezamardani01/Filmex/stargazers)
+[![متن‌باز](https://img.shields.io/badge/مجوز-متن‌باز-E50914?style=flat-square)](LICENSE)
 
-[universal APK](https://github.com/rezamardani01/Filmex/releases/download/v1.0.0/Filmex-v1.0.0-universal.apk) · [arm64-v8a APK](https://github.com/rezamardani01/Filmex/releases/download/v1.0.0/Filmex-v1.0.0-arm64-v8a.apk) · [armeabi-v7a APK](https://github.com/rezamardani01/Filmex/releases/download/v1.0.0/Filmex-v1.0.0-armeabi-v7a.apk) · [x86_64 APK](https://github.com/rezamardani01/Filmex/releases/download/v1.0.0/Filmex-v1.0.0-x86_64.apk) · [x86 APK](https://github.com/rezamardani01/Filmex/releases/download/v1.0.0/Filmex-v1.0.0-x86.apk)
+[امکانات](#امکانات) · [تصاویر](#تصاویر-برنامه) · [نصب](#نصب-برنامه) · [توسعه](#توسعه-برنامه) · [مشارکت](#مشارکت-در-پروژه)
 
-[یادداشت انتشار](https://github.com/rezamardani01/Filmex/releases/tag/v1.0.0) · [SHA-256](https://github.com/rezamardani01/Filmex/releases/download/v1.0.0/SHA256SUMS.txt) · [AAB](https://github.com/rezamardani01/Filmex/releases/download/v1.0.0/Filmex-v1.0.0.aab)
+</div>
 
-## مرور و پخش
+---
 
-- از ژانر، کشور و فیلترهای ترکیبی برای پیدا کردن فیلم و سریال استفاده کنید. در صورت وجود، نام فارسی نمایش داده می‌شود.
-- کیفیت، زبان و زیرنویس را انتخاب کنید. با حرکت افقی زمان پخش و با حرکت عمودی صدا یا روشنایی را تغییر دهید.
-- علاقه‌ها را ذخیره و دو دانلود را هم‌زمان مدیریت کنید. پخش آفلاین به مجوز و سازگاری منبع و نوع فهرست HLS بستگی دارد. [بعضی پیوندهای ویدئویی](SECURITY.md) رمزگذاری نشده‌اند.
-- Play Protect را روشن نگه دارید. اگر هشدار مضر بودن برنامه را دیدید نصب را متوقف کنید. تأیید گوگل ادعا نشده است.
+<div dir="rtl">
 
-## اجرای واقعی اندروید ۱۴
+## درباره فیلمکس
 
-[اجرای واقعی عنوان‌ها و پوسترها](https://github.com/rezamardani01/Filmex/actions/runs/52538980356) · [سایر صفحه‌ها از اجرای پیشین](https://github.com/rezamardani01/Filmex/actions/runs/52485528761)
+فیلمکس یک اپلیکیشن رایگان و متن‌باز برای سیستم‌عامل اندروید است که با هدف ارائه تجربه‌ای ساده، زیبا و لذت‌بخش برای علاقه‌مندان به فیلم و سریال توسعه یافته است.
 
-[نتایج جستجو](docs/screenshots/results.png) · [گوشی کوچک](docs/screenshots/small-home.png) · [تبلت](docs/screenshots/tablet-home.png) · [تلویزیون اندرویدی](docs/screenshots/tv-home.png)
+این برنامه با بهره‌گیری از فناوری‌های نوین اندروید، امکانات کشف محتوا، پخش ویدئو، دانلود و مدیریت علاقه‌مندی‌ها را در محیطی یکپارچه و فارسی ارائه می‌کند.
 
-| ورود | خانه | فیلم‌ها |
-|:---:|:---:|:---:|
-| [![ورود](docs/screenshots/launch.png)](docs/screenshots/launch.png) | [![خانه](docs/screenshots/home.png)](docs/screenshots/home.png) | [![فیلم‌ها](docs/screenshots/movies.png)](docs/screenshots/movies.png) |
+## امکانات
 
-| سریال‌ها | ژانرها | کشورها |
-|:---:|:---:|:---:|
-| [![سریال‌ها](docs/screenshots/series.png)](docs/screenshots/series.png) | [![ژانرها](docs/screenshots/genre-browser.png)](docs/screenshots/genre-browser.png) | [![کشورها](docs/screenshots/countries.png)](docs/screenshots/countries.png) |
+| قابلیت | توضیحات |
+| :--- | :--- |
+| 🎬 فیلم و سریال | مرور فیلم‌ها و سریال‌ها در دسته‌بندی‌های مختلف |
+| 🔍 جست‌وجوی پیشرفته | جست‌وجوی محتوا با فیلترهای ترکیبی |
+| 🌍 فیلترهای هوشمند | دسته‌بندی براساس ژانر، کشور و سال انتشار |
+| 🎨 طراحی مدرن | رابط کاربری سینمایی با تم تیره و حرکت‌های روان |
+| ▶️ پخش‌کننده داخلی | انتخاب کیفیت، زبان صدا و زیرنویس |
+| 👆 کنترل لمسی | تنظیم صدا، روشنایی و زمان پخش با حرکت انگشت |
+| 📥 مدیریت دانلود | مدیریت حداکثر دو دانلود هم‌زمان |
+| 📺 پخش آفلاین | تماشای محتوای سازگار پس از دانلود |
+| ❤️ علاقه‌مندی‌ها | ذخیره و مدیریت فیلم‌ها و سریال‌های محبوب |
+| ⏯️ ادامه تماشا | ادامه پخش از آخرین موقعیت ذخیره‌شده |
+| 📱 طراحی واکنش‌گرا | سازگاری با اندازه‌های مختلف نمایشگر |
+| 🔓 بدون حساب کاربری | بدون نیاز به ثبت‌نام یا خرید اشتراک |
+| 💻 متن‌باز | امکان مشاهده، تغییر و توسعه کد منبع |
 
-| جستجو | فیلتر | جزئیات‌فیلم |
-|:---:|:---:|:---:|
-| [![جستجو](docs/screenshots/search.png)](docs/screenshots/search.png) | [![فیلتر](docs/screenshots/filters.png)](docs/screenshots/filters.png) | [![جزئیات‌فیلم](docs/screenshots/movie-details.png)](docs/screenshots/movie-details.png) |
+## تصاویر برنامه
 
-| جزئیات‌سریال | قسمت‌ها | کیفیت |
-|:---:|:---:|:---:|
-| [![جزئیات‌سریال](docs/screenshots/series-details.png)](docs/screenshots/series-details.png) | [![قسمت‌ها](docs/screenshots/episodes.png)](docs/screenshots/episodes.png) | [![کیفیت](docs/screenshots/play-quality.png)](docs/screenshots/play-quality.png) |
+<div align="center">
 
-| پلیر | صدا | زیرنویس |
-|:---:|:---:|:---:|
-| [![پلیر](docs/screenshots/player.png)](docs/screenshots/player.png) | [![صدا](docs/screenshots/player-audio.png)](docs/screenshots/player-audio.png) | [![زیرنویس](docs/screenshots/player-subtitles.png)](docs/screenshots/player-subtitles.png) |
+<img src="docs/screenshots/home.png" width="185" alt="صفحه اصلی">
+<img src="docs/screenshots/movies.png" width="185" alt="فیلم‌ها">
+<img src="docs/screenshots/series.png" width="185" alt="سریال‌ها">
 
-| دانلودها | علاقه‌ها | تنظیمات |
-|:---:|:---:|:---:|
-| [![دانلودها](docs/screenshots/downloads.png)](docs/screenshots/downloads.png) | [![علاقه‌ها](docs/screenshots/favorites.png)](docs/screenshots/favorites.png) | [![تنظیمات](docs/screenshots/settings.png)](docs/screenshots/settings.png) |
+**صفحه اصلی · فیلم‌ها · سریال‌ها**
 
-| درباره | نمایش | فصل‌ها |
-|:---:|:---:|:---:|
-| [![درباره](docs/screenshots/about.png)](docs/screenshots/about.png) | [![نمایش](docs/screenshots/settings-display.png)](docs/screenshots/settings-display.png) | [![فصل‌ها](docs/screenshots/seasons.png)](docs/screenshots/seasons.png) |
+<br>
 
+<img src="docs/screenshots/search.png" width="185" alt="جست‌وجو">
+<img src="docs/screenshots/movie-details.png" width="185" alt="جزئیات فیلم">
+<img src="docs/screenshots/episodes.png" width="185" alt="قسمت‌ها">
 
-[Motion recordings / ویدئوها](BENCHMARK.md#ویدئوها) · [Tests / آزمون‌ها](TESTING.md) · [Performance / عملکرد](PERFORMANCE.md)
+**جست‌وجو · جزئیات فیلم · قسمت‌ها**
 
-## Development · توسعه
+</div>
 
-Kotlin → Jetpack Compose / Material 3 → ViewModels → repositories · OkHttp / Coil · Media3 · WorkManager
+<details>
+<summary><b>مشاهده تصاویر بیشتر</b></summary>
 
-JDK 17 · Android SDK 36 · `./gradlew :app:assembleDebug -PfilmexUniversalDebug`
+<br>
 
-[Build](DEVELOPMENT.md) · [Design](DESIGN_SYSTEM.md) · [Motion](MOTION_SYSTEM.md) · [Player](PLAYER.md) · [Changelog](CHANGELOG.md) · [Roadmap](ROADMAP.md) · [Contributing](CONTRIBUTING.md) · [Issues](https://github.com/rezamardani01/Filmex/issues/new/choose) · [Security](SECURITY.md) · [Privacy](PRIVACY.md) · [Release](RELEASE.md)
+<div align="center">
 
-## Credits · مجوز
+<img src="docs/screenshots/genre-browser.png" width="175" alt="ژانرها">
+<img src="docs/screenshots/countries.png" width="175" alt="کشورها">
+<img src="docs/screenshots/filters.png" width="175" alt="فیلترها">
 
-Filmex by Reza Mardani · Based on [CCloud](https://github.com/code3-dev/CCloud) · [MIT](LICENSE) © 2025 Hossein Pira.
+<br>
 
-Media and third-party services remain subject to their own rights and terms.
+<img src="docs/screenshots/downloads.png" width="175" alt="دانلودها">
+<img src="docs/screenshots/favorites.png" width="175" alt="علاقه‌مندی‌ها">
+<img src="docs/screenshots/settings.png" width="175" alt="تنظیمات">
+
+<br>
+
+<img src="docs/screenshots/player.png" width="550" alt="پخش‌کننده ویدئو">
+
+</div>
+
+- [نمای برنامه در تبلت](docs/screenshots/tablet-home.png)
+- [نمای برنامه در تلویزیون اندرویدی](docs/screenshots/tv-home.png)
+- [نمای برنامه در گوشی کوچک](docs/screenshots/small-home.png)
+
+</details>
+
+## نصب برنامه
+
+<div align="center">
+
+<a href="https://github.com/rezamardani01/Filmex/releases/latest/download/Filmex-universal.apk">
+  <img src="https://img.shields.io/badge/دانلود_آخرین_نسخه-E50914?style=for-the-badge&logo=android&logoColor=white" alt="دانلود آخرین نسخه">
+</a>
+
+<br>
+
+[تمام نسخه‌های منتشرشده](https://github.com/rezamardani01/Filmex/releases) · [راهنمای نصب](INSTALLATION.md)
+
+</div>
+
+۱. آخرین نسخه برنامه را از گیت‌هاب دریافت کنید.
+
+۲. اصالت فایل نصب و گواهی امضای آن را بررسی کنید.
+
+۳. برنامه را روی دستگاه اندرویدی خود نصب کنید.
+
+۴. وارد برنامه شوید.
+
+### پیش‌نیازهای نصب
+
+| مورد | توضیحات |
+| :--- | :--- |
+| سیستم‌عامل | اندروید ۷ یا بالاتر |
+| معماری پردازنده | نسخه عمومی یا متناسب با دستگاه |
+| حساب کاربری | نیاز ندارد |
+| اشتراک | نیاز ندارد |
+| اینترنت | برای دریافت و پخش محتوای آنلاین ضروری است |
+
+> فیلمکس را تنها از مخزن رسمی دریافت کنید. قابلیت محافظت گوگل‌پلی را فعال نگه دارید و پیش از نصب، اصالت فایل و گواهی امضای آن را بررسی کنید.
+
+[اطلاعات گواهی امضا](SIGNING.md)
+
+## فناوری‌های استفاده‌شده
+
+| فناوری | کاربرد |
+| :--- | :--- |
+| کاتلین | زبان اصلی برنامه‌نویسی |
+| جت‌پک کامپوز | توسعه رابط کاربری |
+| متریال ۳ | طراحی اجزای رابط کاربری |
+| مدیا ۳ و اکسوپلیر | پخش و مدیریت ویدئو |
+| اوکی‌اچ‌تی‌تی‌پی | مدیریت ارتباطات شبکه |
+| کویل | بارگذاری تصاویر |
+| ورک‌منیجر | مدیریت وظایف پس‌زمینه |
+| گریدل | مدیریت ساخت پروژه |
+
+## توسعه برنامه
+
+فیلمکس به‌صورت متن‌باز توسعه داده می‌شود و توسعه‌دهندگان می‌توانند کد منبع آن را دریافت، بررسی و ویرایش کنند.
+
+### ابزارهای موردنیاز
+
+- اندروید استودیو
+- کیت توسعه جاوا نسخه ۱۷
+- کیت توسعه اندروید نسخه ۳۶
+- گیت
+
+### ساخت برنامه از کد منبع
+
+</div>
+
+```bash
+git clone https://github.com/rezamardani01/Filmex.git
+cd Filmex
+./gradlew :app:assembleDebug -PfilmexUniversalDebug
+```
+
+<div dir="rtl">
+
+برای مشاهده جزئیات بیشتر به [راهنمای توسعه پروژه](DEVELOPMENT.md) مراجعه کنید.
+
+## مستندات پروژه
+
+| مستند | توضیحات |
+| :--- | :--- |
+| [تاریخچه تغییرات](CHANGELOG.md) | تغییرات و نسخه‌های برنامه |
+| [نقشه راه](ROADMAP.md) | برنامه‌های توسعه آینده |
+| [راهنمای توسعه](DEVELOPMENT.md) | راهنمای ساخت و توسعه پروژه |
+| [سیستم طراحی](DESIGN_SYSTEM.md) | اصول طراحی رابط کاربری |
+| [آزمون‌ها](TESTING.md) | شیوه آزمایش برنامه |
+| [عملکرد](PERFORMANCE.md) | مستندات عملکرد برنامه |
+| [امنیت](SECURITY.md) | سیاست‌ها و محدودیت‌های امنیتی |
+| [حریم خصوصی](PRIVACY.md) | اطلاعات مربوط به حریم خصوصی |
+| [فرایند انتشار](RELEASE.md) | نحوه ساخت و انتشار نسخه‌ها |
+
+## مشارکت در پروژه
+
+فیلمکس از مشارکت توسعه‌دهندگان و علاقه‌مندان به نرم‌افزارهای متن‌باز استقبال می‌کند.
+
+شما می‌توانید از طریق موارد زیر به بهبود فیلمکس کمک کنید:
+
+- گزارش مشکلات و خطاهای برنامه
+- پیشنهاد قابلیت‌های جدید
+- بهینه‌سازی عملکرد
+- بهبود مستندات
+- ارسال درخواست ادغام تغییرات
+
+[گزارش مشکل یا پیشنهاد](https://github.com/rezamardani01/Filmex/issues/new/choose) · [راهنمای مشارکت](CONTRIBUTING.md)
+
+## محتوا و دسترسی
+
+دسترسی به محتوا، کیفیت پخش و امکان دانلود به منابع ارائه‌دهنده وابسته است.
+
+کاربران باید تنها به محتوایی دسترسی داشته باشند که مجاز به استفاده از آن هستند. مجوز متن‌باز برنامه شامل حقوق مالکیت محتوای رسانه‌ای منابع دیگر نمی‌شود.
+
+برخی پیوندهای قدیمی ویدئو ممکن است از ارتباط رمزگذاری‌نشده استفاده کنند. برای اطلاعات بیشتر، [مستندات امنیتی](SECURITY.md) را مطالعه کنید.
+
+## توسعه‌دهنده
+
+**توسعه و بازطراحی فیلمکس**
+
+[رضا مردانی](https://github.com/rezamardani01)
+
+**پروژه پایه**
+
+[سی‌کلاد](https://github.com/code3-dev/CCloud) ساخته حسین پیرا.
+
+## مجوز
+
+فیلمکس تحت [مجوز متن‌باز ام‌آی‌تی](LICENSE) منتشر می‌شود و حقوق و مجوز پروژه اصلی در آن محفوظ است.
+
+</div>
+
+---
+
+<div align="center" dir="rtl">
+
+<img src="app/src/main/res/drawable-nodpi/filmex_symbol.png" width="65" alt="فیلمکس">
+
+### فیلمکس
+
+رایگان، متن‌باز و با مشارکت جامعه توسعه‌دهندگان.
+
+اگر از فیلمکس لذت می‌برید، با دادن یک ستاره ⭐ از توسعه پروژه حمایت کنید.
+
+[مخزن پروژه](https://github.com/rezamardani01/Filmex) · [دریافت برنامه](https://github.com/rezamardani01/Filmex/releases/latest) · [گزارش مشکلات](https://github.com/rezamardani01/Filmex/issues)
+
+</div>
