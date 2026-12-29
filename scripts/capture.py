@@ -118,7 +118,7 @@ def scroll(distance=800):
 
 
 def inspect_series():
-    shell("input", "tap", int(WIDTH*.72), int(HEIGHT*.31))
+    shell("input", "tap", int(WIDTH*.72), int(HEIGHT*.36))
     time.sleep(6)
     capture("series-details")
     if find("دانلود", 1):
@@ -148,7 +148,7 @@ def inspect_search():
         capture("filters")
 
 
-launch(1.0)
+launch(0.45)
 capture("launch", 0)
 time.sleep(9)
 WIDTH, HEIGHT = struct.unpack(">II", adb("exec-out", "screencap", "-p")[16:24])
@@ -189,8 +189,18 @@ for name, label, slot in [("movies", "فیلم‌ها", 4), ("series", "سریا
             shell("input", "keyevent", 4)
         time.sleep(4)
         capture(name)
+        if name == "movies":
+            button = next((b for t,b in ui() if t and t.startswith("فیلترها")), None)
+            if button:
+                tap(button)
+                capture("movie-filters")
+                shell("input", "keyevent", 4)
+                time.sleep(2)
         if name == "series":
             inspect_series()
+        if name == "genre-browser":
+            scroll(825)
+            capture("more-genres")
         if name == "settings":
             for name_part, heading in [("display", "نمایش"), ("playback", "پخش"), ("storage", "مدیریت حافظه"), ("history", "سابقه تماشا")]:
                 part = find(heading, 1)
