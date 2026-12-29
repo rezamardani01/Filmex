@@ -13,6 +13,23 @@ def device(w, h, density, prefix):
     shell("wm", "density", density)
     launch(10)
     capture(prefix + "home")
+    if not prefix:
+        def labels():
+            return {t for t, b in ui() if t and 150 < b[1] < 680}
+        original = labels()
+        shell("dumpsys", "gfxinfo", APP, "reset")
+        for start, end in [(130, 970), (970, 130)]:
+            shell("input", "swipe", start, 408, end, 408, 820)
+            time.sleep(2)
+            if labels() != original:
+                break
+        capture("swiped")
+        assert original and labels() != original, "No new recommendation after swiping"
+        for line in shell("dumpsys", "gfxinfo", APP).splitlines():
+            if "Janky frames:" in line or "Total frames rendered" in line:
+                print("Hero", line)
+        launch(9)
+        capture("home")
     tap(find("مشاهده جزئیات"))
     capture(prefix + "movie-details", 3)
     if prefix:
