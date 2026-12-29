@@ -8,6 +8,24 @@
 
 ## گالری تصاویر برنامه
 
+[اجرای Release فاز چهارم روی Android 14](https://github.com/rezamardani01/Filmex/actions/runs/52479088210) · [ویدئوهای واقعی قبل و بعد](BENCHMARK.md#ویدئوها)
+
+| ورود | خانه | فیلم‌ها |
+|:---:|:---:|:---:|
+| [![ورود](docs/screenshots/phase4/launch.png)](docs/screenshots/phase4/launch.png) | [![خانه](docs/screenshots/phase4/home.png)](docs/screenshots/phase4/home.png) | [![فیلم‌ها](docs/screenshots/phase4/movies.png)](docs/screenshots/phase4/movies.png) |
+
+| سریال‌ها | جزئیات | جستجو |
+|:---:|:---:|:---:|
+| [![سریال‌ها](docs/screenshots/phase4/series.png)](docs/screenshots/phase4/series.png) | [![جزئیات](docs/screenshots/phase4/movie-details.png)](docs/screenshots/phase4/movie-details.png) | [![جستجو](docs/screenshots/phase4/search.png)](docs/screenshots/phase4/search.png) |
+
+| پلیر | علاقه‌ها | تنظیمات |
+|:---:|:---:|:---:|
+| [![پلیر](docs/screenshots/phase4/player.png)](docs/screenshots/phase4/player.png) | [![علاقه‌ها](docs/screenshots/phase4/favorites.png)](docs/screenshots/phase4/favorites.png) | [![تنظیمات](docs/screenshots/phase4/settings.png)](docs/screenshots/phase4/settings.png) |
+
+در عکس پلیر، زمان پخش روی صفر است. [آزمون پخش محلی](TESTING.md) پیشرفت واقعی زمان پخش را جداگانه بررسی می‌کند.
+
+### تصاویر تکمیلی نسخهٔ پیشین
+
 [اجرای واقعی Android 14 روی 7fcce9d](https://github.com/rezamardani01/Filmex/actions/runs/52445365160) شامل گوشی، عرض کوچک و نمایشگر بزرگ است. با انتخاب هر عکس فایل اصلی را ببینید. [مقایسهٔ قبل و بعد](docs/COMPARE.md) و [گزارش عملکرد](PERFORMANCE.md) نیز در دسترس‌اند.
 
 | آیکون نصب | انتخاب کیفیت پخش | اقدام‌های تنظیمات |
@@ -79,6 +97,10 @@
 | [![صدا](docs/screenshots/volume.png)](docs/screenshots/volume.png) | [![روشنایی](docs/screenshots/brightness.png)](docs/screenshots/brightness.png) |
 
 در این اجرا تب‌های زبان و زیرنویس بدون ترک در دسترس ثبت شدند. [آزمون جداگانهٔ ۲۰ زیرنویس](TESTING.md) انتخاب گزینهٔ آخر را بررسی کرد. پلیر مدت ویدئو را دریافت نکرد و زمان روی ۰۰:۰۰ ماند. بنابراین تصویر پخش فعال یا ادامهٔ تماشا در گالری نیست.
+
+## سنجش فاز چهارم
+
+[مقایسهٔ قبل و بعد](BENCHMARK.md) · [گزارش بهینه‌سازی](OPTIMIZATION.md) · [سیستم حرکت](MOTION_SYSTEM.md) · [آزمون‌ها](TESTING.md)
 
 ## نصب نسخهٔ آزمایشی
 

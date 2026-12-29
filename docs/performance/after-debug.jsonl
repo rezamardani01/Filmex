@@ -1,0 +1,23 @@
+{"variant": "debug", "start": "cold", "state": "COLD", "ms": 1495}
+{"variant": "debug", "start": "warm", "state": "WARM", "ms": 258}
+{"variant": "debug", "start": "hot", "state": "HOT", "ms": 147}
+{"variant": "debug", "trial": 0, "hero": true}
+{"variant": "debug", "idle_ticks": 0}
+{"variant": "debug", "test": "scroll", "frames": 81, "slow": 67, "ms": [73, 113, 150, 150], "sampled": 81, "frozen": 0, "pss": 164086}
+{"variant": "debug", "test": "tabs", "frames": 36, "slow": 31, "ms": [109, 200, 300, 350], "sampled": 36, "frozen": 0, "pss": 183913}
+{"variant": "debug", "start": "cold", "state": "COLD", "ms": 1424}
+{"variant": "debug", "start": "warm", "state": "WARM", "ms": 245}
+{"variant": "debug", "start": "hot", "state": "HOT", "ms": 124}
+{"variant": "debug", "trial": 1, "hero": true}
+{"variant": "debug", "idle_ticks": 0}
+{"variant": "debug", "test": "scroll", "frames": 84, "slow": 67, "ms": [69, 117, 133, 200], "sampled": 84, "frozen": 0, "pss": 161014}
+{"variant": "debug", "test": "tabs", "frames": 33, "slow": 29, "ms": [129, 250, 300, 350], "sampled": 33, "frozen": 0, "pss": 186927}
+{"variant": "debug", "start": "cold", "state": "COLD", "ms": 1447}
+{"variant": "debug", "start": "warm", "state": "WARM", "ms": 271}
+{"variant": "debug", "start": "hot", "state": "HOT", "ms": 124}
+{"variant": "debug", "trial": 2, "hero": true}
+{"variant": "debug", "idle_ticks": 0}
+{"variant": "debug", "test": "scroll", "frames": 96, "slow": 79, "ms": [69, 117, 133, 150], "sampled": 96, "frozen": 0, "pss": 156799}
+{"variant": "debug", "test": "tabs", "frames": 35, "slow": 29, "ms": [117, 200, 300, 350], "sampled": 35, "frozen": 0, "pss": 182707}
+{"variant": "debug", "start": "cold", "state": "COLD", "ms": 1796}
+{"variant": "debug", "start": "cold", "state": "COLD", "ms": 2418}

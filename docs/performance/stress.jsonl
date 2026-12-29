@@ -1,0 +1,9 @@
+{"variant": "release", "start": "cold", "state": "COLD", "ms": 971}
+{"variant": "release", "start": "cold", "state": "COLD", "ms": 575}
+{"variant": "release", "rapid_tabs": 24}
+{"variant": "release", "start": "hot", "state": "HOT", "ms": 77}
+{"variant": "release", "background_return": true}
+{"variant": "release", "start": "cold", "state": "COLD", "ms": 587}
+{"variant": "release", "offline_genres": true}
+{"variant": "release", "start": "cold", "state": "COLD", "ms": 585}
+{"variant": "release", "relaunch_after_network": true}
