@@ -101,7 +101,7 @@ fun AboutScreen(navController: NavController?) {
     var result by remember { mutableIntStateOf(0) }
     var expanded by rememberSaveable { mutableStateOf(false) }
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(14.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        verticalArrangement = Arrangement.spacedBy(18.dp)) {
         item {
             Box(Modifier.fillMaxWidth().height(166.dp).clip(Cinema.corner)) {
                 Image(painterResource(R.drawable.theater), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
@@ -110,7 +110,7 @@ fun AboutScreen(navController: NavController?) {
                         navController?.popBackStack()
                     }
                 }
-                Column(Modifier.align(Alignment.BottomStart).padding(14.dp), horizontalAlignment = Alignment.Start) {
+                Column(Modifier.align(Alignment.BottomStart).padding(14.dp), verticalArrangement = Arrangement.spacedBy(5.dp), horizontalAlignment = Alignment.Start) {
                     Image(painterResource(R.drawable.filmex_symbol), null, Modifier.size(42.dp))
                     Text(stringResource(R.string.wordmark), color = Color.White, style = MaterialTheme.typography.headlineSmall)
                     Text(stringResource(R.string.slogan), color = Color.White)
@@ -124,18 +124,18 @@ fun AboutScreen(navController: NavController?) {
             val owner = index == 1
             Surface(Modifier.fillMaxWidth(), shape = Cinema.corner, color = MaterialTheme.colorScheme.onSurface.copy(.045f),
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.onSurface.copy(.11f))) {
-                Column(Modifier.padding(14.dp)) {
+                Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(if (owner) Icons.Default.Brush else Icons.Default.Code, null, Modifier.size(28.dp),
                             tint = MaterialTheme.colorScheme.primary)
-                        Column(Modifier.padding(start = 12.dp)) {
+                        Column(Modifier.padding(start = 12.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
                             Text(stringResource(if (owner) R.string.official_owner else R.string.original_role),
                                 style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             Text(stringResource(if (owner) R.string.official_dev else R.string.original_name),
                                 style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                         }
                     }
-                    HorizontalDivider(Modifier.padding(top = 12.dp))
+                    HorizontalDivider(Modifier.padding(top = 6.dp))
                     Row {
                         Box(Modifier.weight(1f)) {
                             AboutLink(Icons.Default.Code, if (owner) R.string.ui_github_repository else R.string.original_link,
@@ -147,7 +147,7 @@ fun AboutScreen(navController: NavController?) {
             }
         }
         item {
-            Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(Modifier.fillMaxWidth().padding(vertical = 10.dp).height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 listOf(R.string.ui_check_for_updates, R.string.open_licenses).forEachIndexed { index, text ->
                     Surface(onClick = {
                         if (index == 1) expanded = !expanded
@@ -157,7 +157,7 @@ fun AboutScreen(navController: NavController?) {
                         }
                     }, modifier = Modifier.weight(1f).fillMaxHeight(), shape = Cinema.corner,
                         color = MaterialTheme.colorScheme.primary.copy(.12f)) {
-                        Column(Modifier.padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                             if (index == 0 && checking) FilmexLoading(size = 22.dp)
                             else Icon(if (index == 0) Icons.Default.SystemUpdate else Icons.Default.Description,
                                 null, tint = MaterialTheme.colorScheme.primary)
