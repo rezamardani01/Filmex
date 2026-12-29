@@ -173,6 +173,13 @@ scroll(722)
 capture("genres")
 scroll(414)
 capture("countries")
+country = next((b for t,b in ui() if t in ("آلمان", "آرژانتین", "آفریقای جنوبی", "آمریکا", "آذربایجان")
+                and 70 < b[1] < HEIGHT * .85), None)
+if country:
+    tap(country)
+    capture("country-results", 5)
+    shell("input", "keyevent", 4)
+    time.sleep(2)
 if find("ادامهٔ تماشا", 1):
     capture("continue")
 scroll(610)
