@@ -192,40 +192,13 @@ fun MovieDetailsContent(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .heightIn(min = 274.dp, max = 480.dp).aspectRatio(1.45f)
         ) {
             var showImageDialog by remember { mutableStateOf(false) }
-            Image(
-                painter = rememberAsyncImagePainter(
-                    ImageRequest.Builder(LocalContext.current)
-                        .data(movie.cover.ifBlank { movie.image })
-                        .error(com.filmex.app.R.drawable.cover_stub)
-                        .crossfade(true)
-                        .build()
-                ),
-                contentDescription = movie.title,
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(MaterialTheme.colorScheme.surface)
-                    .clickable { showImageDialog = true },
-                contentScale = ContentScale.Crop
-            )
-            
-            // Gradient overlay for better text visibility
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(
-                        androidx.compose.ui.graphics.Brush.verticalGradient(
-                            colors = listOf(
-                                androidx.compose.ui.graphics.Color.Transparent, androidx.compose.ui.graphics.Color.Transparent,
-                                MaterialTheme.colorScheme.background
-                            )
-                        )
-                    )
-            )
-            
-            if (showImageDialog) {
+            CinemaHeader(movie.image, movie.cover, movie.title, movie.facts.originalTitle,
+                    Modifier.fillMaxWidth().heightIn(min = 274.dp, max = 420.dp)
+                        .clickable { showImageDialog = true })
+
+                if (showImageDialog) {
                     AlertDialog(
                         onDismissRequest = { showImageDialog = false },
                         title = { Text(androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_image_options)) },
@@ -250,16 +223,6 @@ fun MovieDetailsContent(
                     )
                 }
                 
-                Text(
-                    text = movie.title,
-                    modifier = Modifier.align(Alignment.BottomStart).padding(horizontal = 16.dp, vertical = 14.dp),
-                    maxLines = 2,
-                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-                    style = MaterialTheme.typography.headlineMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onBackground
-                )
-
                 // Back button
             IconButton(
                 onClick = onBackClick,
@@ -270,7 +233,7 @@ fun MovieDetailsContent(
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                     contentDescription = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_back),
-                    tint = MaterialTheme.colorScheme.onSurface
+                    tint = androidx.compose.ui.graphics.Color.White
                 )
             }
             

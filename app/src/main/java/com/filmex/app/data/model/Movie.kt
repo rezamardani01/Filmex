@@ -47,5 +47,6 @@ data class ExtraFacts(
     val dubbed: Boolean? = null,
     val subtitles: Boolean? = null,
     val age: String? = null,
-    val release: String? = null
+    val release: String? = null,
+    val originalTitle: String? = null
 )

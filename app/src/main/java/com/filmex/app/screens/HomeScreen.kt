@@ -115,16 +115,13 @@ fun HomeScreen(films: MoviesViewModel, shows: SeriesViewModel, nav: NavControlle
             Box(Modifier.fillMaxWidth()) {
             if (featured.isNotEmpty()) {
             val pager = rememberPagerState { featured.size }
-            HorizontalPager(pager) { i ->
+            HorizontalPager(pager, key = { featured[it].id }) { i ->
                 val m = featured[i]
-                Box(Modifier.fillMaxWidth().heightIn(min = 325.dp, max = 460.dp).aspectRatio(1.13f)) {
-                    AsyncImage(m.cover.ifBlank { m.image }, null, Modifier.matchParentSize(),
-                        error = painterResource(R.drawable.cover_stub), contentScale = ContentScale.Crop)
-                    Box(Modifier.matchParentSize().background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black))))
-                    Column(Modifier.align(Alignment.BottomStart).padding(horizontal = Cinema.gutter, vertical = 24.dp)) {
-                        FilmexRatingBadge(m.imdb)
-                        Text(m.title, color = Color.White, style = MaterialTheme.typography.headlineSmall,
-                            maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.fillMaxWidth())
+                CinemaHeader(m.image, m.cover, m.title, m.facts.originalTitle,
+                    Modifier.fillMaxWidth().heightIn(min = 320.dp, max = 430.dp).graphicsLayer {
+                        val distance = kotlin.math.abs(pager.currentPage - i + pager.currentPageOffsetFraction).coerceIn(0f, 1f)
+                        alpha = 1f - .28f * distance
+                    }, home = true, badge = { FilmexRatingBadge(m.imdb) }) {
                         Text((m.genres.take(2).map { it.title } + listOfNotNull(m.year.takeIf { it > 0 }?.let { com.filmex.app.utils.LanguageUtils.digits(it.toString()) }))
                             .joinToString(" • "), color = Color.White, maxLines = 1)
                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -136,7 +133,6 @@ fun HomeScreen(films: MoviesViewModel, shows: SeriesViewModel, nav: NavControlle
                                 Icon(Icons.Default.PlayArrow, stringResource(R.string.ui_play), tint = Color.White)
                             }
                         }
-                    }
                 }
             }
             Row(Modifier.align(Alignment.BottomCenter).padding(8.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -145,7 +141,7 @@ fun HomeScreen(films: MoviesViewModel, shows: SeriesViewModel, nav: NavControlle
                         .background(if (pager.currentPage == i) MaterialTheme.colorScheme.primary else Color.Gray, Cinema.corner))
                 }
             }
-            } else Box(Modifier.fillMaxWidth().heightIn(min = 325.dp, max = 460.dp).aspectRatio(1.13f), contentAlignment = Alignment.Center) {
+            } else Box(Modifier.fillMaxWidth().height(320.dp), contentAlignment = Alignment.Center) {
                 if (previous == null || films.isLoading || page.busy || (page.next == 0 && !page.failed)) FilmexLoading()
                 else if (films.errorMessage != null || page.failed) FilmexErrorState { book.refresh(); films.retry() }
                 else FilmexEmptyState()
