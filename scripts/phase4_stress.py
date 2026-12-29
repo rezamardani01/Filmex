@@ -14,6 +14,21 @@ def alive():
     assert ui(), "No foreground app UI"
 
 
+def exact(label):
+    for text, (x, y, right, bottom) in ui():
+        if text == label:
+            tap((x + right) // 2, (y + bottom) // 2)
+            return True
+    return False
+
+
+def home(stage):
+    labels = [t for t, _ in ui()]
+    if "خانه" not in labels or "جستجو" not in labels:
+        (OUT / f"{stage}.png").write_bytes(subprocess.check_output(["adb", "exec-out", "screencap", "-p"]))
+        raise AssertionError(stage)
+
+
 def back():
     shell("input", "keyevent", 4)
     time.sleep(1)
@@ -64,11 +79,11 @@ pid = shell("pidof", APP)
 video = record("favorites-quality", 95)
 try:
     if choose("مشاهده جزئیات"):
-        if choose("علاقه‌مندی"):
+        if exact("علاقه‌مندی"):
             # Only modify a favorite on this fresh, disposable emulator.
-            if not choose("حذف"):
-                if choose("علاقه‌مندی"):
-                    choose("حذف")
+            if not exact("حذف"):
+                if exact("علاقه‌مندی"):
+                    assert exact("حذف")
         for _ in range(3):
             if choose("پخش و انتخاب کیفیت"):
                 back()
@@ -77,12 +92,13 @@ try:
 finally:
     finish(video, "favorites-quality")
 
+home("before-taps")
 for _ in range(4):
     for x in (810, 630, 450, 270, 90, 990):
         tap(x, 1800, .08)
 time.sleep(3)
 alive()
-assert any(t == "جستجو" for t, _ in ui())
+home("after-taps")
 report(rapid_tabs=24)
 shell("input", "keyevent", 3)
 time.sleep(2)
