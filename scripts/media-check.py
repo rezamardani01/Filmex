@@ -10,9 +10,32 @@ if sys.argv[1] == "instrument":
     file.write_text(code.replace(hook, hook + """
                 val target = android.net.Uri.parse(selected?.url ?: videoUrl)
                 val cause = error.cause
+                val phase = (cause as? androidx.media3.datasource.HttpDataSource.HttpDataSourceException)?.type
+                val connect = cause?.cause?.stackTrace?.any { it.methodName.contains("connect", true) }
                 val response = (cause as? androidx.media3.datasource.HttpDataSource.InvalidResponseCodeException)?.responseCode
-                android.util.Log.i("FilmexTest", "failure code=${error.errorCode} http=$response reason=${cause?.javaClass?.simpleName} detail=${cause?.cause?.javaClass?.simpleName} scheme=${target.scheme} host=${target.host} port=${target.port}")
+                android.util.Log.i("FilmexTest", "failure phase=$phase connect=$connect code=${error.errorCode} http=$response reason=${cause?.javaClass?.simpleName} detail=${cause?.cause?.javaClass?.simpleName} scheme=${target.scheme} host=${target.host} port=${target.port}")
 """).replace("fun checkpoint() {", """
+    // CCloud 965b0fa used Media3 1.4.1, DefaultTrackSelector and the raw source URL.
+    // Compare that exact player configuration on the same emulator and media item.
+    LaunchedEffect(exoPlayer) {
+        val hosts = choices.mapNotNull { android.net.Uri.parse(it.url).host }.distinct()
+        android.util.Log.i("FilmexTest", "choices=${choices.size} hosts=$hosts")
+        val reference = ExoPlayer.Builder(context).setTrackSelector(DefaultTrackSelector(context)).build()
+        try {
+            reference.volume = 0f
+            reference.setMediaItem(MediaItem.fromUri(Uri.parse(videoUrl)))
+            reference.prepare()
+            reference.playWhenReady = true
+            for (second in 1..70) {
+                delay(1000)
+                val failure = reference.playerError
+                if (failure != null || reference.currentPosition > 500) {
+                    android.util.Log.i("FilmexTest", "CCloud-config code=${failure?.errorCode} ms=${reference.currentPosition} cause=${failure?.cause?.cause?.javaClass?.simpleName}")
+                    break
+                }
+            }
+        } finally { reference.release() }
+    }
     LaunchedEffect(exoPlayer) {
         while (true) {
             delay(1000)
@@ -55,9 +78,10 @@ for kind in ["movie", "series"]:
             source = next((b for t,b in ui() if t and t.startswith("پخش ")), None)
             if source:
                 tap(source)
-    for _ in range(10):
+    for _ in range(15):
         time.sleep(5)
-        if "playing ms=" in shell("logcat", "-d", "-s", "FilmexTest:I", "*:S"):
+        sample = shell("logcat", "-d", "-s", "FilmexTest:I", "*:S")
+        if "CCloud-config" in sample and ("playing ms=" in sample or "failure phase=" in sample):
             break
     events = shell("logcat", "-d", "-s", "FilmexTest:I", "*:S")
     print(kind, "player opened", "VideoPlayerActivity" in shell("dumpsys", "activity", "top"), flush=True)
