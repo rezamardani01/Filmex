@@ -21,79 +21,36 @@ object StorageUtils {
     private val shows = android.util.LruCache<Int, Series>(12)
     private const val TAG = "StorageUtils"
     
-    // Favorites functions - using a single JSON file for all favorites
-    fun saveFavorite(context: Context, favorite: FavoriteItem) {
-        try {
-            val favorites = loadAllFavorites(context).toMutableList()
-            
-            // Remove existing favorite with same id and type if it exists
-            favorites.removeAll { it.id == favorite.id && it.type == favorite.type }
-            
-            // Add the new favorite at the beginning of the list (newest first)
-            favorites.add(0, favorite)
-            
-            // Save all favorites to a single file
-            val jsonString = Json.encodeToString(favorites)
-            val file = File(context.filesDir, "favorites.json")
-            file.writeText(jsonString)
-        } catch (e: Exception) {
-            Log.e(TAG, "Error saving favorite")
-        }
+    // A single writer owns each on-disk snapshot. Reads see edits immediately.
+    private val favorites = jsonSnapshot<List<FavoriteItem>>("favorites.json", writes) { emptyList() }
+    private val subtitles = jsonSnapshot<SubtitleSettings>("subtitle_settings.json", writes) {
+        SubtitleSettings.getDefaultSettings(it)
     }
-    
-    fun removeFavorite(context: Context, id: Int, type: String) {
-        try {
-            val favorites = loadAllFavorites(context).toMutableList()
-            
-            // Remove the favorite with matching id and type
-            favorites.removeAll { it.id == id && it.type == type }
-            
-            // Save updated favorites list
-            val jsonString = Json.encodeToString(favorites)
-            val file = File(context.filesDir, "favorites.json")
-            file.writeText(jsonString)
-        } catch (e: Exception) {
-            Log.e(TAG, "Error removing favorite")
-        }
+    private val player = jsonSnapshot<VideoPlayerSettings>("video_player_settings.json", writes) { VideoPlayerSettings.DEFAULT }
+    private val font = jsonSnapshot<FontSettings>("font_settings.json", writes) { FontSettings.DEFAULT }
+    private val groupsFile = jsonSnapshot<List<FavoriteGroup>>("favorite_groups.json", writes) {
+        listOf(FavoriteGroup("default", it.getString(com.filmex.app.R.string.ui_favorites), isDefault = true))
     }
-    
-    fun clearAllFavorites(context: Context) {
-        try {
-            val file = File(context.filesDir, "favorites.json")
-            if (file.exists()) {
-                file.delete()
-            }
-        } catch (e: Exception) {
-            Log.e(TAG, "Error clearing all favorites")
-        }
+
+    private fun List<FavoriteGroup>.detached() = map {
+        FavoriteGroup(it.id, it.name, it.isDefault, it.movieIds.toMutableList(), it.seriesIds.toMutableList())
     }
-    
-    fun isFavorite(context: Context, id: Int, type: String): Boolean {
-        return try {
-            val favorites = loadAllFavorites(context)
-            favorites.any { it.id == id && it.type == type }
-        } catch (e: Exception) {
-            Log.e(TAG, "Error checking if favorite exists")
-            false
-        }
+
+    fun saveFavorite(context: Context, favorite: FavoriteItem) = favorites.update(context) { entries ->
+        listOf(favorite) + entries.filterNot { it.id == favorite.id && it.type == favorite.type }
     }
-    
-    fun loadAllFavorites(context: Context): List<FavoriteItem> {
-        return try {
-            val file = File(context.filesDir, "favorites.json")
-            if (file.exists()) {
-                val jsonString = file.readText()
-                Json.decodeFromString<List<FavoriteItem>>(jsonString)
-            } else {
-                emptyList()
-            }
-        } catch (e: Exception) {
-            Log.e(TAG, "Error loading all favorites")
-            emptyList()
-        }
+
+    fun removeFavorite(context: Context, id: Int, type: String) = favorites.update(context) { entries ->
+        entries.filterNot { it.id == id && it.type == type }
     }
-    
-    // Function to save favorite to movie or series database when navigating to it
+
+    fun clearAllFavorites(context: Context) = favorites.update(context) { emptyList() }
+
+    fun isFavorite(context: Context, id: Int, type: String) =
+        loadAllFavorites(context).any { it.id == id && it.type == type }
+
+    fun loadAllFavorites(context: Context) = favorites.read(context)
+
     fun saveFavoriteToDatabase(context: Context, favorite: FavoriteItem) {
         try {
             when (favorite.type) {
@@ -244,108 +201,39 @@ object StorageUtils {
     }
     
     // Group functions
-    fun saveFavoriteGroup(context: Context, group: FavoriteGroup) {
-        try {
-            val groups = loadAllFavoriteGroups(context).toMutableList()
-            
-            // Remove existing group with same id if it exists
-            groups.removeAll { it.id == group.id }
-            
-            // Add the new group
-            groups.add(group)
-            
-            // Save all groups to a single file
-            val jsonString = Json.encodeToString(groups)
-            val file = File(context.filesDir, "favorite_groups.json")
-            file.writeText(jsonString)
-        } catch (e: Exception) {
-            Log.e(TAG, "Error saving favorite group")
-        }
+    fun saveFavoriteGroup(context: Context, group: FavoriteGroup) = groupsFile.update(context) { groups ->
+        (groups.filterNot { it.id == group.id } + group).detached()
     }
-    
-    fun removeFavoriteGroup(context: Context, groupId: String) {
-        try {
-            val groups = loadAllFavoriteGroups(context).toMutableList()
-            
-            // Remove the group with matching id (but don't allow removing default group)
-            groups.removeAll { it.id == groupId && !it.isDefault }
-            
-            // Save updated groups list
-            val jsonString = Json.encodeToString(groups)
-            val file = File(context.filesDir, "favorite_groups.json")
-            file.writeText(jsonString)
-        } catch (e: Exception) {
-            Log.e(TAG, "Error removing favorite group")
-        }
+
+    fun removeFavoriteGroup(context: Context, groupId: String) = groupsFile.update(context) { groups ->
+        groups.filterNot { it.id == groupId && !it.isDefault }
     }
-    
-    fun loadAllFavoriteGroups(context: Context): List<FavoriteGroup> {
-        return try {
-            val file = File(context.filesDir, "favorite_groups.json")
-            if (file.exists()) {
-                val jsonString = file.readText()
-                Json.decodeFromString<List<FavoriteGroup>>(jsonString)
-            } else {
-                // Return a default group if no groups exist
-                listOf(FavoriteGroup(id = "default", name = context.getString(com.filmex.app.R.string.ui_favorites), isDefault = true))
-            }
-        } catch (e: Exception) {
-            Log.e(TAG, "Error loading all favorite groups")
-            // Return a default group if there's an error
-            listOf(FavoriteGroup(id = "default", name = context.getString(com.filmex.app.R.string.ui_favorites), isDefault = true))
-        }
-    }
-    
+
+    fun loadAllFavoriteGroups(context: Context) = groupsFile.read(context).detached()
+
     fun getDefaultGroup(context: Context): FavoriteGroup {
         val groups = loadAllFavoriteGroups(context)
         return groups.find { it.isDefault } ?: FavoriteGroup(id = "default", name = context.getString(com.filmex.app.R.string.ui_favorites), isDefault = true)
     }
     
-    fun addFavoriteToGroup(context: Context, groupId: String, favoriteId: Int, type: String) {
-        try {
-            val groups = loadAllFavoriteGroups(context).toMutableList()
-            val group = groups.find { it.id == groupId }
-            
-            if (group != null) {
-                // Add to the specified group (allowing multiple groups)
-                if (type == "movie") {
-                    group.addMovie(favoriteId)
-                } else if (type == "series") {
-                    group.addSeries(favoriteId)
+    fun addFavoriteToGroup(context: Context, groupId: String, favoriteId: Int, type: String) =
+        groupsFile.update(context) { groups ->
+            groups.detached().also { copy ->
+                copy.find { it.id == groupId }?.let {
+                    if (type == "movie") it.addMovie(favoriteId) else if (type == "series") it.addSeries(favoriteId)
                 }
-                
-                // Save updated groups
-                val jsonString = Json.encodeToString(groups)
-                val file = File(context.filesDir, "favorite_groups.json")
-                file.writeText(jsonString)
             }
-        } catch (e: Exception) {
-            Log.e(TAG, "Error adding favorite to group")
         }
-    }
-    
-    fun removeFavoriteFromGroup(context: Context, groupId: String, favoriteId: Int, type: String) {
-        try {
-            val groups = loadAllFavoriteGroups(context).toMutableList()
-            val group = groups.find { it.id == groupId }
-            
-            if (group != null) {
-                if (type == "movie") {
-                    group.removeMovie(favoriteId)
-                } else if (type == "series") {
-                    group.removeSeries(favoriteId)
+
+    fun removeFavoriteFromGroup(context: Context, groupId: String, favoriteId: Int, type: String) =
+        groupsFile.update(context) { groups ->
+            groups.detached().also { copy ->
+                copy.find { it.id == groupId }?.let {
+                    if (type == "movie") it.removeMovie(favoriteId) else if (type == "series") it.removeSeries(favoriteId)
                 }
-                
-                // Save updated groups
-                val jsonString = Json.encodeToString(groups)
-                val file = File(context.filesDir, "favorite_groups.json")
-                file.writeText(jsonString)
             }
-        } catch (e: Exception) {
-            Log.e(TAG, "Error removing favorite from group")
         }
-    }
-    
+
     // New function to get all groups for a specific favorite
     fun getGroupsForFavorite(context: Context, favoriteId: Int, type: String): List<FavoriteGroup> {
         return try {
@@ -416,84 +304,13 @@ object StorageUtils {
         }
     }
     
-    // Subtitle settings functions
-    fun saveSubtitleSettings(context: Context, settings: SubtitleSettings) {
-        try {
-            val jsonString = Json.encodeToString(settings)
-            val file = File(context.filesDir, "subtitle_settings.json")
-            file.writeText(jsonString)
-        } catch (e: Exception) {
-            Log.e(TAG, "Error saving subtitle settings to file")
-        }
-    }
-    
-    fun loadSubtitleSettings(context: Context): SubtitleSettings {
-        return try {
-            val file = File(context.filesDir, "subtitle_settings.json")
-            if (file.exists()) {
-                val jsonString = file.readText()
-                Json.decodeFromString<SubtitleSettings>(jsonString)
-            } else {
-                SubtitleSettings.getDefaultSettings(context)
-            }
-        } catch (e: Exception) {
-            Log.e(TAG, "Error loading subtitle settings from file")
-            SubtitleSettings.getDefaultSettings(context)
-        }
-    }
-    
-    // Video player settings functions
-    fun saveVideoPlayerSettings(context: Context, settings: VideoPlayerSettings) {
-        try {
-            val jsonString = Json.encodeToString(settings)
-            val file = File(context.filesDir, "video_player_settings.json")
-            file.writeText(jsonString)
-        } catch (e: Exception) {
-            Log.e(TAG, "Error saving video player settings to file")
-        }
-    }
-    
-    fun loadVideoPlayerSettings(context: Context): VideoPlayerSettings {
-        return try {
-            val file = File(context.filesDir, "video_player_settings.json")
-            if (file.exists()) {
-                val jsonString = file.readText()
-                Json.decodeFromString<VideoPlayerSettings>(jsonString)
-            } else {
-                VideoPlayerSettings.DEFAULT
-            }
-        } catch (e: Exception) {
-            Log.e(TAG, "Error loading video player settings from file")
-            VideoPlayerSettings.DEFAULT
-        }
-    }
-    
-    // Font settings functions
-    fun saveFontSettings(context: Context, settings: FontSettings) {
-        try {
-            val jsonString = Json.encodeToString(settings)
-            val file = File(context.filesDir, "font_settings.json")
-            file.writeText(jsonString)
-        } catch (e: Exception) {
-            Log.e(TAG, "Error saving font settings to file")
-        }
-    }
-    
-    fun loadFontSettings(context: Context): FontSettings {
-        return try {
-            val file = File(context.filesDir, "font_settings.json")
-            if (file.exists()) {
-                val jsonString = file.readText()
-                Json.decodeFromString<FontSettings>(jsonString)
-            } else {
-                FontSettings.DEFAULT
-            }
-        } catch (e: Exception) {
-            Log.e(TAG, "Error loading font settings from file")
-            FontSettings.DEFAULT
-        }
-    }
-    
+    fun saveSubtitleSettings(context: Context, settings: SubtitleSettings) = subtitles.update(context) { settings }
+    fun loadSubtitleSettings(context: Context) = subtitles.read(context)
+    fun saveVideoPlayerSettings(context: Context, settings: VideoPlayerSettings) = player.update(context) { settings }
+    fun loadVideoPlayerSettings(context: Context) = player.read(context)
+    fun saveFontSettings(context: Context, settings: FontSettings) = font.update(context) { settings }
+    fun loadFontSettings(context: Context) = font.read(context)
+
     // Welcome screen state functions
     fun saveWelcomeCompleted(context: Context) {
         try {

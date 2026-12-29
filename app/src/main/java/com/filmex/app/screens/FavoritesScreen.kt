@@ -105,8 +105,11 @@ fun FavoritesScreen(navController: NavController) {
     
     // Load favorites and groups when screen is displayed
     LaunchedEffect(Unit) {
-        favorites = StorageUtils.loadAllFavorites(context)
-        groups = StorageUtils.loadAllFavoriteGroups(context)
+        val initial = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            StorageUtils.loadAllFavorites(context) to StorageUtils.loadAllFavoriteGroups(context)
+        }
+        favorites = initial.first
+        groups = initial.second
         selectedGroup = groups.firstOrNull { it.isDefault } ?: groups.firstOrNull()
     }
     
