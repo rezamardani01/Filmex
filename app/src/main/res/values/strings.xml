@@ -339,4 +339,12 @@
     <string name="fx_release">وضعیت انتشار</string>
     <string name="fx_yes">دارد</string>
     <string name="fx_no">ندارد</string>
+    <string name="fx_insecure">پیوند این کیفیت رمزگذاری نشده است. در صورت اعتماد به شبکه و منبع، دانلود را شروع کنید.</string>
+    <string name="fx_external">برنامه‌های دیگر</string>
+    <string name="fx_direct">دریافت فایل</string>
+    <string name="fx_players">پخش با برنامهٔ دیگر</string>
+    <string name="fx_unavailable">این نشانی فایل ویدئویی قابل ذخیره ارائه نمی‌کند. کیفیت دیگری را امتحان کنید.</string>
+    <string name="fx_protected">این منبع فهرست پخش یا محتوای حفاظت‌شده است. برای ذخیره، کیفیت فایل مستقیم را انتخاب کنید.</string>
+    <string name="fx_unknown_size">حجم فایل از طرف سرور اعلام نشده است.</string>
+    <string name="fx_queued">دانلود در صف قرار گرفت</string>
 </resources>

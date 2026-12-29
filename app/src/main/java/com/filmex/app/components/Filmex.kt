@@ -103,7 +103,7 @@ fun FilmexFilterChip(label: String, selected: Boolean, onClick: () -> Unit) {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun FilmexBottomSheet(title: String, dismiss: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
-    ModalBottomSheet(onDismissRequest = dismiss, shape = androidx.compose.foundation.shape.RoundedCornerShape(topStart = 22.dp, topEnd = 22.dp), containerColor = MaterialTheme.colorScheme.surface) {
+    ModalBottomSheet(sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), onDismissRequest = dismiss, shape = androidx.compose.foundation.shape.RoundedCornerShape(topStart = 22.dp, topEnd = 22.dp), containerColor = MaterialTheme.colorScheme.surface) {
         FilmexSectionHeader(title)
         Column(Modifier.fillMaxWidth().padding(horizontal = Cinema.gutter).navigationBarsPadding(), content = content)
     }

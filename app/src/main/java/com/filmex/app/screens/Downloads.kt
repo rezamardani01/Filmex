@@ -42,6 +42,9 @@ fun Downloads() {
                         p.contains("$id.state") -> when (p.getString("$id.state", "")) {
                             "pause" -> R.string.dl_pause
                             "space" -> R.string.dl_space
+                            "manifest" -> R.string.fx_protected
+                            "unsupported" -> R.string.fx_unavailable
+                            "size" -> R.string.fx_unknown_size
                             else -> R.string.dl_fail
                         }
                         work?.state == androidx.work.WorkInfo.State.RUNNING && work.progress.getLong("rate", 0L) > 0 -> R.string.fx_running
@@ -73,7 +76,7 @@ fun Downloads() {
             }
         }
         listOf(R.string.fx_running, R.string.dl_wait, R.string.dl_pause, R.string.dl_done, R.string.dl_fail).forEach { group ->
-            val batch = rows.filter { it.state == group || (group == R.string.dl_fail && it.state == R.string.dl_space) }
+            val batch = rows.filter { it.state == group || (group == R.string.dl_fail && it.state in listOf(R.string.dl_space, R.string.fx_protected, R.string.fx_unavailable, R.string.fx_unknown_size)) }
             if (batch.isNotEmpty()) item("section-$group") {
                 Text(stringResource(group), style = MaterialTheme.typography.titleLarge)
             }
@@ -99,7 +102,7 @@ fun Downloads() {
                     fun size(bytes: Long) = Formatter.formatShortFileSize(c, bytes)
                     Text(if (row.rate > 0 && row.state == R.string.fx_running) stringResource(R.string.dl_rate, size(row.bytes), size(row.total),
                         size(row.rate), ((row.total - row.bytes) / row.rate).toString())
-                        else if (row.total > 0) size(row.bytes) + " / " + size(row.total) else stringResource(row.state),
+                        else if (group == R.string.dl_fail) stringResource(row.state) else if (row.total > 0) size(row.bytes) + " / " + size(row.total) else stringResource(row.state),
                         style = MaterialTheme.typography.bodySmall)
                     Row {
                         TextButton(onClick = {

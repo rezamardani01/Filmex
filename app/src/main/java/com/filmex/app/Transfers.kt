@@ -10,6 +10,7 @@ import kotlinx.coroutines.*
 import kotlinx.coroutines.sync.*
 import okhttp3.OkHttpClient
 import okhttp3.Request
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import java.io.File
 import java.util.UUID
 
@@ -21,10 +22,8 @@ internal object Transfers {
     fun file(c: Context, key: String) = File(folder(c), key)
     fun prefs(c: Context) = c.getSharedPreferences("offline_index", 0)
     fun supported(url: String): Boolean {
-        val uri = Uri.parse(url)
-        return uri.scheme == "https" && !uri.host.isNullOrBlank() && uri.userInfo == null &&
-            uri.path?.substringAfterLast('/')?.substringAfterLast('.', "")?.lowercase() in
-                listOf("mp4", "mkv", "webm", "m4v", "mov", "", "php")
+        val uri = url.toHttpUrlOrNull() ?: return false
+        return uri.username.isEmpty() && uri.password.isEmpty()
     }
     fun add(c: Context, url: String, title: String, quality: String, poster: String): Boolean {
         if (!supported(url)) return false
@@ -96,11 +95,14 @@ class FilmWorker(private val c: Context, params: WorkerParameters) : CoroutineWo
                 Transfers.client.newCall(request.build()).execute().use { response ->
                     if (response.code == 416) part.delete()
                     val body = checkNotNull(response.body)
-                    val mime = response.header("Content-Type").orEmpty().substringBefore(';')
+                    val mime = response.header("Content-Type").orEmpty().substringBefore(';').trim().lowercase()
+                    if (mime.contains("mpegurl") || mime.contains("dash+xml")) reason = R.string.fx_protected
+                    else if (mime.contains("html") || mime.contains("json")) reason = R.string.fx_unavailable
                     check(mime in setOf("video/mp4", "video/quicktime", "video/webm", "video/x-matroska", "video/x-m4v", "application/octet-stream"))
                     val append = response.code == 206 && offset > 0
                     check(append || response.code == 200)
                     val size = body.contentLength()
+                    if (size <= 0) reason = R.string.fx_unknown_size
                     check(size > 0)
                     var done = if (append) offset else 0L
                     val total = size + done
@@ -152,7 +154,13 @@ class FilmWorker(private val c: Context, params: WorkerParameters) : CoroutineWo
                 ensureActive()
                 if (e is java.io.IOException && runAttemptCount < 3) Result.retry()
                 else {
-                    if (p.contains(key) && !p.contains("$key.state")) p.edit().putString("$key.state", if (reason == R.string.dl_space) "space" else "error").apply()
+                    if (p.contains(key) && !p.contains("$key.state")) p.edit().putString("$key.state", when (reason) {
+                        R.string.dl_space -> "space"
+                        R.string.fx_unknown_size -> "size"
+                        R.string.fx_protected -> "manifest"
+                        R.string.fx_unavailable -> "unsupported"
+                        else -> "error"
+                    }).apply()
                     Result.failure()
                 }
             }

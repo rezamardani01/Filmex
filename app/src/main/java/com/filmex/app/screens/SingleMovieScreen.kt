@@ -483,11 +483,9 @@ fun SourceOptionsDialog(
     onPlay: (Source) -> Unit
 ) {
     val context = LocalContext.current
-    var showDownloadOptions by remember { mutableStateOf(false) }
-    
-    if (showDownloadOptions) {
         DownloadOptionsDialog(
             title = label,
+            play = { onDismiss(); onPlay(source) },
             poster = poster,
             source = source,
             onDismiss = onDismiss,
@@ -498,79 +496,7 @@ fun SourceOptionsDialog(
             onOpenInMXPlayer = { DownloadUtils.openWithMXPlayer(context, source.url) },
             onOpenInKMPlayer = { DownloadUtils.openWithKMPlayer(context, source.url) }
         )
-    }
-    
-    if (!showDownloadOptions) AlertDialog(
-        onDismissRequest = onDismiss,
-        title = {
-            Text(
-                text = source.quality,
-                style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.Bold
-            )
-        },
-        text = {
-            Text(
-                text = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_choose_an_action_for_this_video_quality),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        },
-        confirmButton = {
-            Column(
-                modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                Button(
-                    onClick = { showDownloadOptions = true },
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(16.dp),
-                    elevation = androidx.compose.material3.ButtonDefaults.elevatedButtonElevation()
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Download,
-                        contentDescription = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_download),
-                        modifier = Modifier.size(20.dp)
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_download_options))
-                }
-                
-                Button(
-                    onClick = { onPlay(source) },
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(16.dp),
-                    colors = androidx.compose.material3.ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.primaryContainer,
-                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer
-                    ),
-                    elevation = androidx.compose.material3.ButtonDefaults.elevatedButtonElevation()
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.PlayArrow,
-                        contentDescription = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_play),
-                        modifier = Modifier.size(20.dp)
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_play_in_filmex))
-                }
-                
-                // Cancel button moved to the bottom of the dialog
-                TextButton(
-                    onClick = onDismiss,
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(16.dp)
-                ) {
-                    Text(androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_cancel))
-                }
-            }
-        },
-        containerColor = MaterialTheme.colorScheme.surface,
-        shape = RoundedCornerShape(20.dp),
-        tonalElevation = 6.dp
-    )
 }
-
 
 fun openUrl(context: Context, url: String) {
     DownloadUtils.openUrl(context, url)
