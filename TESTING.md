@@ -1,3 +1,10 @@
+# Release candidate · 1.0.0 (1)
+
+- [Signed build](https://github.com/rezamardani01/Filmex/actions/runs/52521409824) used f404531, Android 7.0 minimum, target API 36. Five APKs passed apksigner, alignment, package, native ABI, permission, debuggable and signer checks. Both universal names had identical bytes. The AAB passed jarsigner verification. Final release hashes must be generated again after tagging.
+- [Device suite](https://github.com/rezamardani01/Filmex/actions/runs/52486800332) completed before the dependency constraint change. [Release checks](https://github.com/rezamardani01/Filmex/actions/runs/52489668808) passed after the upgrade to Guava 33.7.2-android. OSV returned no matches for 140 runtime coordinates. This does not cover every library license, build tool or vulnerability.
+- [Earlier R8 soak](https://github.com/rezamardani01/Filmex/actions/runs/52485528817) on d288beb completed 113 cycles in 1813 seconds. Three cold starts took 610, 429 and 459 ms. Median slow frames were 43.8% for scrolling and 60.7% across tabs. Different virtual machines and online content limit comparisons. This was an emulator-signed build, not the distribution certificate.
+- Hardware performance, battery use, Android TV remote input, real-device Play Protect verdict and developer registration remain unverified.
+
 # تغییرات نامزد انتشار
 
 [اجرای 43ab8f6](https://github.com/rezamardani01/Filmex/actions/runs/52484183391) شش آزمون روی Android 14 را گذراند. آزمون ششم حرکت افقی و حالت قفل را روی سطح لمسی Compose بررسی می‌کند. این آزمون، امضا و نصب فایل عمومی را بررسی نمی‌کند.

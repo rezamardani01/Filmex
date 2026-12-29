@@ -2,7 +2,7 @@ name: Release checks
 on:
   workflow_dispatch:
   push:
-    branches: [development]
+    branches: [development, master]
     paths: ['app/**', '.github/workflows/release-check.yml', 'scripts/release*']
 permissions:
   contents: read

@@ -2,10 +2,11 @@ name: Offline transfer on Android Emulator
 on:
   workflow_dispatch:
   push:
-    branches: [development]
+    branches: [development, master]
     paths:
       - .github/workflows/offline-test.yml
       - app/src/androidTest/**
+      - app/build.gradle.kts
       - app/src/main/java/com/filmex/app/Transfers.kt
       - app/src/main/java/com/filmex/app/VideoPlayerActivity.kt
       - app/src/main/java/com/filmex/app/screens/Downloads.kt
