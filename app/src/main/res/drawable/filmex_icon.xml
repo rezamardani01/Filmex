@@ -1,2 +1,2 @@
 <bitmap xmlns:android="http://schemas.android.com/apk/res/android"
-    android:src="@drawable/filmex_tile" android:gravity="fill" android:filter="true" />
+    android:src="@drawable/filmex_symbol" android:gravity="fill" android:filter="true" />

@@ -34,7 +34,7 @@ fun SplashScreen(onTimeout: () -> Unit) {
         val compact = maxHeight < 420.dp
         val edge = if (compact) 62.dp else 98.dp
         Box(Modifier.align(Alignment.Center)) { androidx.compose.foundation.Image(
-            androidx.compose.ui.res.painterResource(R.drawable.filmex_tile), null, Modifier.size(edge).graphicsLayer { scaleX = .85f + intro.value * .15f; scaleY = scaleX }) }
+            androidx.compose.ui.res.painterResource(R.drawable.filmex_symbol), null, Modifier.size(edge).graphicsLayer { scaleX = .85f + intro.value * .15f; scaleY = scaleX }) }
         Column(Modifier.fillMaxWidth().padding(top = maxHeight / 2 + edge / 2 + 12.dp),
             horizontalAlignment = Alignment.CenterHorizontally) {
             Text(stringResource(R.string.wordmark), color = Color.White,
