@@ -21,3 +21,8 @@ keystore.properties
 *.jks
 *.p12
 *.pfx
+*.dpapi
+*.pem
+*.key
+*.jks.b64
+.env

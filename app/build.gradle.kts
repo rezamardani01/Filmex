@@ -1,6 +1,3 @@
-import java.io.FileInputStream
-import java.util.Properties
-
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
@@ -14,8 +11,8 @@ android {
 
     defaultConfig {
         applicationId = "com.filmex.app"
-        // Supported Android versions: Android 8.0 (API 24) and higher
-        // Android 7.0 (API 23) and earlier are not supported
+        // Supported Android versions: Android 7.0 (API 24) and higher
+        // Android 6.0 (API 23) and earlier are not supported
         minSdk = 24
         targetSdk = 36
         versionCode = 1
@@ -32,36 +29,15 @@ android {
         buildConfig = true // Add this line to enable BuildConfig generation
     }
 
-    signingConfigs {
-        create("release") {
-            val keystorePropertiesFile = rootProject.file("key.properties")
-            val keystoreProperties = Properties()
-            if (keystorePropertiesFile.exists()) {
-                keystoreProperties.load(FileInputStream(keystorePropertiesFile))
-            }
-            
-            keyAlias = keystoreProperties.getProperty("keyAlias") ?: ""
-            keyPassword = keystoreProperties.getProperty("keyPassword") ?: ""
-            storeFile = file(keystoreProperties.getProperty("storeFile") ?: "keystore.jks")
-            storePassword = keystoreProperties.getProperty("storePassword") ?: ""
-        }
-    }
-
     buildTypes {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
-            // Move keystoreProperties declaration to correct scope
-            val keystorePropertiesFile = rootProject.file("key.properties")
-            val keystoreProperties = Properties()
-            if (keystorePropertiesFile.exists()) {
-                keystoreProperties.load(FileInputStream(keystorePropertiesFile))
-            }
-            val storeFilePath = keystoreProperties.getProperty("storeFile") ?: "keystore/debug.keystore"
-            signingConfig = if (file(storeFilePath).exists()) {
-                signingConfigs.getByName("release")
-            } else {
-                signingConfigs.getByName("debug")
+            isDebuggable = false
+            // Official outputs stay unsigned until the isolated signing step.
+            if (providers.gradleProperty("filmexEmulatorOnly").isPresent) {
+                require(System.getenv("GITHUB_REF_TYPE") != "tag")
+                signingConfig = signingConfigs.getByName("debug")
             }
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),

@@ -1,0 +1,37 @@
+name: Release checks
+on:
+  workflow_dispatch:
+  push:
+    branches: [development]
+    paths: ['app/**', '.github/workflows/release-check.yml', 'scripts/release*']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools platforms;android-36 build-tools;36.0.0'
+      - run: |
+          chmod +x gradlew
+          ./gradlew :app:assembleRelease :app:bundleRelease :app:lintRelease --continue --console=plain
+      - if: always()
+        run: |
+          find app/build/outputs -name '*.apk' -o -name '*.aab'
+          for apk in app/build/outputs/apk/release/*.apk; do
+            "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$apk" | grep -E '^(package:|native-code:|uses-permission:|application-debuggable)'
+          done
+          head -60 app/build/reports/lint-results-release.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: release-lint
+          path: app/build/reports/lint-results-release.*

@@ -44,7 +44,7 @@ jobs:
           sleep 5
           kill -0 "$pid" || { tail -30 "$RUNNER_TEMP/emulator.log"; exit 1; }
           chmod +x gradlew
-          ./gradlew :app:assembleRelease -PfilmexUniversalDebug --console=plain
+          ./gradlew :app:assembleRelease -PfilmexUniversalDebug -PfilmexEmulatorOnly --console=plain
           timeout 240 bash -c 'until adb shell getprop sys.boot_completed 2>/dev/null | grep -q 1; do sleep 3; done' || { tail -30 "$RUNNER_TEMP/emulator.log"; exit 1; }
           adb shell wm size 1080x1920
           adb shell wm density 400
