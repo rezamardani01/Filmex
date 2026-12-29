@@ -1,5 +1,16 @@
 package com.filmex.app.screens
 import androidx.compose.material.icons.filled.*
+import androidx.compose.foundation.border
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.material3.Surface
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringArrayResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.foundation.layout.*
 
 import android.content.Intent
@@ -81,7 +92,6 @@ import com.filmex.app.ui.theme.ThemeMode
 import com.filmex.app.ui.theme.ThemeSettings
 import com.filmex.app.ui.theme.ThemeManager
 import com.filmex.app.ui.theme.colorOptions
-import com.filmex.app.ui.theme.defaultPrimaryColor
 import com.filmex.app.utils.StorageUtils
 import androidx.compose.foundation.layout.Arrangement.SpaceBetween
 import androidx.compose.foundation.layout.RowScope
@@ -120,13 +130,8 @@ fun SettingsScreen(
     var isCheckingUpdate by remember { mutableStateOf(false) }
     var watchedEpisodesCacheSize by remember { mutableStateOf(0L) }
 
-    // Focus requesters for handling TV remote navigation
-    val focusRequester = remember { FocusRequester() }
-    val themeCardFocusRequester = remember { FocusRequester() }
+
     val videoCardFocusRequester = remember { FocusRequester() }
-    val aboutCardFocusRequester = remember { FocusRequester() }
-    val updateCardFocusRequester = remember { FocusRequester() }
-    val resetCardFocusRequester = remember { FocusRequester() }
 
 
     // Load watched episodes cache size when screen is shown
@@ -274,8 +279,13 @@ fun SettingsScreen(
                 androidx.compose.material3.HorizontalDivider(color = MaterialTheme.colorScheme.onSurface.copy(.12f))
             }
             item {
-                TextButton(onClick = { checkForUpdates() }) { Text(stringResource(R.string.ui_check_for_updates)) }
-                TextButton(onClick = { showResetDialog = true }) { Text(stringResource(R.string.ui_reset_to_defaults)) }
+                Row(Modifier.fillMaxWidth().padding(vertical = 16.dp).height(IntrinsicSize.Min),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    SettingsAction(Icons.Default.SystemUpdate, R.string.ui_check_for_updates, isCheckingUpdate) {
+                        checkForUpdates()
+                    }
+                    SettingsAction(Icons.Default.Restore, R.string.ui_reset_to_defaults) { showResetDialog = true }
+                }
             }
         } else {
             item {
@@ -285,254 +295,50 @@ fun SettingsScreen(
                 Text(stringResource(sections[page - 1].second), style = MaterialTheme.typography.headlineSmall)
             }
             if (page == 1) {
-        item {
-            var isExpanded by androidx.compose.runtime.saveable.rememberSaveable(page) { mutableStateOf(true) }
-            val focusRequester = remember { FocusRequester() }
-
-            AnimatedVisibility(
-                visible = true,
-                enter = fadeIn(animationSpec = tween(200)) + slideInVertically(animationSpec = tween(200)),
-                exit = fadeOut(animationSpec = tween(200)) + slideOutVertically(animationSpec = tween(200))
-            ) {
-                Card(
-                    shape = RoundedCornerShape(18.dp),
-                    modifier = Modifier
-                        .heightIn(min = 60.dp)
-                        .fillMaxWidth()
-                        .clickable { isExpanded = !isExpanded }
-                        .focusable()
-                        .focusRequester(themeCardFocusRequester)
-
-                        .onKeyEvent { keyEvent ->
-                            when (keyEvent.key) {
-                                Key.Enter, Key.Spacebar -> {
-                                    isExpanded = !isExpanded
-                                    true // Handled
-                                }
-                                else -> false // Let default handling occur
+                item {
+                    DisplayPanel(R.string.ui_theme_mode, Icons.Default.Brightness6) {
+                        listOf(ThemeMode.LIGHT to R.string.ui_light, ThemeMode.DARK to R.string.ui_dark,
+                            ThemeMode.SYSTEM to R.string.ui_system_default).forEach { (mode, label) ->
+                            DisplayChoice(label, themeSettings.themeMode == mode) {
+                                updateThemeSettings(themeSettings.copy(themeMode = mode))
                             }
-                        },
-                    elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
-                ) {
-                    Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp)) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .heightIn(min = 40.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.FormatColorFill,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.size(20.dp)
-                            )
-                            Text(
-                                text = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_theme_settings),
-                                style = MaterialTheme.typography.titleMedium,
-                                modifier = Modifier
-                                    .padding(start = 8.dp)
-                                    .weight(1f)
-                            )
-                            Icon(
-                                imageVector = if (isExpanded) Icons.Default.ArrowDropUp else Icons.Default.ArrowDropDown,
-                                contentDescription = if (isExpanded) androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_collapse) else androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_expand),
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
                         }
-
-                        AnimatedVisibility(visible = isExpanded) {
-                            Column(modifier = Modifier.fillMaxWidth()) {
-                                // Theme Mode Section
-                                Text(
-                                    text = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_theme_mode),
-                                    style = MaterialTheme.typography.titleMedium,
-                                    modifier = Modifier.padding(bottom = 8.dp)
-                                )
-
-                                ThemeModeOption(
-                                    mode = ThemeMode.LIGHT,
-                                    label = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_light),
-                                    isSelected = themeSettings.themeMode == ThemeMode.LIGHT,
-                                    onSelect = { mode ->
-                                        val newSettings = themeSettings.copy(themeMode = mode)
-                                        updateThemeSettings(newSettings)
-                                    }
-                                )
-
-                                ThemeModeOption(
-                                    mode = ThemeMode.DARK,
-                                    label = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_dark),
-                                    isSelected = themeSettings.themeMode == ThemeMode.DARK,
-                                    onSelect = { mode ->
-                                        val newSettings = themeSettings.copy(themeMode = mode)
-                                        updateThemeSettings(newSettings)
-                                    }
-                                )
-
-                                ThemeModeOption(
-                                    mode = ThemeMode.SYSTEM,
-                                    label = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_system_default),
-                                    isSelected = themeSettings.themeMode == ThemeMode.SYSTEM,
-                                    onSelect = { mode ->
-                                        val newSettings = themeSettings.copy(themeMode = mode)
-                                        updateThemeSettings(newSettings)
-                                    }
-                                )
-
-                                Spacer(modifier = Modifier.height(6.dp))
-
-                                // Primary Color Section
-                                Text(
-                                    text = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_primary_color),
-                                    style = MaterialTheme.typography.titleMedium,
-                                    modifier = Modifier.padding(bottom = 12.dp)
-                                )
-
-                                // Display color options in rows of 4
-                                for (rowColors in colorOptions.chunked(4)) {
-                                    Row(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .padding(vertical = 4.dp),
-                                        horizontalArrangement = Arrangement.SpaceBetween
-                                    ) {
-                                        rowColors.forEach { color ->
-                                            Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.Center) {
-                                                ColorOption(
-                                                    color = color,
-                                                    isSelected = themeSettings.primaryColor == color,
-                                                    onSelect = { selectedColor ->
-                                                        val newSettings = themeSettings.copy(primaryColor = selectedColor)
-                                                        updateThemeSettings(newSettings)
-                                                    }
-                                                )
-                                            }
-                                        }
-                                        // Fill remaining spaces if less than 4 items
-                                        repeat(4 - rowColors.size) {
-                                            Spacer(modifier = Modifier.weight(1f))
-                                        }
-                                    }
-                                }
-
-                                // Add default color option
-                                Row(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(vertical = 4.dp),
-                                    horizontalArrangement = Arrangement.Start
-                                ) {
-                                    val defaultColor = defaultPrimaryColor
-                                    Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.Center) {
-                                        ColorOption(
-                                            color = defaultColor,
-                                            isSelected = themeSettings.primaryColor == defaultColor,
-                                            onSelect = { selectedColor ->
-                                                val newSettings = themeSettings.copy(primaryColor = selectedColor)
-                                                updateThemeSettings(newSettings)
-                                            },
-                                            label = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_default)
-                                        )
+                    }
+                }
+                item {
+                    DisplayPanel(R.string.ui_primary_color, Icons.Default.Palette) {
+                        val names = stringArrayResource(R.array.accent_names)
+                        colorOptions.chunked(4).forEachIndexed { index, colors ->
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+                                colors.forEachIndexed { i, color ->
+                                    val selected = themeSettings.primaryColor == color
+                                    val label = names[index * 4 + i]
+                                    Box(Modifier.size(50.dp).clip(CircleShape)
+                                        .selectable(selected, role = Role.RadioButton) {
+                                            updateThemeSettings(themeSettings.copy(primaryColor = color))
+                                        }.semantics { contentDescription = label }
+                                        .padding(4.dp).border(if (selected) 2.dp else 0.dp,
+                                            if (selected) MaterialTheme.colorScheme.onSurface else Color.Transparent, CircleShape)
+                                        .padding(4.dp).background(color, CircleShape),
+                                        contentAlignment = Alignment.Center) {
+                                        if (selected) Icon(Icons.Default.Check, null, Modifier.size(20.dp),
+                                            tint = if (color.luminance() > .45f) Color.Black else Color.White)
                                     }
                                 }
                             }
                         }
                     }
                 }
-            }
-        }
-
-        item {
-            var isExpanded by androidx.compose.runtime.saveable.rememberSaveable(page) { mutableStateOf(true) }
-            val focusRequester = remember { FocusRequester() }
-
-            AnimatedVisibility(
-                visible = true,
-                enter = fadeIn(animationSpec = tween(200)) + slideInVertically(animationSpec = tween(200)),
-                exit = fadeOut(animationSpec = tween(200)) + slideOutVertically(animationSpec = tween(200))
-            ) {
-                Card(
-                    shape = RoundedCornerShape(18.dp),
-                    modifier = Modifier
-                        .heightIn(min = 60.dp)
-                        .fillMaxWidth()
-                        .clickable { isExpanded = !isExpanded }
-                        .focusable()
-                        .focusRequester(remember { FocusRequester() })
-                        .onKeyEvent { keyEvent ->
-                            when (keyEvent.key) {
-                                Key.Enter, Key.Spacebar -> {
-                                    isExpanded = !isExpanded
-                                    true // Handled
+                item {
+                    DisplayPanel(R.string.ui_font_settings, Icons.Default.TextFields) {
+                        listOf(FontType.DEFAULT to R.string.ui_system_default, FontType.VAZIRMATN to R.string.ui_vazirmatn)
+                            .forEach { (font, label) ->
+                                DisplayChoice(label, fontSettings.fontType == font) {
+                                    updateFontSettings(fontSettings.copy(fontType = font))
                                 }
-                                else -> false // Let default handling occur
                             }
-                        },
-                    elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
-                ) {
-                    Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp)) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .heightIn(min = 40.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.TextFields,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.size(20.dp)
-                            )
-                            Text(
-                                text = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_font_settings),
-                                style = MaterialTheme.typography.titleMedium,
-                                modifier = Modifier
-                                    .padding(start = 8.dp)
-                                    .weight(1f)
-                            )
-                            Icon(
-                                imageVector = if (isExpanded) Icons.Default.ArrowDropUp else Icons.Default.ArrowDropDown,
-                                contentDescription = if (isExpanded) androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_collapse) else androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_expand),
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-
-                        AnimatedVisibility(visible = isExpanded) {
-                            Column(modifier = Modifier.fillMaxWidth()) {
-                                Text(
-                                    text = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_select_font),
-                                    style = MaterialTheme.typography.titleMedium,
-                                    modifier = Modifier.padding(bottom = 12.dp)
-                                )
-
-                                FontOption(
-                                    fontType = FontType.DEFAULT,
-                                    label = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_system_default),
-                                    isSelected = fontSettings.fontType == FontType.DEFAULT,
-                                    onSelect = { fontType ->
-                                        val newSettings = fontSettings.copy(fontType = fontType)
-                                        updateFontSettings(newSettings)
-                                    }
-                                )
-
-                                FontOption(
-                                    fontType = FontType.VAZIRMATN,
-                                    label = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_vazirmatn),
-                                    isSelected = fontSettings.fontType == FontType.VAZIRMATN,
-                                    onSelect = { fontType ->
-                                        val newSettings = fontSettings.copy(fontType = fontType)
-                                        updateFontSettings(newSettings)
-                                    }
-                                )
-                            }
-                        }
                     }
                 }
-            }
-        }
-
-
             }
             if (page == 2) {
         item {
@@ -868,103 +674,6 @@ fun SettingsScreen(
 }
 
 @Composable
-fun ThemeModeOption(
-    mode: ThemeMode,
-    label: String,
-    isSelected: Boolean,
-    onSelect: (ThemeMode) -> Unit
-) {
-    val focusRequester = remember { FocusRequester() }
-
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable { onSelect(mode) }
-            .focusable()
-            .focusRequester(focusRequester)
-            .onKeyEvent { keyEvent ->
-                when (keyEvent.key) {
-                    Key.Enter, Key.Spacebar -> {
-                        onSelect(mode)
-                        true // Handled
-                    }
-                    else -> false // Let default handling occur
-                }
-            }
-            .padding(vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        RadioButton(
-            selected = isSelected,
-            onClick = { onSelect(mode) }
-        )
-        Text(
-            text = label,
-            style = MaterialTheme.typography.bodyLarge,
-            modifier = Modifier.padding(start = 8.dp)
-        )
-    }
-}
-
-@Composable
-fun ColorOption(
-    color: Color,
-    isSelected: Boolean,
-    onSelect: (Color) -> Unit,
-    label: String? = null
-) {
-    val focusRequester = remember { FocusRequester() }
-
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Box(
-            modifier = Modifier
-                .size(48.dp)
-                .clip(CircleShape)
-                .background(color)
-                .clickable { onSelect(color) }
-                .focusable()
-                .focusRequester(focusRequester)
-                .onKeyEvent { keyEvent ->
-                    when (keyEvent.key) {
-                        Key.Enter, Key.Spacebar -> {
-                            onSelect(color)
-                            true // Handled
-                        }
-                        else -> false // Let default handling occur
-                    }
-                }
-                .then(
-                    if (isSelected) {
-                        Modifier.padding(4.dp)
-                    } else {
-                        Modifier
-                    }
-                ),
-            contentAlignment = Alignment.Center
-        ) {
-            if (isSelected) {
-                Icon(
-                    imageVector = Icons.Default.Check,
-                    contentDescription = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_selected),
-                    tint = if (color == Color.White || color == Color.Yellow) Color.Black else Color.White,
-                    modifier = Modifier.size(20.dp)
-                )
-            }
-        }
-
-        if (label != null) {
-            Text(
-                text = label,
-                style = MaterialTheme.typography.bodySmall,
-                modifier = Modifier.padding(top = 4.dp)
-            )
-        }
-    }
-}
-
-@Composable
 fun SubtitleColorSetting(
     title: String,
     currentColor: Color,
@@ -1120,40 +829,42 @@ fun ColorOptionButton(
 }
 
 @Composable
-fun FontOption(
-    fontType: FontType,
-    label: String,
-    isSelected: Boolean,
-    onSelect: (FontType) -> Unit
-) {
-    val focusRequester = remember { FocusRequester() }
+private fun RowScope.SettingsAction(icon: ImageVector, label: Int, busy: Boolean = false, action: () -> Unit) {
+    Surface(onClick = action, enabled = !busy, modifier = Modifier.weight(1f).fillMaxHeight(),
+        shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh) {
+        Column(Modifier.padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterVertically)) {
+            if (busy) androidx.compose.material3.CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.dp)
+            else Icon(icon, null, Modifier.size(24.dp), tint = MaterialTheme.colorScheme.primary)
+            Text(stringResource(label), textAlign = TextAlign.Center, style = MaterialTheme.typography.labelLarge)
+        }
+    }
+}
 
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable { onSelect(fontType) }
-            .focusable()
-            .focusRequester(focusRequester)
-            .onKeyEvent { keyEvent ->
-                when (keyEvent.key) {
-                    Key.Enter, Key.Spacebar -> {
-                        onSelect(fontType)
-                        true // Handled
-                    }
-                    else -> false // Let default handling occur
-                }
+@Composable
+private fun DisplayPanel(label: Int, icon: ImageVector, content: @Composable ColumnScope.() -> Unit) {
+    Surface(Modifier.fillMaxWidth().padding(top = 14.dp), shape = RoundedCornerShape(18.dp),
+        color = MaterialTheme.colorScheme.surfaceContainer) {
+        Column(Modifier.padding(14.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Icon(icon, null, Modifier.size(22.dp), tint = MaterialTheme.colorScheme.primary)
+                Text(stringResource(label), style = MaterialTheme.typography.titleMedium)
             }
-            .padding(vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        RadioButton(
-            selected = isSelected,
-            onClick = { onSelect(fontType) }
-        )
-        Text(
-            text = label,
-            style = MaterialTheme.typography.bodyLarge,
-            modifier = Modifier.padding(start = 8.dp)
-        )
+            androidx.compose.material3.HorizontalDivider(Modifier.padding(vertical = 10.dp),
+                color = MaterialTheme.colorScheme.outlineVariant)
+            Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(4.dp), content = content)
+        }
+    }
+}
+
+@Composable
+private fun DisplayChoice(label: Int, selected: Boolean, action: () -> Unit) {
+    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
+        .background(if (selected) MaterialTheme.colorScheme.primary.copy(alpha = .10f) else Color.Transparent)
+        .selectable(selected, role = Role.RadioButton, onClick = action)
+        .heightIn(min = 48.dp).padding(horizontal = 12.dp, vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically) {
+        Text(stringResource(label), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+        RadioButton(selected, onClick = null)
     }
 }
