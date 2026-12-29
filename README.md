@@ -1,4 +1,4 @@
-# فیلمکس | Filmex
+# فیلمِکس | Filmex
 
 **دنیای بدون مرز فیلم و سریال**
 
@@ -8,47 +8,59 @@
 
 ## گالری تصاویر برنامه
 
-این تصاویر از [اجرای فیلمکس روی شبیه‌ساز Android 14](https://github.com/rezamardani01/Filmex/actions/runs/52353380099) در نسخهٔ `ba348cb` گرفته شده‌اند. برای دیدن فایل اصلی هر تصویر روی آن بزنید. تصویر آغاز برنامه، خانه را در حال بارگذاری نشان می‌دهد.
+[اجرای واقعی Android 14 روی 8eb8255](https://github.com/rezamardani01/Filmex/actions/runs/52432936210) شامل گوشی، عرض کوچک و نمایشگر بزرگ است. با انتخاب هر عکس فایل اصلی را ببینید. [مقایسهٔ قبل و بعد](docs/COMPARE.md) و [گزارش عملکرد](PERFORMANCE.md) نیز در دسترس‌اند. پشتیبانی آفلاین HLS پس از این تصاویر اضافه شد.
 
-| بارگذاری اولیه | خانه | مجموعه‌ها |
+| ورود | خانه | بازگشت به خانه |
 |:---:|:---:|:---:|
-| [![بارگذاری اولیه](docs/screenshots/welcome.png)](docs/screenshots/welcome.png) | [![خانه](docs/screenshots/home.png)](docs/screenshots/home.png) | [![مجموعه‌ها](docs/screenshots/collections.png)](docs/screenshots/collections.png) |
+| [![ورود](docs/screenshots/welcome.png)](docs/screenshots/welcome.png) | [![خانه](docs/screenshots/home.png)](docs/screenshots/home.png) | [![بازگشت به خانه](docs/screenshots/returned-home.png)](docs/screenshots/returned-home.png) |
 
-| ژانرها | کشورها | نمایش مجموعه |
+| ژانرهای اصلی | سایر ژانرها | ردیف ژانرها |
 |:---:|:---:|:---:|
-| [![ژانرها](docs/screenshots/genres.png)](docs/screenshots/genres.png) | [![کشورها](docs/screenshots/countries.png)](docs/screenshots/countries.png) | [![نمایش مجموعه](docs/screenshots/collection.png)](docs/screenshots/collection.png) |
+| [![ژانرهای اصلی](docs/screenshots/genre-browser.png)](docs/screenshots/genre-browser.png) | [![سایر ژانرها](docs/screenshots/more-genres.png)](docs/screenshots/more-genres.png) | [![ردیف ژانرها](docs/screenshots/genres.png)](docs/screenshots/genres.png) |
 
-| فیلم‌ها | سریال‌ها | جزئیات فیلم |
+| کشورها | مجموعه‌ها | نمایش مجموعه |
 |:---:|:---:|:---:|
-| [![فیلم‌ها](docs/screenshots/movies.png)](docs/screenshots/movies.png) | [![سریال‌ها](docs/screenshots/series.png)](docs/screenshots/series.png) | [![جزئیات فیلم](docs/screenshots/movie-details.png)](docs/screenshots/movie-details.png) |
+| [![کشورها](docs/screenshots/countries.png)](docs/screenshots/countries.png) | [![مجموعه‌ها](docs/screenshots/collections.png)](docs/screenshots/collections.png) | [![نمایش مجموعه](docs/screenshots/collection.png)](docs/screenshots/collection.png) |
 
-| جزئیات سریال | انتخاب فصل و کارت قسمت‌ها | علاقه‌مندی‌ها |
+| فیلم‌ها | سریال‌ها | فیلترهای کاتالوگ |
 |:---:|:---:|:---:|
-| [![جزئیات سریال](docs/screenshots/series-details.png)](docs/screenshots/series-details.png) | [![انتخاب فصل و کارت قسمت‌ها](docs/screenshots/seasons.png)](docs/screenshots/seasons.png) | [![علاقه‌مندی‌ها](docs/screenshots/favorites.png)](docs/screenshots/favorites.png) |
+| [![فیلم‌ها](docs/screenshots/movies.png)](docs/screenshots/movies.png) | [![سریال‌ها](docs/screenshots/series.png)](docs/screenshots/series.png) | [![فیلترهای کاتالوگ](docs/screenshots/movie-filters.png)](docs/screenshots/movie-filters.png) |
+
+| جزئیات فیلم | مشخصات و داستان | جزئیات سریال |
+|:---:|:---:|:---:|
+| [![جزئیات فیلم](docs/screenshots/movie-details.png)](docs/screenshots/movie-details.png) | [![مشخصات و داستان](docs/screenshots/movie-metadata.png)](docs/screenshots/movie-metadata.png) | [![جزئیات سریال](docs/screenshots/series-details.png)](docs/screenshots/series-details.png) |
+
+| انتخاب فصل | قسمت‌ها | علاقه‌مندی‌ها |
+|:---:|:---:|:---:|
+| [![انتخاب فصل](docs/screenshots/seasons.png)](docs/screenshots/seasons.png) | [![قسمت‌ها](docs/screenshots/episodes.png)](docs/screenshots/episodes.png) | [![علاقه‌مندی‌ها](docs/screenshots/favorites.png)](docs/screenshots/favorites.png) |
+
+| انتخاب کیفیت | دانلود با فیلمکس | مدیریت دانلودها |
+|:---:|:---:|:---:|
+| [![انتخاب کیفیت](docs/screenshots/download-choice.png)](docs/screenshots/download-choice.png) | [![دانلود با فیلمکس](docs/screenshots/download-options.png)](docs/screenshots/download-options.png) | [![مدیریت دانلودها](docs/screenshots/downloads.png)](docs/screenshots/downloads.png) |
 
 | جستجو | نتایج | فیلترها |
 |:---:|:---:|:---:|
 | [![جستجو](docs/screenshots/search.png)](docs/screenshots/search.png) | [![نتایج](docs/screenshots/results.png)](docs/screenshots/results.png) | [![فیلترها](docs/screenshots/filters.png)](docs/screenshots/filters.png) |
 
-| تنظیمات | دربارهٔ فیلمکس |
-|:---:|:---:|
-| [![تنظیمات](docs/screenshots/settings.png)](docs/screenshots/settings.png) | [![دربارهٔ فیلمکس](docs/screenshots/about.png)](docs/screenshots/about.png) |
+| تنظیمات | نمایش | پخش |
+|:---:|:---:|:---:|
+| [![تنظیمات](docs/screenshots/settings.png)](docs/screenshots/settings.png) | [![نمایش](docs/screenshots/settings-display.png)](docs/screenshots/settings-display.png) | [![پخش](docs/screenshots/settings-playback.png)](docs/screenshots/settings-playback.png) |
 
-| کنترل‌های پخش پیش از شروع ویدئو |
+| سابقه | حافظه | دربارهٔ فیلمکس |
+|:---:|:---:|:---:|
+| [![سابقه](docs/screenshots/settings-history.png)](docs/screenshots/settings-history.png) | [![حافظه](docs/screenshots/settings-storage.png)](docs/screenshots/settings-storage.png) | [![دربارهٔ فیلمکس](docs/screenshots/about.png)](docs/screenshots/about.png) |
+
+| عرض ۷۲۰ پیکسل | نمایشگر بزرگ |
+|:---:|:---:|
+| [![عرض ۷۲۰ پیکسل](docs/screenshots/home-720.png)](docs/screenshots/home-720.png) | [![نمایشگر بزرگ](docs/screenshots/home-1920.png)](docs/screenshots/home-1920.png) |
+
+| کنترل‌های پخش آنلاین در انتظار دریافت ویدئو |
 |:---:|
-| [![کنترل‌های پخش پیش از شروع ویدئو](docs/screenshots/player.png)](docs/screenshots/player.png) |
+| [![کنترل‌های پخش آنلاین در انتظار دریافت ویدئو](docs/screenshots/player.png)](docs/screenshots/player.png) |
 
-| تنظیم صدا | تنظیم روشنایی |
+| صدا | روشنایی |
 |:---:|:---:|
-| [![تنظیم صدا](docs/screenshots/volume.png)](docs/screenshots/volume.png) | [![تنظیم روشنایی](docs/screenshots/brightness.png)](docs/screenshots/brightness.png) |
-
-| ژانرها | قسمت‌ها |
-|:---:|:---:|
-| [![ژانرها](docs/screenshots/genre-browser.png)](docs/screenshots/genre-browser.png) | [![قسمت‌ها](docs/screenshots/episodes.png)](docs/screenshots/episodes.png) |
-
-| دانلودها | بازگشت به خانه |
-|:---:|:---:|
-| [![دانلودها](docs/screenshots/downloads.png)](docs/screenshots/downloads.png) | [![بازگشت به خانه](docs/screenshots/returned-home.png)](docs/screenshots/returned-home.png) |
+| [![صدا](docs/screenshots/volume.png)](docs/screenshots/volume.png) | [![روشنایی](docs/screenshots/brightness.png)](docs/screenshots/brightness.png) |
 
 در این اجرا پلیر مدت ویدئو را دریافت نکرد و زمان روی ۰۰:۰۰ ماند. بنابراین تصویر پخش فعال یا ادامهٔ تماشا در گالری نیست.
 
@@ -61,13 +73,11 @@
 ## راهنمای استفاده
 
 - در منوی شناور «ژانرها» را باز کنید و بین فیلم و سریال جابه‌جا شوید. جستجو از سربرگ خانه و ژانرها باز می‌شود.
-- اگر نشانی مستقیم ویدئو با HTTPS و پسوند MP4، MKV، M4V یا WebM موجود است و اجازهٔ ذخیره دارید، پس از انتخاب کیفیت «دانلود داخلی» را بزنید. دانلودها را در تنظیمات مدیریت کنید. حداکثر دو انتقال هم‌زمان اجرا می‌شود.
+- اگر اجازهٔ ذخیره دارید، در جزئیات «دانلود» را بزنید، کیفیت را انتخاب کنید و «دانلود با فیلمکس» را بزنید. نشانی‌های HTTP و HTTPS بدون وابستگی به پسوند بررسی می‌شوند. پیوند HTTP رمزگذاری نشده است. برای تکمیل دریافت، نوع پاسخ، حجم و وجود مسیر ویدئویی باید تأیید شوند. دانلودها را در تنظیمات مدیریت کنید. حداکثر دو انتقال هم‌زمان اجرا می‌شود.
 - گزینهٔ وای‌فای برای دانلودهای جدید اعمال می‌شود و به وای‌فای بدون محدودیت مصرف نیاز دارد. نمایش اعلان به مجوز اندروید وابسته است. فایل‌ها در فضای خصوصی برنامه ذخیره می‌شوند و با حذف برنامه از بین می‌روند.
-- اگر سرور اعتبارسنج فایل و پاسخ جزئی معتبر ندهد، ادامه از همان بایت ممکن نیست. پاسخ کامل از ابتدا نوشته می‌شود. دانلود فهرست‌های پخش، محتوای حفاظت‌شده و منابع بدون حجم معلوم پشتیبانی نمی‌شود.
+- اگر سرور اعتبارسنج فایل و پاسخ جزئی معتبر ندهد، ادامه از همان بایت ممکن نیست. پاسخ کامل از ابتدا نوشته می‌شود. برای HLS، فقط ویدئوی کامل و بدون رمزگذاری با قطعه‌های مستقل MPEG-TS در همان میزبان پشتیبانی می‌شود. فهرست‌های چندکیفیتی اصلی، DASH، پخش زنده، منابع حفاظت‌شده و فایل‌های مستقیم بدون حجم معلوم پشتیبانی نمی‌شوند.
 - پیش‌نمایش فقط با لمس کاربر و در صورت دریافت نشانی مستقیم سازگار از فیلدهای `trailer`، `trailer_url` یا `preview_url` شروع می‌شود.
-
-
-- در خانه، کاورها را ورق بزنید و جزئیات را باز کنید. بخش برترین‌های IMDb فهرست را از سرور دریافت می‌کند. فیلترهای ترکیبی جستجو روی نتایج دریافت‌شده اعمال می‌شوند.
+- در خانه، کاورها را ورق بزنید و جزئیات را باز کنید. بخش برترین‌های IMDb فهرست را از سرور دریافت می‌کند. فیلترهای ترکیبی فیلم‌ها، سریال‌ها و جستجو روی نتایج دریافت‌شده اعمال می‌شوند.
 - در فیلم و سریال، ژانر و ترتیب نمایش را انتخاب کنید. کشورها از خانه و جستجو در دسترس‌اند.
 - قلب را برای ذخیرهٔ اثر بزنید. فهرست‌های شخصی را در علاقه‌مندی‌ها مدیریت کنید.
 - در صفحهٔ فیلم کیفیت پخش را انتخاب کنید. برای سریال ابتدا فصل و قسمت را باز کنید. زبان صدا و زیرنویس به ترک‌های موجود بستگی دارد.

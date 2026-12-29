@@ -1,3 +1,49 @@
+# اصلاحات پس از بررسی مالک
+
+آیکون نصب و نشان شفاف، عنوان دو زبانه، فیلتر ترکیبی کاتالوگ، جداسازی تیزر، بازگشت خلاصهٔ داستان و بازطراحی انتخاب دانلود اعمال شده‌اند. نشانی ایمیل از صفحهٔ محصول حذف شده است.
+
+- `ea74095` feat: apply owner launcher artwork and transparent Filmex symbol with bilingual intro
+- `f93d3ee` fix: pair equal actions and bounded metadata with a full-width synopsis and inline source trailers
+- `44437ad` feat: give core genres distinct illustrations and move non-genre categories to filters
+- `3a8c4df` feat: give movies and series searchable categories, server ordering and advanced filters
+- `d1636ff` style: remove email and group project, license and update actions
+- `757fee0` feat: expose Filmex transfers for HTTP(S) sources and redesign the quality action sheet
+- `8eb8255` test: capture the bilingual intro, genre illustrations and advanced movie filters
+- `4611748` feat: save clear finite HLS transport streams for local Media3 playback
+
+# بازطراحی پس از آزمون گوشی
+
+[جزئیات طراحی](DESIGN_SYSTEM.md) و [آزمون‌ها](TESTING.md) مستقل از طرح‌های مفهومی هستند. تصاویر قبل از بازطراحی در [پوشهٔ نسخهٔ f75650e](docs/before-f75650e) حفظ شده‌اند.
+
+- `6ddc290` style: replace floating tab halo and ripple with animated underline
+- `949283e` feat: illustrate genre tiles with a shared cinematic atlas
+- `19f2f3e` feat: integrate home actions into the full-width spotlight and prioritize resume
+- `e116cf8` feat: replace story panels with paired metadata and inline widescreen trailers
+- `4ca6b9d` fix: route movie and episode quality selection to visible Filmex download action
+- `9e07c43` feat: group transfers by state with artwork, animated progress and offline actions
+- `06338f5` feat: unify genre browsing with animated Persian tabs
+- `dc0e916` feat: rebuild favorites as a sortable poster grid with custom lists
+- `46d3f54` feat: organize settings into six aligned destinations with focused subpages
+- `d9f0d2c` feat: separate creator credits and product links under a cinematic masthead
+- `ceee39d` feat: compact episode controls and animate season selection
+- `1cf0580` test: exercise quality selection and resumable offline playback on API 34
+- `d727459` style: unify poster shelves, bottom sheets and catalog controls
+- `28aca38` style: refine search and regional catalog headings
+- `93d0eb4` style: frame startup and refine player gestures
+- `b5951cd` test: record adaptive layouts and emulator frame diagnostics
+- `bfad697` fix: retain optional metadata and preview URLs across search, region and favorites
+- `7bad7fa` fix: scope preference controls to their matching settings section
+- `e6320b0` perf: coalesce genre requests and move detail persistence off the UI thread
+- `17ec0b0` test: assert actual Filmex player position after shutting down the transfer server
+- `7181fa9` style: let detail artwork fill the stage and remove duplicate ratings
+- `4b2e1de` test: capture metadata and each settings destination on the emulator
+
+- `b922840` perf: bound initial shelf work and isolate row updates and skeleton animation
+- `6ea3d48` feat: separate year filters from genre art and add quick playback
+- `87e1221` style: illustrate search and align product credits
+- `7b7a374` feat: replace stacked quality dialogs with a scrollable source sheet
+- `bf26d77` test: inspect download options and repeat transfer checks for source changes
+
 # فاز سوم فیلمکس
 
 | تغییر | شناسه |
