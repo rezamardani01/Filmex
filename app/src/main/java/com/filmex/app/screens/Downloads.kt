@@ -74,80 +74,91 @@ fun Downloads() {
         }.flowOn(Dispatchers.IO)
     }.collectAsStateWithLifecycle(initialValue = emptyList())
     LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        item {
+        item("header", contentType = "header") {
             Text(stringResource(R.string.dl_title), style = MaterialTheme.typography.headlineMedium)
             Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                 Text(stringResource(R.string.dl_wifi), Modifier.weight(1f))
                 Switch(wifi, { wifi = it; p.edit().putBoolean("wifi", it).apply() })
             }
         }
-        if (rows.isEmpty()) item {
+        if (rows.isEmpty()) item("empty", contentType = "empty") {
             Text(stringResource(R.string.dl_empty), Modifier.padding(vertical = 22.dp),
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         listOf(R.string.fx_running, R.string.dl_wait, R.string.dl_pause, R.string.dl_done, R.string.dl_fail).forEach { group ->
             val batch = rows.filter { it.state == group || (group == R.string.dl_fail && it.state in listOf(R.string.dl_space, R.string.fx_protected, R.string.fx_unavailable, R.string.fx_unknown_size)) }
-            if (batch.isNotEmpty()) item("section-$group") {
+            if (batch.isNotEmpty()) item("section-$group", contentType = "section") {
                 Text(stringResource(group), style = MaterialTheme.typography.titleLarge)
             }
             items(batch, key = { it.id }, contentType = { "transfer" }) { row ->
-                Row(Modifier.fillMaxWidth().animateItem(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    coil.compose.AsyncImage(p.getString("${row.id}.poster", null), null,
-                        Modifier.width(78.dp).aspectRatio(.68f).clip(Cinema.corner),
-                        error = androidx.compose.ui.res.painterResource(R.drawable.cover_stub), contentScale = ContentScale.Crop)
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(row.title, style = MaterialTheme.typography.titleMedium, maxLines = 2,
-                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
-                    val target = if (row.percent >= 0) row.percent / 100f else
-                        (row.bytes.toFloat() / row.total.coerceAtLeast(1)).coerceIn(0f, 1f)
-                    val progress = androidx.compose.animation.core.animateFloatAsState(target, label = "download")
-                    val fill = MaterialTheme.colorScheme.primary
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(p.getString("${row.id}.quality", "").orEmpty(), style = MaterialTheme.typography.labelSmall)
-                        Box(Modifier.weight(1f).padding(horizontal = 8.dp).height(5.dp)
-                            .clip(Cinema.corner).background(MaterialTheme.colorScheme.surfaceVariant)) {
-                            Canvas(Modifier.fillMaxSize()) {
-                                val w = size.width * progress.value.coerceIn(0f, 1f)
-                                val x = if (layoutDirection == androidx.compose.ui.unit.LayoutDirection.Rtl) size.width - w else 0f
-                                drawRect(fill, androidx.compose.ui.geometry.Offset(x, 0f), androidx.compose.ui.geometry.Size(w, size.height))
-                            }
-                        }
-                        Text(com.filmex.app.utils.LanguageUtils.digits((target * 100).toInt().toString()) + "٪",
-                            style = MaterialTheme.typography.labelMedium)
-                    }
-                    fun size(bytes: Long) = Formatter.formatShortFileSize(c, bytes)
-                    Text(if (row.total == 0L && row.percent >= 0) size(row.bytes) + " • " + stringResource(row.state) else if (row.rate > 0 && row.state == R.string.fx_running) stringResource(R.string.dl_rate, size(row.bytes), size(row.total),
-                        size(row.rate), ((row.total - row.bytes) / row.rate).toString())
-                        else if (group == R.string.dl_fail) stringResource(row.state) else if (row.total > 0) size(row.bytes) + " / " + size(row.total) else stringResource(row.state),
-                        style = MaterialTheme.typography.bodySmall)
-                    Row {
-                        TextButton(onClick = {
-                            when (row.state) {
-                                R.string.dl_done -> {
-                                    val manifest = Transfers.file(c, "${row.id}.m3u8")
-                                    val source = Source(0, "", "file", Uri.fromFile(if (manifest.exists()) manifest else Transfers.file(c, row.id)).toString())
-                                    VideoPlayerActivity.play(c, WatchPoint(row.id.hashCode() or Int.MIN_VALUE, row.title, ""),
-                                        source, listOf(source))
-                                }
-                                R.string.fx_running, R.string.dl_wait -> Transfers.stop(c, row.id, false)
-                                else -> Transfers.start(c, row.id)
-                            }
-                        }) {
-                            Text(stringResource(when (row.state) {
-                                R.string.dl_done -> R.string.ui_play
-                                R.string.fx_running, R.string.dl_wait -> R.string.ui_pause
-                                R.string.dl_pause -> R.string.dl_resume
-                                else -> R.string.ui_retry
-                            }))
-                        }
-                        TextButton(onClick = { Transfers.stop(c, row.id, true) }) {
-                            Text(stringResource(R.string.dl_cancel))
-                        }
-                    }
-                    }
-                }
-                HorizontalDivider()
+                DownloadItem(row, group)
             }
         }
+    }
+}
+
+@Composable
+private fun DownloadItem(row: TransferRow, group: Int) {
+    val c = LocalContext.current
+    val p = remember(c) { Transfers.prefs(c) }
+    // A transfer can move to another section during a layout pass. Keep one root per
+    // stable key; animate only the fill, not placement between section headers.
+    Column(Modifier.fillMaxWidth()) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            coil.compose.AsyncImage(p.getString("${row.id}.poster", null), null,
+                Modifier.width(78.dp).aspectRatio(.68f).clip(Cinema.corner),
+                error = androidx.compose.ui.res.painterResource(R.drawable.cover_stub), contentScale = ContentScale.Crop)
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(row.title, style = MaterialTheme.typography.titleMedium, maxLines = 2,
+                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+            val target = if (row.percent >= 0) row.percent / 100f else
+                (row.bytes.toFloat() / row.total.coerceAtLeast(1)).coerceIn(0f, 1f)
+            val progress = androidx.compose.animation.core.animateFloatAsState(target, label = "download")
+            val fill = MaterialTheme.colorScheme.primary
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(p.getString("${row.id}.quality", "").orEmpty(), style = MaterialTheme.typography.labelSmall)
+                Box(Modifier.weight(1f).padding(horizontal = 8.dp).height(5.dp)
+                    .clip(Cinema.corner).background(MaterialTheme.colorScheme.surfaceVariant)) {
+                    Canvas(Modifier.fillMaxSize()) {
+                        val w = size.width * progress.value.coerceIn(0f, 1f)
+                        val x = if (layoutDirection == androidx.compose.ui.unit.LayoutDirection.Rtl) size.width - w else 0f
+                        drawRect(fill, androidx.compose.ui.geometry.Offset(x, 0f), androidx.compose.ui.geometry.Size(w, size.height))
+                    }
+                }
+                Text(com.filmex.app.utils.LanguageUtils.digits((target * 100).toInt().toString()) + "٪",
+                    style = MaterialTheme.typography.labelMedium)
+            }
+            fun size(bytes: Long) = Formatter.formatShortFileSize(c, bytes)
+            Text(if (row.total == 0L && row.percent >= 0) size(row.bytes) + " • " + stringResource(row.state) else if (row.rate > 0 && row.state == R.string.fx_running) stringResource(R.string.dl_rate, size(row.bytes), size(row.total),
+                size(row.rate), ((row.total - row.bytes) / row.rate).toString())
+                else if (group == R.string.dl_fail) stringResource(row.state) else if (row.total > 0) size(row.bytes) + " / " + size(row.total) else stringResource(row.state),
+                style = MaterialTheme.typography.bodySmall)
+            Row {
+                TextButton(onClick = {
+                    when (row.state) {
+                        R.string.dl_done -> {
+                            val manifest = Transfers.file(c, "${row.id}.m3u8")
+                            val source = Source(0, "", "file", Uri.fromFile(if (manifest.exists()) manifest else Transfers.file(c, row.id)).toString())
+                            VideoPlayerActivity.play(c, WatchPoint(row.id.hashCode() or Int.MIN_VALUE, row.title, ""),
+                                source, listOf(source))
+                        }
+                        R.string.fx_running, R.string.dl_wait -> Transfers.stop(c, row.id, false)
+                        else -> Transfers.start(c, row.id)
+                    }
+                }) {
+                    Text(stringResource(when (row.state) {
+                        R.string.dl_done -> R.string.ui_play
+                        R.string.fx_running, R.string.dl_wait -> R.string.ui_pause
+                        R.string.dl_pause -> R.string.dl_resume
+                        else -> R.string.ui_retry
+                    }))
+                }
+                TextButton(onClick = { Transfers.stop(c, row.id, true) }) {
+                    Text(stringResource(R.string.dl_cancel))
+                }
+            }
+            }
+        }
+        HorizontalDivider()
     }
 }
