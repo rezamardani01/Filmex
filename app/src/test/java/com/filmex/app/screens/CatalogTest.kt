@@ -15,6 +15,8 @@ class CatalogTest {
         assertTrue(first.all { it.year == 2025 })
         assertEquals(first, spotlight(input, 2026, 10))
         assertNotEquals(first, spotlight(input, 2026, 11))
+        val next = spotlight(input, 2026, 11, first.map { it.id }.toSet())
+        assertTrue(next.none { it in first })
     }
 
     @Test fun genreGridUsesUniqueIdsAndScenes() {

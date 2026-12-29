@@ -58,8 +58,16 @@ fun HomeScreen(films: MoviesViewModel, shows: SeriesViewModel, nav: NavControlle
     val latest = Shelf(stringResource(R.string.new_movies), order = FilterType.BY_YEAR)
     val page = book[latest]
     LaunchedEffect(book.generation, latest) { book.load(latest) }
-    val featured = remember(page.entries, films.recent, year, book.randomSeed) {
-        spotlight(page.entries, year, book.randomSeed).ifEmpty { spotlight(films.recent, year, book.randomSeed) }
+    val previous = book.lastSpotlight
+    val featured = remember(page.entries, films.recent, year, book.randomSeed, previous) {
+        if (previous == null) return@remember emptyList<Movie>()
+        spotlight(page.entries, year, book.randomSeed, previous).ifEmpty { spotlight(films.recent, year, book.randomSeed, previous) }
+    }
+    LaunchedEffect(featured) {
+        if (featured.isNotEmpty()) kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            context.getSharedPreferences("catalog", 0).edit()
+                .putStringSet("spotlight", featured.map { it.id.toString() }.toSet()).apply()
+        }
     }
     val favorites by produceState(emptyList<com.filmex.app.data.model.FavoriteItem>(), context) {
         value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
@@ -140,7 +148,7 @@ fun HomeScreen(films: MoviesViewModel, shows: SeriesViewModel, nav: NavControlle
                 }
             }
             } else Box(Modifier.fillMaxWidth().height(300.dp), contentAlignment = Alignment.Center) {
-                if (films.isLoading || page.busy || (page.next == 0 && !page.failed)) FilmexLoading()
+                if (previous == null || films.isLoading || page.busy || (page.next == 0 && !page.failed)) FilmexLoading()
                 else if (films.errorMessage != null || page.failed) FilmexErrorState { book.refresh(); films.retry() }
                 else FilmexEmptyState()
             }

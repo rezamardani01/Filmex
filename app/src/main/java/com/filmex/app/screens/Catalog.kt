@@ -22,6 +22,11 @@ internal fun SyncCatalog(book: ShelfBook, films: MoviesViewModel, shows: SeriesV
             regions.size // Prepare localized country names outside the first frame.
             context.getSharedPreferences("catalog", 0)
         }
+        if (book.lastSpotlight == null) {
+            book.lastSpotlight = withContext(Dispatchers.IO) {
+                prefs.getStringSet("spotlight", emptySet()).orEmpty().mapNotNull { it.toIntOrNull() }.toSet()
+            }
+        }
         var previous = withContext(Dispatchers.IO) {
             runCatching { Json.decodeFromString<Catalog>(prefs.getString("index", null).orEmpty()) }
                 .getOrDefault(Catalog())
@@ -49,9 +54,10 @@ internal fun SyncCatalog(book: ShelfBook, films: MoviesViewModel, shows: SeriesV
     }
 }
 
-internal fun spotlight(entries: List<Movie>, year: Int, seed: Int): List<Movie> {
+internal fun spotlight(entries: List<Movie>, year: Int, seed: Int, previous: Set<Int> = emptySet()): List<Movie> {
     val dated = entries.filter { it.type == "movie" && it.year in 1888..year && it.title.isNotBlank() }
         .distinctBy { it.id }.sortedByDescending { it.year }
     val newest = dated.firstOrNull()?.year ?: return emptyList()
-    return dated.takeWhile { it.year >= newest - 1 }.take(24).shuffled(kotlin.random.Random(seed)).take(6)
+    return dated.takeWhile { it.year >= newest - 1 }.take(24).shuffled(kotlin.random.Random(seed))
+        .sortedBy { it.id in previous }.take(6)
 }
