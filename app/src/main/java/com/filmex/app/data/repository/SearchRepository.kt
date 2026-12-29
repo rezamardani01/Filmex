@@ -60,9 +60,10 @@ class SearchRepository : BaseRepository() {
     }
     
     private fun parsePoster(posterObj: JSONObject): Poster {
+        val names = posterObj.posterNames()
         return Poster(
             id = posterObj.optInt("id", 0),
-            title = posterObj.posterTitle(),
+            title = names.display,
             type = posterObj.optString("type", ""),
             description = posterObj.optString("description", "No description available"),
             year = posterObj.optInt("year", 0),
@@ -82,7 +83,7 @@ class SearchRepository : BaseRepository() {
                 emptyList()
             },
             trailer = posterObj.videoPreview(),
-            facts = posterObj.extraFacts(),
+            facts = posterObj.extraFacts().copy(originalTitle = names.english),
             country = try {
                 parseCountries(posterObj.getJSONArray("country"))
             } catch (e: Exception) {

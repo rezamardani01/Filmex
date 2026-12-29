@@ -1,12 +1,12 @@
 package com.filmex.app.data.repository
 
-import com.filmex.app.utils.localizedTitle
+import com.filmex.app.utils.titlePair
 import org.json.JSONObject
 
-internal fun JSONObject.posterTitle(): String {
-    for (key in listOf("title_fa", "fa_title", "persian_title", "titleFa", "title_persian")) {
-        val value = optString(key, "").trim()
-        if (value.any { it in 'آ'..'غ' || it in 'ف'..'ي' || it in "پچژگکی" }) return value
-    }
-    return localizedTitle(optString("title", ""), optString("description", ""))
-}
+private val localizedFields = listOf("title_fa", "fa_title", "persian_title", "titleFa", "title_persian")
+
+internal fun JSONObject.posterNames() = titlePair(
+    optString("title", ""),
+    optString("description", ""),
+    localizedFields.firstNotNullOfOrNull { key -> (opt(key) as? String)?.takeIf { it.isNotBlank() } }
+)

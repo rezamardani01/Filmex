@@ -60,10 +60,11 @@ class MovieRepository : BaseRepository() {
     }
     
     private fun parseMovie(movieObj: JSONObject): Movie {
+        val names = movieObj.posterNames()
         return Movie(
             id = movieObj.optInt("id", 0),
             type = movieObj.optString("type", ""),
-            title = movieObj.posterTitle(),
+            title = names.display,
             description = movieObj.optString("description", "No description available"),
             year = movieObj.optInt("year", 0),
             imdb = movieObj.optDouble("imdb", 0.0),
@@ -82,7 +83,7 @@ class MovieRepository : BaseRepository() {
             } catch (e: Exception) {
                 emptyList()
             },
-            facts = movieObj.extraFacts(),
+            facts = movieObj.extraFacts().copy(originalTitle = names.english),
             country = try {
                 parseCountries(movieObj.getJSONArray("country"))
             } catch (e: Exception) {

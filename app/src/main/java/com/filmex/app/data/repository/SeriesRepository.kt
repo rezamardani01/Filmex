@@ -59,10 +59,11 @@ class SeriesRepository : BaseRepository() {
     }
     
     private fun parseSeriesItem(seriesObj: JSONObject): Series {
+        val names = seriesObj.posterNames()
         return Series(
             id = seriesObj.optInt("id", 0),
             type = seriesObj.optString("type", ""),
-            title = seriesObj.posterTitle(),
+            title = names.display,
             description = seriesObj.optString("description", "No description available"),
             year = seriesObj.optInt("year", 0),
             imdb = seriesObj.optDouble("imdb", 0.0),
@@ -76,7 +77,7 @@ class SeriesRepository : BaseRepository() {
             } catch (e: Exception) {
                 emptyList()
             },
-            facts = seriesObj.extraFacts(),
+            facts = seriesObj.extraFacts().copy(originalTitle = names.english),
             country = try {
                 parseCountries(seriesObj.getJSONArray("country"))
             } catch (e: Exception) {

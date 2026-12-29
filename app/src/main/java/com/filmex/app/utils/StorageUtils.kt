@@ -49,7 +49,22 @@ object StorageUtils {
     fun isFavorite(context: Context, id: Int, type: String) =
         loadAllFavorites(context).any { it.id == id && it.type == type }
 
-    fun loadAllFavorites(context: Context) = favorites.read(context)
+    @Volatile private var titlesChecked = false
+
+    fun loadAllFavorites(context: Context): List<FavoriteItem> {
+        if (!titlesChecked) {
+            favorites.update(context) { list ->
+                list.map { item ->
+                    if (item.facts.originalTitle != null) item else {
+                        val names = titlePair(item.title, item.description)
+                        item.copy(title = names.display, facts = item.facts.copy(originalTitle = names.english))
+                    }
+                }
+            }
+            titlesChecked = true
+        }
+        return favorites.read(context)
+    }
 
     fun saveFavoriteToDatabase(context: Context, favorite: FavoriteItem) {
         try {
@@ -120,7 +135,12 @@ object StorageUtils {
             val file = File(context.filesDir, fileName)
             if (file.exists()) {
                 val jsonString = file.readText()
-                Json.decodeFromString<Movie>(jsonString)
+                Json.decodeFromString<Movie>(jsonString).let { item ->
+                    if (item.facts.originalTitle != null) item else {
+                        val names = titlePair(item.title, item.description)
+                        item.copy(title = names.display, facts = item.facts.copy(originalTitle = names.english))
+                    }
+                }
             } else {
                 null
             }
@@ -172,7 +192,12 @@ object StorageUtils {
             val file = File(context.filesDir, fileName)
             if (file.exists()) {
                 val jsonString = file.readText()
-                Json.decodeFromString<Series>(jsonString)
+                Json.decodeFromString<Series>(jsonString).let { item ->
+                    if (item.facts.originalTitle != null) item else {
+                        val names = titlePair(item.title, item.description)
+                        item.copy(title = names.display, facts = item.facts.copy(originalTitle = names.english))
+                    }
+                }
             } else {
                 null
             }

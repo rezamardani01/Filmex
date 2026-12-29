@@ -65,7 +65,13 @@ object History {
 
     fun list(context: Context): List<WatchPoint> = prefs(context).all.values.mapNotNull {
         runCatching { Json.decodeFromString<WatchPoint>(it as String) }.getOrNull()
-    }.filter { it.resumable }.sortedByDescending { it.updated }
+    }.filter { it.resumable }.sortedByDescending { it.updated }.map { point ->
+        if (point.title.any { it in 'آ'..'ی' }) point else {
+            val name = if (point.episode >= 0) StorageUtils.loadSeriesFromFile(context, point.id)?.title
+                else StorageUtils.loadMovieFromFile(context, point.id)?.title
+            if (name.isNullOrBlank()) point else point.copy(title = name)
+        }
+    }
 
     fun read(context: Context, point: WatchPoint): Long {
         val record = prefs(context).getString(point.key, null) ?: return 0
