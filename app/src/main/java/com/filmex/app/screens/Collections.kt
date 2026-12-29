@@ -128,7 +128,10 @@ fun ShelfRow(key: Shelf, book: ShelfBook, nav: NavController, seed: List<Movie>?
             TextButton(onClick = { scope.launch { book.load(key) } }) { Text(stringResource(R.string.ui_retry)) }
         }
         page.busy || (page.next == 0 && !page.end) -> Row(Modifier.fillMaxWidth().padding(Cinema.gutter), horizontalArrangement = Arrangement.spacedBy(Cinema.gap)) {
-            repeat(3) { Box(Modifier.width(Cinema.poster)) { FilmexSkeleton() } }
+            repeat(3) {
+                Box(Modifier.width(Cinema.poster).aspectRatio(.54f)
+                    .background(MaterialTheme.colorScheme.surfaceVariant, Cinema.corner))
+            }
         }
         page.entries.isNotEmpty() -> {
             Row(Modifier.fillMaxWidth().padding(horizontal = Cinema.gutter), verticalAlignment = Alignment.CenterVertically) {

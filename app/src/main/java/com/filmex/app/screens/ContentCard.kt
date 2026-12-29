@@ -51,8 +51,8 @@ fun FilmexContentCard(movie: Movie, compact: Boolean = false, onClick: () -> Uni
         Box(Modifier.clip(Cinema.corner)) {
             AsyncImage(poster, null, Modifier.fillMaxWidth().aspectRatio(2f / 3),
                 error = painterResource(R.drawable.poster_stub), contentScale = ContentScale.Crop)
-            Box(Modifier.matchParentSize().background(Brush.verticalGradient(
-                listOf(Color.Transparent, Color.Transparent, Color.Black.copy(alpha = .85f)))))
+            Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(56.dp)
+                .background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = .85f)))))
             Box(Modifier.padding(6.dp)) { FilmexRatingBadge(movie.imdb) }
             if (saved) Icon(Icons.Default.Favorite, stringResource(R.string.ui_favorite),
                 Modifier.align(Alignment.TopEnd).padding(6.dp).size(20.dp), tint = Color(0xFFFF5656))

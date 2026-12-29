@@ -92,12 +92,20 @@ fun HomeScreen(films: MoviesViewModel, shows: SeriesViewModel, nav: NavControlle
             addAll(regional.filterNot { it.title == "ترکیه" })
         }
     }
+    // Populate the two initial rows before scrolling, using the existing first pages.
+    LaunchedEffect(book.generation, films.recent, films.isLoading) {
+        if (!films.isLoading && films.recent.isNotEmpty()) book.load(shelves[0], seed = films.recent)
+    }
+    LaunchedEffect(book.generation, series, shows.isLoading) {
+        if (!shows.isLoading && shows.selectedGenreId == 0 && shows.selectedFilterType == FilterType.DEFAULT &&
+            shows.currentPage == 0 && series.isNotEmpty()) book.load(shelves[1], seed = series)
+    }
     androidx.compose.material3.pulltorefresh.PullToRefreshBox(
         isRefreshing = films.isLoading && movies.isNotEmpty(),
         onRefresh = { book.refresh(); films.refresh(); shows.refresh(); films.loadGenres(); search.loadCountries() }
     ) {
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
-        item("spotlight") {
+        item("spotlight", contentType = "hero") {
             Box(Modifier.fillMaxWidth()) {
             if (featured.isNotEmpty()) {
             val pager = rememberPagerState { featured.size }
@@ -151,7 +159,7 @@ fun HomeScreen(films: MoviesViewModel, shows: SeriesViewModel, nav: NavControlle
             }
         }
         item("resume") { com.filmex.app.ResumeRow() }
-        item("genres") {
+        item("genres", contentType = "genres") {
             FilmexSectionHeader(stringResource(R.string.genres_list))
             if (genreTiles.isEmpty()) GenreStatus(films, shows)
             LazyRow(contentPadding = PaddingValues(horizontal = Cinema.gutter), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -163,7 +171,7 @@ fun HomeScreen(films: MoviesViewModel, shows: SeriesViewModel, nav: NavControlle
                 }
             }
         }
-        item("countries") {
+        item("countries", contentType = "countries") {
             FilmexSectionHeader(stringResource(R.string.country_list))
             if (countries.isEmpty()) {
                 if (search.isCountriesLoading) FilmexLoading() else FilmexErrorState { search.loadCountries() }
@@ -187,7 +195,7 @@ fun HomeScreen(films: MoviesViewModel, shows: SeriesViewModel, nav: NavControlle
             }
         }
         if (shows.errorMessage != null && series.isEmpty()) item { FilmexErrorState { shows.retry() } }
-        itemsIndexed(shelves, key = { index, shelf -> "shelf-${shelf.shows}-${shelf.order}-${shelf.year}-${shelf.genre}-${shelf.region}" }) { index, shelf ->
+        itemsIndexed(shelves, contentType = { _, _ -> "titles" }, key = { index, shelf -> "shelf-${shelf.shows}-${shelf.order}-${shelf.year}-${shelf.genre}-${shelf.region}" }) { index, shelf ->
             val seed = when {
                 index == 0 && films.selectedGenreId == 0 && films.selectedFilterType == FilterType.DEFAULT && films.currentPage == 0 ->
                     if (films.isLoading) emptyList() else movies.takeIf { it.isNotEmpty() }
