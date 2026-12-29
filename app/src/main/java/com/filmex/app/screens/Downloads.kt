@@ -73,25 +73,45 @@ fun Downloads() {
             }
         }.flowOn(Dispatchers.IO)
     }.collectAsStateWithLifecycle(initialValue = emptyList())
-    LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        item("header", contentType = "header") {
+    val sections = remember(rows) {
+        listOf(R.string.fx_running, R.string.dl_wait, R.string.dl_pause, R.string.dl_done, R.string.dl_fail)
+            .map { group ->
+                group to rows.filter { it.state == group || (group == R.string.dl_fail &&
+                    it.state in listOf(R.string.dl_space, R.string.fx_protected, R.string.fx_unavailable, R.string.fx_unknown_size)) }
+            }.filter { it.second.isNotEmpty() }
+    }
+    val header: @Composable () -> Unit = {
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(stringResource(R.string.dl_title), style = MaterialTheme.typography.headlineMedium)
-            Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(R.string.dl_wifi), Modifier.weight(1f))
                 Switch(wifi, { wifi = it; p.edit().putBoolean("wifi", it).apply() })
             }
         }
-        if (rows.isEmpty()) item("empty", contentType = "empty") {
-            Text(stringResource(R.string.dl_empty), Modifier.padding(vertical = 22.dp),
+    }
+    // A small live queue frequently switches sections during measurement. Avoid
+    // lazy slot reuse for that case, but keep long offline libraries virtualized.
+    if (rows.size <= 12) {
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            header()
+            if (rows.isEmpty()) Text(stringResource(R.string.dl_empty), Modifier.padding(vertical = 22.dp),
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-        listOf(R.string.fx_running, R.string.dl_wait, R.string.dl_pause, R.string.dl_done, R.string.dl_fail).forEach { group ->
-            val batch = rows.filter { it.state == group || (group == R.string.dl_fail && it.state in listOf(R.string.dl_space, R.string.fx_protected, R.string.fx_unavailable, R.string.fx_unknown_size)) }
-            if (batch.isNotEmpty()) item("section-$group", contentType = "section") {
+            sections.forEach { (group, batch) ->
                 Text(stringResource(group), style = MaterialTheme.typography.titleLarge)
+                batch.forEach { row -> key(row.id) { DownloadItem(row, group) } }
             }
-            items(batch, key = { it.id }, contentType = { "transfer" }) { row ->
-                DownloadItem(row, group)
+        }
+    } else {
+        LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            item("header", contentType = "header") { header() }
+            sections.forEach { (group, batch) ->
+                item("section-$group", contentType = "section") {
+                    Text(stringResource(group), style = MaterialTheme.typography.titleLarge)
+                }
+                items(batch, key = { "$group-${it.id}" }, contentType = { "transfer" }) { row ->
+                    DownloadItem(row, group)
+                }
             }
         }
     }
