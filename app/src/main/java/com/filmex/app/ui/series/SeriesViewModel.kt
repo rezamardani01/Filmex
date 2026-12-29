@@ -70,12 +70,14 @@ class SeriesViewModel : ViewModel() {
 
     fun selectGenre(genreId: Int) {
         if (genreId == selectedGenreId) return
+        series = emptyList()
         selectedGenreId = genreId
         refresh()
     }
     
     fun selectFilterType(filterType: FilterType) {
         if (filterType == selectedFilterType) return
+        series = emptyList()
         selectedFilterType = filterType
         refresh()
     }
@@ -109,7 +111,12 @@ class SeriesViewModel : ViewModel() {
                 if (page == 0) {
                     series = filteredSeries.distinctBy { it.id }
                 } else {
-                    series = (series + filteredSeries).distinctBy { it.type to it.id }
+                    val previous = series
+                    val merged = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+                        (previous + filteredSeries).distinctBy { it.type to it.id }
+                    }
+                    canLoadMore = merged.size > previous.size
+                    series = merged
                 }
                 
                 currentPage = page

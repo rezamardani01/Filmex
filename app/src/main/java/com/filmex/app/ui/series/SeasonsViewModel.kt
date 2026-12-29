@@ -7,7 +7,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.filmex.app.data.model.Season
 import com.filmex.app.data.repository.SeasonsRepository
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.*
 
 class SeasonsViewModel : ViewModel() {
     private val repository = SeasonsRepository()
@@ -21,17 +21,27 @@ class SeasonsViewModel : ViewModel() {
     var errorMessage by mutableStateOf<String?>(null)
         private set
     
+    private var job: Job? = null
+    private var activeId: Int? = null
+
     fun loadSeasons(seriesId: Int) {
-        viewModelScope.launch {
+        if (activeId == seriesId && (job?.isActive == true || seasons.isNotEmpty())) return
+        job?.cancel()
+        activeId = seriesId
+        seasons = emptyList()
+        job = viewModelScope.launch {
             try {
                 isLoading = true
                 errorMessage = null
                 
-                seasons = repository.getSeasons(seriesId)
+                val result = repository.getSeasons(seriesId)
+                ensureActive()
+                seasons = result
             } catch (e: Exception) {
+                ensureActive()
                 errorMessage = e.message
             } finally {
-                isLoading = false
+                if (isActive) isLoading = false
             }
         }
     }

@@ -73,12 +73,14 @@ class MoviesViewModel : ViewModel() {
 
     fun selectGenre(genreId: Int) {
         if (genreId == selectedGenreId) return
+        movies = emptyList()
         selectedGenreId = genreId
         refresh()
     }
     
     fun selectFilterType(filterType: FilterType) {
         if (filterType == selectedFilterType) return
+        movies = emptyList()
         selectedFilterType = filterType
         refresh()
     }
@@ -113,7 +115,12 @@ class MoviesViewModel : ViewModel() {
                     movies = filteredMovies.distinctBy { it.id }
                     if (selectedGenreId == 0 && selectedFilterType == FilterType.DEFAULT) recent = movies
                 } else {
-                    movies = (movies + filteredMovies).distinctBy { it.type to it.id }
+                    val previous = movies
+                    val merged = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+                        (previous + filteredMovies).distinctBy { it.type to it.id }
+                    }
+                    canLoadMore = merged.size > previous.size
+                    movies = merged
                 }
                 
                 currentPage = page
