@@ -71,6 +71,8 @@ def details():
     capture("movie-qualities")
     scroll(460)
     capture("quality-rows")
+    assert not any(t and re.search(r"زیر[ ‌]?نویس\s*چسبیده\s*[فپ]ارسی", t) and len(t) > 60
+                   for t, _ in ui()), "Subtitle label in synopsis"
     scroll(-460)
     scroll(-575)
     scroll(-410)
@@ -168,6 +170,8 @@ if empty_tab:
     capture("home-fresh")
 try:
     details()
+except AssertionError:
+    raise
 except Exception as error:
     print("Details unavailable", type(error).__name__)
     launch()
