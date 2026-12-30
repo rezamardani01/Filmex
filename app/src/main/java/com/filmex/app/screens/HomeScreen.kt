@@ -206,12 +206,6 @@ fun FilmexLoadingIndicator() {
 }
 
 @Composable
-fun FilmexSkeleton() {
-    Box(Modifier.fillMaxWidth().aspectRatio(.54f)
-        .background(MaterialTheme.colorScheme.surfaceVariant, Cinema.corner))
-}
-
-@Composable
 private fun GenreStatus(films: MoviesViewModel, shows: SeriesViewModel) {
     if (films.genresLoading || shows.genresLoading || films.isLoading || shows.isLoading) FilmexLoading()
     else FilmexErrorState { films.loadGenres(); shows.loadGenres() }

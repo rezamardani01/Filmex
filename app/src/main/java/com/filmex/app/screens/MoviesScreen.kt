@@ -140,43 +140,7 @@ fun MoviesScreen(
 }
 
 @Composable
-fun LoadingScreen() {
-    val shimmerColor = MaterialTheme.colorScheme.surfaceVariant
-    val shimmerColorShade = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.2f)
-
-    Column(
-        modifier = Modifier.fillMaxSize(),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        com.filmex.app.components.FilmexLoading(message = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_loading_movies))
-
-        AnimatedVisibility(
-            visible = true,
-            enter = fadeIn(initialAlpha = 0.3f),
-            exit = fadeOut()
-        ) {
-            LazyVerticalGrid(
-                columns = GridCells.Adaptive(if (DeviceUtils.isTv(LocalContext.current)) 170.dp else 136.dp),
-                modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(16.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                items(6) { // Show 6 loading placeholders
-                    ShimmerMovieItem(shimmerColor, shimmerColorShade)
-                }
-            }
-        }
-    }
-}
-
-@Composable
-fun ShimmerMovieItem(
-    shimmerColor: Color,
-    shimmerColorShade: Color
-) {
-    FilmexSkeleton()
-}
+fun LoadingScreen() = PosterLoadingGrid(com.filmex.app.R.string.ui_loading_movies)
 
 @Composable
 fun MovieGrid(
