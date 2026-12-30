@@ -10,6 +10,7 @@ import kotlinx.coroutines.*
 import kotlinx.coroutines.sync.*
 import okhttp3.OkHttpClient
 import okhttp3.Request
+import okhttp3.Response
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import java.io.File
 import java.util.UUID
@@ -65,8 +66,15 @@ internal object Transfers {
             }
             app.getSystemService(ConnectivityManager::class.java).registerDefaultNetworkCallback(
                 object : ConnectivityManager.NetworkCallback() {
+                    private var usable: Network? = null
                     override fun onCapabilitiesChanged(network: Network, caps: NetworkCapabilities) {
-                        if (caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)) wakeWaiting(app)
+                        // Ignore repeated signal-strength and bandwidth events.
+                        val next = network.takeIf { waitingFor(app) == null }
+                        if (next != null && next != usable) wakeWaiting(app)
+                        usable = next
+                    }
+                    override fun onLost(network: Network) {
+                        if (usable == network) usable = null
                     }
                 })
         }
@@ -142,6 +150,26 @@ class FilmWorker(private val c: Context, params: WorkerParameters) : CoroutineWo
         p.edit().putString("$key.wait", reason).apply()
         return Result.retry()
     }
+    // A cancelled worker must release its queue slot even while OkHttp is
+    // blocked in connect/read. Keep cancellation attached until the body closes.
+    private suspend inline fun <T> readResponse(request: Request, block: (Response) -> T): T {
+        val call = Transfers.client.newCall(request)
+        val context = currentCoroutineContext()
+        val watcher = CoroutineScope(context).launch(start = CoroutineStart.UNDISPATCHED) {
+            try {
+                awaitCancellation()
+            } finally {
+                if (!context.isActive) call.cancel()
+            }
+        }
+        try {
+            context.ensureActive()
+            return call.execute().use(block)
+        } finally {
+            watcher.cancel()
+        }
+    }
+
     override suspend fun doWork(): Result = withContext(Dispatchers.IO) {
         Transfers.locks[key.hashCode() and 15].withPermit {
         Transfers.slots.withPermit transfer@{
@@ -161,7 +189,7 @@ class FilmWorker(private val c: Context, params: WorkerParameters) : CoroutineWo
                 val offset = if (tag != null) part.length() else 0L
                 val request = Request.Builder().url(mediaTransportUrl(url)).header("Accept-Encoding", "identity")
                 if (offset > 0) request.header("Range", "bytes=$offset-").header("If-Range", tag!!)
-                Transfers.client.newCall(request.build()).execute().use { response ->
+                readResponse(request.build()) { response ->
                     if (response.code == 416) part.delete()
                     if (response.code in listOf(401, 403, 404, 410)) reason = R.string.fx_unavailable
                     if (response.code in listOf(408, 429, 500, 502, 503, 504)) throw java.io.IOException("Temporary media error")
@@ -280,15 +308,21 @@ class FilmWorker(private val c: Context, params: WorkerParameters) : CoroutineWo
             if (!file.isFile) {
                 val temp = File(dir, "current.part")
                 val request = Request.Builder().url(segment.url).build()
-                Transfers.client.newCall(request).execute().use { r ->
+                readResponse(request) { r ->
                     check(r.code == 200 && r.request.url.host == segment.url.host)
                     val stream = checkNotNull(r.body).byteStream()
                     val buffer = ByteArray(65536)
+                    var checked = android.os.SystemClock.elapsedRealtime()
                     temp.outputStream().use { out ->
                         while (true) {
                             currentCoroutineContext().ensureActive()
                             val n = stream.read(buffer)
                             if (n < 0) break
+                            val tick = android.os.SystemClock.elapsedRealtime()
+                            if (tick - checked >= 1000) {
+                                waitForRoute()?.let { return it }
+                                checked = tick
+                            }
                             check(dir.usableSpace > 8388608 && temp.length() < 268435456)
                             out.write(buffer, 0, n)
                             received += n
