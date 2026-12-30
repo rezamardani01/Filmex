@@ -73,6 +73,11 @@ class QueueRecoveryTest {
             if (gate != null) {
                 compose.waitUntil(15000) { prefs.getString("$id.wait", "") == gate }
                 assertEquals(0, server.requestCount)
+                if (gate == "wifi") {
+                    val message = app.getString(R.string.dl_wifi_wait)
+                    compose.waitUntil(5000) { compose.onAllNodesWithText(message).fetchSemanticsNodes().isNotEmpty() }
+                    capture("downloads-wifi")
+                }
             }
             compose.onNode(isToggleable()).performClick()
             assertFalse(prefs.getBoolean("wifi", true))

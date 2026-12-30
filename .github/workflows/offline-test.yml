@@ -72,7 +72,7 @@ jobs:
         if: always()
         run: |
           mkdir -p build/screenshots
-          for name in downloads-active downloads-paused downloads-confirm; do
+          for name in downloads-wifi downloads-active downloads-paused downloads-confirm; do
             adb pull "/sdcard/Download/filmex-$name.png" "build/screenshots/$name.png" || echo "No capture for $name"
           done
       - uses: actions/upload-artifact@v4
