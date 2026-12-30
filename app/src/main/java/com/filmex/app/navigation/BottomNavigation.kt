@@ -36,7 +36,15 @@ internal fun navigationGlass(enabled: Boolean): GraphicsLayer? {
     if (!enabled || android.os.Build.VERSION.SDK_INT < 31) return null
     val context = androidx.compose.ui.platform.LocalContext.current
     if (remember(context) { context.getSystemService(android.app.ActivityManager::class.java).isLowRamDevice }) return null
-    return rememberGraphicsLayer()
+    // Respect the platform's GPU capability, developer switch and power-saving policy.
+    val windows = remember(context) { context.getSystemService(android.view.WindowManager::class.java) }
+    var available by remember(windows) { mutableStateOf(windows.isCrossWindowBlurEnabled) }
+    DisposableEffect(windows) {
+        val listener = java.util.function.Consumer<Boolean> { available = it }
+        windows.addCrossWindowBlurEnabledListener(listener)
+        onDispose { windows.removeCrossWindowBlurEnabledListener(listener) }
+    }
+    return if (available) rememberGraphicsLayer() else null
 }
 
 internal fun Modifier.recordForFooter(layer: GraphicsLayer?): Modifier {
