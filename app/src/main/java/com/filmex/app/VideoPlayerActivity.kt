@@ -382,7 +382,9 @@ fun VideoPlayerScreen(
     var buffered by remember { mutableStateOf(0L) }
     var showControls by remember { mutableStateOf(true) }
     var isSeeking by remember { mutableStateOf(false) }
-    var playerError by remember { mutableStateOf<Int?>(null) }
+    var playerError by remember { mutableStateOf<PlaybackFailure?>(null) }
+    var failedPosition by remember { mutableStateOf(0L) }
+    var generation by remember { mutableStateOf(0) }
     var isRetrying by remember { mutableStateOf(false) }
     var showForwardIndicator by remember { mutableStateOf(false) }
     var showRewindIndicator by remember { mutableStateOf(false) }
@@ -597,7 +599,7 @@ fun VideoPlayerScreen(
                 ended = playbackState == Player.STATE_ENDED
                 buffering = playbackState == Player.STATE_BUFFERING
                 if (playbackState == Player.STATE_READY) {
-                    retryCount = 0
+                    generation++
                     playerError = null
                     isRetrying = false
                 }
@@ -633,52 +635,32 @@ fun VideoPlayerScreen(
                 isRetrying = true
                 buffering = false
                 showControls = true
-                val status = (error.cause as? androidx.media3.datasource.HttpDataSource.InvalidResponseCodeException)?.responseCode
-                playerError = when {
-                    error.errorCode == androidx.media3.common.PlaybackException.ERROR_CODE_IO_CLEARTEXT_NOT_PERMITTED ||
-                        generateSequence<Throwable>(error) { it.cause }.any { it is javax.net.ssl.SSLException } -> R.string.playback_insecure
-                    status == 403 || status == 401 -> R.string.playback_denied
-                    status == 404 || status == 410 -> R.string.playback_gone
-                    error.errorCode == androidx.media3.common.PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED ||
-                        error.errorCode == androidx.media3.common.PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_TIMEOUT -> R.string.playback_network
-                    else -> R.string.retry_playback
-                }
-                if (retryCount >= 2 || playerError == R.string.playback_insecure ||
-                    status in listOf(401, 403, 404, 410)) return
+                val failure = explainFailure(error.errorCode, error, online(context))
+                playerError = failure
+                qualityOpen = false
+                showTrackSelectionDialog = false
+                showSpeedDropdown = false
+                failedPosition = exoPlayer?.currentPosition?.takeIf { it > 0 } ?: currentPosition
+                val attempt = ++generation
+                isRetrying = failure.kind.transient && retryCount < 2
+                if (!isRetrying) return
                 retryCount++
-                
-                // Store current position before retrying
-                val retryPosition = exoPlayer?.currentPosition ?: currentPosition
-                val wasPlaying = exoPlayer?.playWhenReady ?: true
-                
-                // Attempt to retry after a delay
                 scope.launch {
-                    delay(3000)
-                    if (playerError == null || !isRetrying || !activity.hasWindowFocus()) return@launch
-                    try {
-                        exoPlayer?.let { player ->
-                            // Retry loading the media
-                            player.setMediaItem(MediaItem.fromUri(Uri.parse(selected?.url ?: videoUrl)))
-                            player.prepare()
-                            // Seek to the stored position after preparing
-                            player.seekTo(retryPosition)
-                            
-                            // Resume playback if it was playing before the error
-                            player.playWhenReady = wasPlaying
-                            
-                            // Update the UI state to match the player state
-                            isPlaying = wasPlaying
-                            isRetrying = false
-                            playerError = null
-                        }
-                    } catch (e: Exception) {
-                        // If retry fails, keep isRetrying true
+                    delay(1500L * retryCount)
+                    if (attempt != generation || playerError == null) return@launch
+                    isRetrying = false
+                    if (!online(context) || !activity.hasWindowFocus()) return@launch
+                    exoPlayer?.let { player ->
+                        playerError = null
+                        player.seekTo(failedPosition)
+                        player.prepare()
+                        player.play()
                     }
                 }
             }
         }
     }
-    
+
     LaunchedEffect(exoPlayer) {
         if (exoPlayer == null) return@LaunchedEffect
         
@@ -1079,39 +1061,6 @@ fun VideoPlayerScreen(
                         Spacer(modifier = Modifier.weight(1f))
                         
                         // Retry button when there's an error
-                        if (isRetrying) {
-                            Text(
-                                text = androidx.compose.ui.res.stringResource(playerError ?: R.string.retry_playback),
-                                color = Color.White,
-                                style = MaterialTheme.typography.bodySmall,
-                                modifier = Modifier
-                                    .clickable { 
-                                        retryCount = 0
-                                        try {
-                                            exoPlayer?.let { player ->
-                                                // Store current position and playback state before retrying
-                                                val retryPosition = exoPlayer?.currentPosition ?: currentPosition
-                                                val wasPlaying = true
-                                                player.setMediaItem(MediaItem.fromUri(Uri.parse(selected?.url ?: videoUrl)))
-                                                player.prepare()
-                                                // Seek to the stored position after preparing
-                                                player.seekTo(retryPosition)
-                                                // Resume playback if it was playing before the retry
-                                                player.playWhenReady = wasPlaying
-                                                // Update the UI state to match the player state
-                                                isPlaying = wasPlaying
-                                                isRetrying = false
-                                                playerError = null
-                                            }
-                                        } catch (e: Exception) {
-                                            // If manual retry fails, keep isRetrying true
-                                        }
-                                    }
-                                    .padding(horizontal = 8.dp)
-                            )
-                        }
-                        
-                        // Video speed controls
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
                             modifier = Modifier
@@ -1192,6 +1141,27 @@ fun VideoPlayerScreen(
             }
         }
         
+        playerError?.let { problem ->
+            PlaybackNotice(problem, isRetrying, selected, choices, retry = {
+                generation++
+                retryCount = 0
+                playerError = null
+                isRetrying = false
+                exoPlayer.seekTo(failedPosition)
+                exoPlayer.prepare()
+                exoPlayer.play()
+            }, switch = { choice ->
+                generation++
+                selected = choice
+                retryCount = 0
+                isRetrying = false
+                playerError = null
+                exoPlayer.setMediaItem(MediaItem.fromUri(choice.url), failedPosition)
+                exoPlayer.prepare()
+                exoPlayer.play()
+            }, back = onBack)
+        }
+
         if (ended && next != null) {
             Box(Modifier.align(Alignment.CenterEnd).padding(24.dp)) {
                 com.filmex.app.components.FilmexButton(androidx.compose.ui.res.stringResource(R.string.next_episode)) { playNext() }
