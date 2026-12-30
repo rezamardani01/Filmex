@@ -69,8 +69,7 @@ fun FilmexContentCard(movie: Movie, compact: Boolean = false, onClick: () -> Uni
             Text(movie.title, maxLines = 2, minLines = 2, overflow = TextOverflow.Ellipsis,
                 style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
             val info = remember(movie.genres, compact) {
-                movie.genres.asSequence().map { it.title.trim() }.filter { it.isNotBlank() }
-                    .distinct().take(if (compact) 1 else 2).joinToString(" • ")
+                genreTitles(movie.genres, if (compact) 1 else 2).joinToString(" • ")
             }
             Text(info, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant)

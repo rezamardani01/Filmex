@@ -793,8 +793,7 @@ fun FavoriteItemCard(
     }
     Text(favorite.title, Modifier.padding(top = 6.dp).clickable(onClick = onClick),
         minLines = 2, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, style = MaterialTheme.typography.titleSmall)
-    Text(listOfNotNull(favorite.year.takeIf { it > 0 }?.let { com.filmex.app.utils.LanguageUtils.digits(it.toString()) },
-        favorite.genres.firstOrNull()?.title).joinToString(" • "), maxLines = 1,
+    Text(remember(favorite.genres) { genreTitles(favorite.genres).joinToString(" • ") }, maxLines = 1,
         overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, style = MaterialTheme.typography.labelSmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant)
 }

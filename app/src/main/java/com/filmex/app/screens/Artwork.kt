@@ -206,3 +206,8 @@ internal fun genreScene(title: String): Int? {
 internal fun mainGenres(genres: List<Genre>) = genres.filter { it.id > 0 }
     .distinctBy { it.id }.mapNotNull { g -> genreScene(g.title)?.let { it to g } }
     .distinctBy { it.first }.sortedBy { it.first }.map { it.second }
+
+// The catalogue mixes genres with editorial shelves and format/quality labels.
+internal fun genreTitles(genres: List<Genre>, limit: Int = 2): List<String> =
+    genres.asSequence().map { it.title.trim() }.filter { genreScene(it) != null }
+        .distinct().take(limit).toList()

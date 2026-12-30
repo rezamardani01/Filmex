@@ -122,7 +122,7 @@ fun HomeScreen(films: MoviesViewModel, shows: SeriesViewModel, nav: NavControlle
                         val distance = kotlin.math.abs(pager.currentPage - i + pager.currentPageOffsetFraction).coerceIn(0f, 1f)
                         alpha = 1f - .28f * distance
                     }, home = true, badge = { FilmexRatingBadge(m.imdb) }) {
-                        Text((m.genres.take(2).map { it.title } + listOfNotNull(m.year.takeIf { it > 0 }?.let { com.filmex.app.utils.LanguageUtils.digits(it.toString()) }))
+                        Text((remember(m.genres) { genreTitles(m.genres) } + listOfNotNull(m.year.takeIf { it > 0 }?.let { com.filmex.app.utils.LanguageUtils.digits(it.toString()) }))
                             .joinToString(" • "), color = Color.White, maxLines = 1)
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             FilmexButton(stringResource(R.string.details)) { open(m) }
