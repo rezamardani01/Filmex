@@ -206,8 +206,6 @@ internal fun genreScene(title: String): Int? {
 // The API has one index for genres, editorial shelves, countries and formats.
 // New genre names do not need a matching illustration to be selectable.
 private val invalidTags = Regex("""\d|[۰-۹٠-٩]|برتر|پیشنهاد|دانلود|محبوب|اسکار|گلدن گلوب|تازه های|بروز شده|به روز شده|زیر\s*نویس|دوبله|کیفیت|آموزش زبان|پخش زنده|https?://|^(?:کره ای|ترکی|هندی|چینی ژاپنی|ژاپنی|چینی|صوتی|همه ژانرها|unknown|null|n/a|hd|full hd)$""", RegexOption.IGNORE_CASE)
-private fun normalizedTag(raw: String) = raw.trim().replace('ي','ی').replace('ك','ک')
-    .replace('‌',' ').replace(Regex("\\s+")," ")
 private fun canonicalTag(name: String) = when (name.replace(" ","")) {
     "وحشت" -> "ترسناک"
     "رمانتیک" -> "عاشقانه"

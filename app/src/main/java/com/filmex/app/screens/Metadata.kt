@@ -48,9 +48,9 @@ fun Metadata(entry: Movie, seasons: Int = 0) {
             }
             if (entry.imdb in .1..10.0) fact(Icons.Default.Star, R.string.score_label, entry.imdb.toString())
             if (entry.year > 0) fact(Icons.Default.DateRange, R.string.years_label, entry.year.toString())
-            fact(Icons.Default.Schedule, R.string.runtime_label, entry.duration)
-            fact(Icons.Default.Flag, R.string.country, entry.country.joinToString("، ") { it.title })
-            fact(Icons.Default.Movie, R.string.genres_list, entry.genres.joinToString("، ") { it.title })
+            entry.runtimeMinutes()?.let { fact(Icons.Default.Schedule, R.string.runtime_label, "$it دقیقه") }
+            fact(Icons.Default.Flag, R.string.country, entry.country.joinToString("، ") { regions[it.title.trim().lowercase()] ?: it.title })
+            fact(Icons.Default.Movie, R.string.genres_list, genreTitles(entry.genres, 6).joinToString("، "))
             fact(Icons.Default.Hd, R.string.quality_label, entry.sources.map { it.quality }
                 .filter { it.isNotBlank() && it != "Unknown" }.distinct().joinToString(" • "))
             with(entry.facts) {

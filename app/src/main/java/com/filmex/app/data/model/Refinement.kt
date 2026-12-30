@@ -28,7 +28,7 @@ data class Refinement(
                 } == true) &&
                 (country.isEmpty() || m.country.any { it.title == country }) &&
                 (quality.isEmpty() || m.sources.any { it.quality == quality }) &&
-                genres.all { name -> m.genres.any { it.title == name } } &&
+                genres.all { name -> m.genres.any { normalizedTag(it.title) == normalizedTag(name) } } &&
                 (firstYear == 0 || m.year >= firstYear) &&
                 (lastYear == 0 || m.year in 1..lastYear) &&
                 ((minScore == 0f && maxScore == 10f) ||
