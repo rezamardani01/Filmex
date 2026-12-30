@@ -86,7 +86,10 @@ class DownloadFlowTest {
                 played
             }
             activity.runOnUiThread { activity.finish() }
-            click(c.getString(R.string.dl_cancel))
+            click(c.getString(R.string.dl_delete_file))
+            compose.onNodeWithText(c.getString(R.string.dl_delete_title)).assertExists()
+            Assert.assertTrue(Transfers.file(c,id).isFile)
+            click(c.getString(R.string.dl_confirm_delete))
             compose.waitUntil(5000) { !Transfers.file(c,id).exists() }
         } finally {
             Transfers.stop(c,id,true)

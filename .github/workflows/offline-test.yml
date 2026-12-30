@@ -5,6 +5,7 @@ on:
     branches: [development, main]
     paths:
       - .github/workflows/offline-test.yml
+      - scripts/queue-gallery.py
       - app/src/androidTest/**
       - app/build.gradle.kts
       - app/src/main/java/com/filmex/app/Transfers.kt
@@ -59,8 +60,26 @@ jobs:
           mkdir -p app/src/androidTest/assets
           ffmpeg -loglevel error -f lavfi -i testsrc2=size=480x270:rate=24 -t 15 -an -c:v libx264 -preset ultrafast -pix_fmt yuv420p app/src/androidTest/assets/pattern.mp4
           ffmpeg -loglevel error -i app/src/androidTest/assets/pattern.mp4 -c copy -f mpegts app/src/androidTest/assets/fragment.ts
-          ./gradlew :app:connectedDebugAndroidTest -PfilmexUniversalDebug --console=plain
+          adb install -r app/build/outputs/apk/debug/*.apk
+          python3 scripts/queue-gallery.py
+          adb shell pm clear com.filmex.app
+          # Exercise the Wi-Fi-only queue on the emulator's cellular transport.
+          adb shell svc data enable
+          adb shell svc wifi disable
+          ./gradlew :app:connectedDebugAndroidTest -PfilmexUniversalDebug -Pandroid.testInstrumentationRunnerArguments.filmexGallery=true --console=plain
           adb logcat -d -s FilmexPlayback:I
+      - name: Collect emulator screenshots
+        if: always()
+        run: |
+          mkdir -p build/screenshots
+          for name in downloads-active downloads-paused downloads-confirm; do
+            adb pull "/sdcard/Download/filmex-$name.png" "build/screenshots/$name.png" || echo "No capture for $name"
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: filmex-interface
+          path: build/screenshots/*.png
       - uses: actions/upload-artifact@v4
         if: always()
         with:
