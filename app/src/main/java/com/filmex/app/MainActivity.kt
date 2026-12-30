@@ -4,7 +4,6 @@ import androidx.compose.ui.graphics.luminance
 
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 
-import android.content.pm.ActivityInfo
 import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -87,12 +86,6 @@ class MainActivity : ComponentActivity() {
         launch.setOnExitAnimationListener { splash ->
             splash.view.animate().alpha(0f).setDuration(180L).withEndAction { splash.remove() }.start()
         }
-        // Set default orientation to portrait for mobile/tablet
-        // For TV, we don't set orientation as it's typically fixed
-        if (!DeviceUtils.isTv(this)) {
-            requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
-        }
-        
         // Only use edge-to-edge on supported versions
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
             enableEdgeToEdge()
@@ -131,7 +124,7 @@ fun MainScreen(
     
     val currentBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = currentBackStackEntry?.destination?.route
-    val host = androidx.compose.ui.platform.LocalContext.current as? MainActivity
+    val host = androidx.activity.compose.LocalActivity.current as? MainActivity
     val target = host?.notificationSeries
     LaunchedEffect(target, currentRoute) {
         if (host != null && target != null && currentRoute != null && currentRoute != AppScreens.Splash.route) {
