@@ -17,6 +17,12 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.graphics.layer.drawLayer
+import androidx.compose.ui.graphics.rememberGraphicsLayer
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -85,7 +91,7 @@ internal fun UpdateHost(
     }
     val active = transition.targetState || transition.currentState || !transition.isIdle
     CompositionLocalProvider(LocalUpdates provides model) {
-        content(if (active) Modifier.blur(14.dp) else Modifier)
+        content(if (active) frostedBackdrop() else Modifier)
     }
     if (!active) return
     val release = visible ?: return
@@ -98,6 +104,27 @@ internal fun UpdateHost(
                 UpdateCard(model, release)
             }
         }
+    }
+}
+
+@Composable
+private fun frostedBackdrop(): Modifier {
+    if (android.os.Build.VERSION.SDK_INT >= 31) return Modifier.blur(14.dp)
+    // On older devices downsample the live layer on the GPU. Keep the same
+    // input bounds and never copy the activity into a full-size bitmap.
+    val layer = rememberGraphicsLayer()
+    return Modifier.drawWithContent {
+        if (size.width < 1f || size.height < 1f) return@drawWithContent
+        val factor = 7.dp.toPx()
+        val small = IntSize((size.width / factor).toInt().coerceAtLeast(1),
+            (size.height / factor).toInt().coerceAtLeast(1))
+        val sx = small.width / size.width
+        val sy = small.height / size.height
+        layer.compositingStrategy = androidx.compose.ui.graphics.layer.CompositingStrategy.Offscreen
+        layer.record(size = small) {
+            scale(sx, sy, Offset.Zero) { this@drawWithContent.drawContent() }
+        }
+        scale(1f / sx, 1f / sy, Offset.Zero) { drawLayer(layer) }
     }
 }
 

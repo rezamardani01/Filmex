@@ -15,7 +15,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        device: [phone, tv]
+        device: [phone, tv, legacy]
     timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
@@ -39,6 +39,9 @@ jobs:
           if [[ "${{ matrix.device }}" == tv ]]; then
             image=$(sdkmanager --list | awk '/system-images;android-(3[1-6]);android-tv;x86_64 / {print $1}' | sort -u | tail -1)
             test -n "$image"
+          fi
+          if [[ "${{ matrix.device }}" == legacy ]]; then
+            image='system-images;android-30;default;x86_64'
           fi
           echo "$image"
           sdkmanager "$image"
@@ -75,11 +78,13 @@ jobs:
             for name in update-offer update-settings; do
               adb exec-out run-as com.filmex.app cat "files/$name.png" > "build/updates/$device-$name.png"
             done
-            grep -q 'OK (3 tests)' "build/updates/$device.txt"
+            grep -q 'OK (4 tests)' "build/updates/$device.txt"
           }
           if [[ "${{ matrix.device }}" == tv ]]; then
             adb shell pm list features | grep 'android.software.leanback'
             test_size tv 1920x1080 320
+          elif [[ "${{ matrix.device }}" == legacy ]]; then
+            test_size legacy 720x1280 320
           else
             test_size phone 1080x1920 400
             test_size tablet 1600x2560 320

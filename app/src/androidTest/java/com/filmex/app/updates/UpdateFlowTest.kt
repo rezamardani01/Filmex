@@ -158,6 +158,37 @@ class UpdateFlowTest {
         assertEquals(2, requests.get())
     }
 
+    @Test fun deferredUntilHomeAndLimitedAcrossEntries() {
+        val release = release()
+        lateinit var model: UpdateModel
+        val route = androidx.compose.runtime.mutableStateOf(AppScreens.Movies.route)
+        compose.setContent {
+            model = viewModel { UpdateModel(store, "0.0.0", {
+                if (requests.incrementAndGet() == 1) ReleaseResult.Checked(release)
+                else ReleaseResult.Limited(time.get() + 60000L)
+            }, time::get) }
+            FilmexTheme { UpdateHost(route.value, model) { } }
+        }
+        compose.waitUntil(10000) { model.offer != null }
+        compose.onNodeWithText(app.getString(R.string.update_title)).assertDoesNotExist()
+        compose.runOnIdle { route.value = AppScreens.Home.route }
+        click(R.string.update_ignore)
+        waitFor(R.string.update_title, false)
+        time.addAndGet(CACHE_MS)
+        compose.runOnIdle { model.onEntry() }
+        compose.waitUntil(10000) { !model.checking }
+        assertEquals(2, requests.get())
+        assertNull(model.offer)
+        assertEquals(0, model.message)
+        assertEquals(time.get() + 60000L, store.read().limitedUntil)
+        compose.runOnIdle {
+            model.onEntry()
+            model.manual(AppScreens.Settings.route)
+        }
+        assertEquals(2, requests.get())
+        assertEquals(R.string.update_rate_limited, model.message)
+    }
+
     @Test fun cachePersistsAndFailureIsQuiet() {
         val release = release()
         store.read()
