@@ -9,6 +9,11 @@ import coil.disk.DiskCache
 import coil.memory.MemoryCache
 
 class FilmexApplication : Application(), ImageLoaderFactory {
+    override fun onCreate() {
+        super.onCreate()
+        Transfers.observeNetwork(this)
+    }
+
     override fun newImageLoader(): ImageLoader {
         val lowRam = getSystemService(ActivityManager::class.java).isLowRamDevice
         val heap = Runtime.getRuntime().maxMemory()

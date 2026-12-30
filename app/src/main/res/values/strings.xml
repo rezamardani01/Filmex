@@ -288,16 +288,29 @@
     <string name="runtime_label">مدت زمان</string>
     <string name="dl_title">دانلودها</string>
     <string name="dl_add">دانلود داخلی • با مجوز ذخیره</string>
-    <string name="dl_wifi">دانلود جدید فقط با وای‌فای</string>
+    <string name="dl_wifi">دانلود فقط با وای‌فای</string>
     <string name="dl_resume">ادامه</string>
-    <string name="dl_wait">در صف یا منتظر شبکه</string>
+    <string name="dl_wait">در صف دانلود</string>
     <string name="dl_done">آمادهٔ پخش آفلاین</string>
     <string name="dl_fail">دریافت ناموفق یا فایل ناقص</string>
     <string name="dl_space">فضای ذخیره‌سازی کافی نیست</string>
     <string name="dl_rate">%1$s از %2$s • %3$s بر ثانیه • %4$s ثانیه مانده</string>
     <string name="dl_empty">هنوز دانلودی اضافه نکرده‌اید</string>
     <string name="dl_pause">متوقف شده</string>
-    <string name="dl_cancel">لغو و حذف</string>
+    <string name="dl_cancel">حذف از صف</string>
+    <string name="dl_stop">توقف</string>
+    <string name="dl_connecting">در حال اتصال به سرور…</string>
+    <string name="dl_wifi_wait">منتظر اتصال به وای‌فای</string>
+    <string name="dl_network_wait">منتظر اتصال به اینترنت</string>
+    <string name="dl_retrying">اتصال برقرار نشد، تلاش مجدد خودکار</string>
+    <string name="dl_connection_failed">سرور پاسخ نداد. شبکه یا کیفیت دیگری را امتحان کنید.</string>
+    <string name="dl_security">اتصال امن به سرور دانلود برقرار نشد.</string>
+    <string name="dl_remove_title">از صف دانلود حذف شود؟</string>
+    <string name="dl_remove_body">با حذف «%1$s»، بخش دریافت‌شده هم از دستگاه پاک می‌شود.</string>
+    <string name="dl_delete_file">حذف فایل</string>
+    <string name="dl_delete_title">فایل دانلودشده حذف شود؟</string>
+    <string name="dl_delete_body">پس از حذف «%1$s»، برای تماشای آفلاین باید آن را دوباره دانلود کنید.</string>
+    <string name="dl_confirm_delete">حذف</string>
     <string name="dl_queued">به دانلودها اضافه شد</string>
     <string name="score_label">امتیاز IMDb</string>
     <string name="preview_play">پخش پیش‌نمایش</string>
@@ -356,7 +369,7 @@
         <item>قرمز پیش‌فرض</item><item>سبزآبی</item><item>زرشکی</item><item>صورتی</item>
         <item>بنفش</item><item>سبز</item><item>آبی</item><item>طلایی</item>
     </string-array>
-    <string name="playback_insecure">پیوند ناامن • تلاش دوباره</string>
+    <string name="playback_insecure">اتصال امن برقرار نشد • کیفیت دیگری را امتحان کنید</string>
     <string name="playback_denied">دسترسی رد شد • تلاش دوباره</string>
     <string name="playback_gone">فایل در دسترس نیست • تلاش دوباره</string>
     <string name="playback_network">خطای اتصال • تلاش دوباره</string>

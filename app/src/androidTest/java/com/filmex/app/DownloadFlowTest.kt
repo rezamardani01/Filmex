@@ -65,7 +65,11 @@ class DownloadFlowTest {
             click("A")
             click(c.getString(R.string.fx_save))
             compose.waitUntil(30000) { Transfers.file(c, "$id.part").length() > 0 }
-            click(c.getString(R.string.ui_pause))
+            click(c.getString(R.string.dl_stop))
+            click(c.getString(R.string.dl_cancel))
+            compose.onNodeWithText(c.getString(R.string.dl_remove_title)).assertExists()
+            click(c.getString(R.string.ui_cancel))
+            Assert.assertTrue(Transfers.prefs(c).contains(id))
             click(c.getString(R.string.dl_resume))
             compose.waitUntil(40000) { Transfers.file(c,id).exists() }
             Assert.assertTrue(resumed.get())
@@ -105,7 +109,8 @@ class DownloadFlowTest {
         server.enqueue(MockResponse().setHeader("Content-Type","video/mp2t").setBody(Buffer().write(bytes)))
         server.start()
         val original = Transfers.client
-        val url = server.url("/film.m3u8").toString()
+        // The catalogue can return an HTTP URL for a TLS-capable origin.
+        val url = server.url("/film.m3u8").toString().replaceFirst("https:", "http:")
         val id = UUID.nameUUIDFromBytes(url.toByteArray()).toString()
         try {
             Transfers.client = original.newBuilder().sslSocketFactory(peer.sslSocketFactory(), peer.trustManager).build()

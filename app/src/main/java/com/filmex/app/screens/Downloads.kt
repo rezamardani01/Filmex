@@ -1,6 +1,12 @@
 package com.filmex.app.screens
 
 import android.net.Uri
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.foundation.*
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
@@ -32,6 +38,7 @@ fun Downloads() {
     val c = LocalContext.current
     val p = remember { Transfers.prefs(c) }
     var wifi by remember { mutableStateOf(p.getBoolean("wifi", false)) }
+    var removeId by rememberSaveable { mutableStateOf<String?>(null) }
     val rows by remember(p) {
         val app = c.applicationContext
         val manager = WorkManager.getInstance(app)
@@ -61,10 +68,21 @@ fun Downloads() {
                             "manifest" -> R.string.fx_protected
                             "unsupported" -> R.string.fx_unavailable
                             "size" -> R.string.fx_unknown_size
+                            "security" -> R.string.dl_security
+                            "connection" -> R.string.dl_connection_failed
                             else -> R.string.dl_fail
                         }
-                        work?.state == androidx.work.WorkInfo.State.RUNNING && work.progress.getLong("rate", 0L) > 0 -> R.string.fx_running
                         work == null -> R.string.dl_fail
+                        p.contains("$id.wait") -> when (p.getString("$id.wait", "")) {
+                            "wifi" -> R.string.dl_wifi_wait
+                            "network" -> R.string.dl_network_wait
+                            else -> R.string.dl_retrying
+                        }
+                        work.state == androidx.work.WorkInfo.State.RUNNING -> when {
+                            work.progress.getLong("rate", 0L) > 0 -> R.string.fx_running
+                            work.progress.getBoolean("connecting", false) -> R.string.dl_connecting
+                            else -> R.string.dl_wait
+                        }
                         else -> R.string.dl_wait
                     }
                     TransferRow(id, p.getString(id, "").orEmpty(), state,
@@ -76,16 +94,51 @@ fun Downloads() {
     val sections = remember(rows) {
         listOf(R.string.fx_running, R.string.dl_wait, R.string.dl_pause, R.string.dl_done, R.string.dl_fail)
             .map { group ->
-                group to rows.filter { it.state == group || (group == R.string.dl_fail &&
-                    it.state in listOf(R.string.dl_space, R.string.fx_protected, R.string.fx_unavailable, R.string.fx_unknown_size)) }
+                group to rows.filter { row ->
+                    group == when (row.state) {
+                        R.string.dl_connecting, R.string.fx_running -> R.string.fx_running
+                        R.string.dl_wait, R.string.dl_wifi_wait, R.string.dl_network_wait, R.string.dl_retrying -> R.string.dl_wait
+                        R.string.dl_done, R.string.dl_pause -> row.state
+                        else -> R.string.dl_fail
+                    }
+                }
             }.filter { it.second.isNotEmpty() }
     }
+    // Keep the dialog outside list items: progress can move a transfer between sections.
+    rows.firstOrNull { it.id == removeId }?.let { row ->
+        val done = row.state == R.string.dl_done
+        val colors = MaterialTheme.colorScheme
+        AlertDialog(
+            onDismissRequest = { removeId = null },
+            containerColor = colors.surfaceContainerHigh,
+            icon = {
+                Box(Modifier.size(54.dp).background(colors.error.copy(.12f), CircleShape),
+                    contentAlignment = Alignment.Center) {
+                    Icon(Icons.Default.DeleteOutline, null, tint = colors.error, modifier = Modifier.size(28.dp))
+                }
+            },
+            title = { Text(stringResource(if (done) R.string.dl_delete_title else R.string.dl_remove_title),
+                style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold) },
+            text = { Text(stringResource(if (done) R.string.dl_delete_body else R.string.dl_remove_body, row.title),
+                style = MaterialTheme.typography.bodyLarge) },
+            confirmButton = {
+                Button(onClick = { removeId = null; Transfers.stop(c, row.id, true) },
+                    colors = ButtonDefaults.buttonColors(containerColor = colors.error, contentColor = colors.onError),
+                    shape = Cinema.corner) { Text(stringResource(R.string.dl_confirm_delete)) }
+            },
+            dismissButton = { TextButton(onClick = { removeId = null }) { Text(stringResource(R.string.ui_cancel)) } }
+        )
+    }
     val header: @Composable () -> Unit = {
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(stringResource(R.string.dl_title), style = MaterialTheme.typography.headlineMedium)
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.dl_wifi), Modifier.weight(1f))
-                Switch(wifi, { wifi = it; p.edit().putBoolean("wifi", it).apply() })
+        Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            Text(stringResource(R.string.dl_title), style = MaterialTheme.typography.headlineMedium,
+                fontWeight = FontWeight.Bold)
+            Row(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainer, Cinema.corner)
+                .padding(horizontal = 16.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Icon(Icons.Default.Wifi, null, tint = MaterialTheme.colorScheme.primary)
+                Text(stringResource(R.string.dl_wifi), Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
+                Switch(wifi, { wifi = it; Transfers.setWifiOnly(c, it) })
             }
         }
     }
@@ -99,7 +152,7 @@ fun Downloads() {
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
             sections.forEach { (group, batch) ->
                 Text(stringResource(group), style = MaterialTheme.typography.titleLarge)
-                batch.forEach { row -> key(row.id) { DownloadItem(row, group) } }
+                batch.forEach { row -> key(row.id) { DownloadItem(row, group) { removeId = row.id } } }
             }
         }
     } else {
@@ -110,7 +163,7 @@ fun Downloads() {
                     Text(stringResource(group), style = MaterialTheme.typography.titleLarge)
                 }
                 items(batch, key = { "$group-${it.id}" }, contentType = { "transfer" }) { row ->
-                    DownloadItem(row, group)
+                    DownloadItem(row, group) { removeId = row.id }
                 }
             }
         }
@@ -118,67 +171,93 @@ fun Downloads() {
 }
 
 @Composable
-private fun DownloadItem(row: TransferRow, group: Int) {
+private fun DownloadItem(row: TransferRow, group: Int, onRemove: () -> Unit) {
     val c = LocalContext.current
     val p = remember(c) { Transfers.prefs(c) }
-    // A transfer can move to another section during a layout pass. Keep one root per
-    // stable key; animate only the fill, not placement between section headers.
-    Column(Modifier.fillMaxWidth()) {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            coil.compose.AsyncImage(p.getString("${row.id}.poster", null), null,
-                Modifier.width(78.dp).aspectRatio(.68f).clip(Cinema.corner),
-                error = androidx.compose.ui.res.painterResource(R.drawable.cover_stub), contentScale = ContentScale.Crop)
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(row.title, style = MaterialTheme.typography.titleMedium, maxLines = 2,
-                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
-            val target = if (row.percent >= 0) row.percent / 100f else
-                (row.bytes.toFloat() / row.total.coerceAtLeast(1)).coerceIn(0f, 1f)
-            val progress = androidx.compose.animation.core.animateFloatAsState(target, label = "download")
-            val fill = MaterialTheme.colorScheme.primary
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(p.getString("${row.id}.quality", "").orEmpty(), style = MaterialTheme.typography.labelSmall)
-                Box(Modifier.weight(1f).padding(horizontal = 8.dp).height(5.dp)
-                    .clip(Cinema.corner).background(MaterialTheme.colorScheme.surfaceVariant)) {
-                    Canvas(Modifier.fillMaxSize()) {
-                        val w = size.width * progress.value.coerceIn(0f, 1f)
-                        val x = if (layoutDirection == androidx.compose.ui.unit.LayoutDirection.Rtl) size.width - w else 0f
-                        drawRect(fill, androidx.compose.ui.geometry.Offset(x, 0f), androidx.compose.ui.geometry.Size(w, size.height))
+    val colors = MaterialTheme.colorScheme
+    val done = group == R.string.dl_done
+    val active = group == R.string.fx_running || group == R.string.dl_wait
+    val accent = if (done) Cinema.success else colors.primary
+    val target = when {
+        done -> 1f
+        row.percent >= 0 -> row.percent / 100f
+        row.total > 0 -> row.bytes.toFloat() / row.total
+        else -> 0f
+    }.coerceIn(0f, 1f)
+    val progress = androidx.compose.animation.core.animateFloatAsState(target, label = "download")
+    fun size(bytes: Long) = Formatter.formatShortFileSize(c, bytes)
+    val label = when {
+        done -> R.string.ui_play
+        active -> R.string.dl_stop
+        group == R.string.dl_pause -> R.string.dl_resume
+        else -> R.string.ui_retry
+    }
+    Surface(Modifier.fillMaxWidth(), shape = Cinema.corner, color = colors.surfaceContainer,
+        border = BorderStroke(1.dp, colors.onSurface.copy(.08f))) {
+        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                coil.compose.AsyncImage(p.getString("${row.id}.poster", null), null,
+                    Modifier.width(72.dp).aspectRatio(2f / 3).clip(Cinema.corner),
+                    error = androidx.compose.ui.res.painterResource(R.drawable.cover_stub), contentScale = ContentScale.Crop)
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(row.title, style = MaterialTheme.typography.titleMedium, maxLines = 2,
+                        fontWeight = FontWeight.SemiBold, overflow = TextOverflow.Ellipsis)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(p.getString("${row.id}.quality", "").orEmpty(), Modifier.weight(1f),
+                            maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.labelMedium,
+                            color = colors.onSurfaceVariant)
+                        if (row.total > 0 || row.percent >= 0) Text(
+                            com.filmex.app.utils.LanguageUtils.digits((target * 100).toInt().toString()) + "٪",
+                            style = MaterialTheme.typography.labelLarge, color = accent)
                     }
+                    if (row.state == R.string.dl_connecting) LinearProgressIndicator(
+                        modifier = Modifier.fillMaxWidth().height(5.dp).clip(CircleShape), color = accent)
+                    else LinearProgressIndicator(progress = { progress.value },
+                        modifier = Modifier.fillMaxWidth().height(5.dp).clip(CircleShape), color = accent,
+                        trackColor = colors.onSurface.copy(.12f))
+                    val message = when {
+                        row.state == R.string.fx_running && row.total > 0 && row.rate > 0 ->
+                            stringResource(R.string.dl_rate, size(row.bytes), size(row.total), size(row.rate),
+                                ((row.total - row.bytes).coerceAtLeast(0) / row.rate).toString())
+                        done -> size(row.total)
+                        row.bytes > 0 && group != R.string.dl_fail -> stringResource(row.state) + "  •  " + size(row.bytes)
+                        else -> stringResource(row.state)
+                    }
+                    Text(message, style = MaterialTheme.typography.bodySmall,
+                        color = if (group == R.string.dl_fail) colors.error else colors.onSurfaceVariant)
                 }
-                Text(com.filmex.app.utils.LanguageUtils.digits((target * 100).toInt().toString()) + "٪",
-                    style = MaterialTheme.typography.labelMedium)
             }
-            fun size(bytes: Long) = Formatter.formatShortFileSize(c, bytes)
-            Text(if (row.total == 0L && row.percent >= 0) size(row.bytes) + " • " + stringResource(row.state) else if (row.rate > 0 && row.state == R.string.fx_running) stringResource(R.string.dl_rate, size(row.bytes), size(row.total),
-                size(row.rate), ((row.total - row.bytes) / row.rate).toString())
-                else if (group == R.string.dl_fail) stringResource(row.state) else if (row.total > 0) size(row.bytes) + " / " + size(row.total) else stringResource(row.state),
-                style = MaterialTheme.typography.bodySmall)
-            Row {
-                TextButton(onClick = {
-                    when (row.state) {
-                        R.string.dl_done -> {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                FilledTonalButton(onClick = {
+                    when {
+                        done -> {
                             val manifest = Transfers.file(c, "${row.id}.m3u8")
                             val source = Source(0, "", "file", Uri.fromFile(if (manifest.exists()) manifest else Transfers.file(c, row.id)).toString())
                             VideoPlayerActivity.play(c, WatchPoint(row.id.hashCode() or Int.MIN_VALUE, row.title, ""),
                                 source, listOf(source))
                         }
-                        R.string.fx_running, R.string.dl_wait -> Transfers.stop(c, row.id, false)
+                        active -> Transfers.stop(c, row.id, false)
                         else -> Transfers.start(c, row.id)
                     }
-                }) {
-                    Text(stringResource(when (row.state) {
-                        R.string.dl_done -> R.string.ui_play
-                        R.string.fx_running, R.string.dl_wait -> R.string.ui_pause
-                        R.string.dl_pause -> R.string.dl_resume
-                        else -> R.string.ui_retry
-                    }))
+                }, modifier = Modifier.weight(1f), shape = Cinema.corner, contentPadding = PaddingValues(8.dp),
+                    colors = ButtonDefaults.filledTonalButtonColors(containerColor = colors.primary.copy(.12f),
+                        contentColor = colors.primary)) {
+                    Icon(when {
+                        active -> Icons.Default.Pause
+                        group == R.string.dl_fail -> Icons.Default.Refresh
+                        else -> Icons.Default.PlayArrow
+                    }, null, Modifier.size(19.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text(stringResource(label))
                 }
-                TextButton(onClick = { Transfers.stop(c, row.id, true) }) {
-                    Text(stringResource(R.string.dl_cancel))
+                OutlinedButton(onClick = onRemove, modifier = Modifier.weight(1f), shape = Cinema.corner,
+                    border = BorderStroke(1.dp, colors.onSurface.copy(.15f)), contentPadding = PaddingValues(8.dp),
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = colors.onSurface)) {
+                    Icon(Icons.Default.DeleteOutline, null, Modifier.size(19.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text(stringResource(if (done) R.string.dl_delete_file else R.string.dl_cancel))
                 }
-            }
             }
         }
-        HorizontalDivider()
     }
 }
