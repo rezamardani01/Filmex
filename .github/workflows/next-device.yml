@@ -1,5 +1,8 @@
 name: Filmex device verification
 on:
+  push:
+    branches: [development]
+    paths: [.github/workflows/next-device.yml, scripts/next-device.py]
   workflow_dispatch:
     inputs:
       suite:
@@ -13,7 +16,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 42
     env:
-      SUITE: ${{ inputs.suite }}
+      SUITE: ${{ inputs.suite || 'catalog' }}
     steps:
       - uses: actions/checkout@v4
         with:
