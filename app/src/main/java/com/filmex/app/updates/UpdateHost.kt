@@ -17,6 +17,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.drawscope.scale
@@ -134,9 +135,19 @@ private fun UpdateCard(model: UpdateModel, release: FilmexRelease) {
     BoxWithConstraints(Modifier.padding(horizontal = 16.dp, vertical = 14.dp)) {
         val wide = maxWidth >= 640.dp && maxHeight < 640.dp
         val compact = maxHeight < 520.dp
+        val narrow = maxWidth < 350.dp
         val scroll = rememberScrollState()
         val scope = rememberCoroutineScope()
-        val notes = Modifier.verticalScroll(scroll).onPreviewKeyEvent {
+        // Keep the actions fixed. A fading edge indicates additional notes without
+        // leaving a clipped line immediately above the download button.
+        val notes = Modifier.drawWithCache {
+            val bottom = Brush.verticalGradient(listOf(Color.Transparent, Color(0xFF181820)),
+                startY = (size.height - 26.dp.toPx()).coerceAtLeast(0f), endY = size.height)
+            onDrawWithContent {
+                drawContent()
+                if (scroll.canScrollForward) drawRect(bottom)
+            }
+        }.verticalScroll(scroll).onPreviewKeyEvent {
             if (it.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
             val delta = when {
                 it.key == Key.DirectionDown && scroll.canScrollForward -> 1
@@ -168,7 +179,7 @@ private fun UpdateCard(model: UpdateModel, release: FilmexRelease) {
                 Column(glass, horizontalAlignment = Alignment.CenterHorizontally) {
                     Column(Modifier.weight(1f, fill = false).then(notes),
                         horizontalAlignment = Alignment.CenterHorizontally) {
-                        ReleaseHeader(model.installed, release, compact)
+                        ReleaseHeader(model.installed, release, compact, narrow)
                         HorizontalDivider(Modifier.padding(vertical = 16.dp), color = Edge)
                         ReleaseNotes(release.notes)
                     }
@@ -180,7 +191,7 @@ private fun UpdateCard(model: UpdateModel, release: FilmexRelease) {
 }
 
 @Composable
-private fun ReleaseHeader(installed: String, release: FilmexRelease, compact: Boolean) {
+private fun ReleaseHeader(installed: String, release: FilmexRelease, compact: Boolean, narrow: Boolean = false) {
     val pulse = if (LocalMotion.current) rememberInfiniteTransition(label = "update").animateFloat(0f, 1f,
         infiniteRepeatable(tween(1300), RepeatMode.Reverse), label = "update-ring") else null
     Box(Modifier.size(if (compact) 50.dp else 68.dp), contentAlignment = Alignment.Center) {
@@ -197,7 +208,7 @@ private fun ReleaseHeader(installed: String, release: FilmexRelease, compact: Bo
     }
     Text(stringResource(R.string.update_title), Modifier.padding(top = 12.dp, bottom = 16.dp),
         style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold,
-        fontSize = 20.sp, textAlign = TextAlign.Center)
+        fontSize = if (narrow) 18.sp else 20.sp, textAlign = TextAlign.Center)
     Row(Modifier.fillMaxWidth().clip(Inner).background(Color.White.copy(.055f)).border(1.dp, Edge, Inner)
         .padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
         VersionLabel(R.string.update_installed, installed, Color.White)

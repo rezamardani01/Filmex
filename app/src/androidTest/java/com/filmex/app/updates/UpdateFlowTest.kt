@@ -55,6 +55,22 @@ class UpdateFlowTest {
         compose.waitForIdle()
     }
 
+    private fun verifyOfficialLink(label: Int, path: String) {
+        val filter = IntentFilter(Intent.ACTION_VIEW).apply {
+            addCategory(Intent.CATEGORY_BROWSABLE)
+            addDataScheme("https")
+            addDataAuthority("github.com", null)
+            addDataPath(path, PatternMatcher.PATTERN_LITERAL)
+        }
+        val monitor = instrumentation.addMonitor(filter, Instrumentation.ActivityResult(Activity.RESULT_CANCELED, null), true)
+        try {
+            click(label)
+            assertEquals(1, monitor.hits)
+        } finally {
+            instrumentation.removeMonitor(monitor)
+        }
+    }
+
     private fun capture(name: String) {
         if (!gallery) return
         Thread.sleep(1300)
@@ -103,20 +119,8 @@ class UpdateFlowTest {
         time.addAndGet(CACHE_MS)
         compose.runOnIdle { model.onEntry() }
         waitFor(R.string.update_title)
-        val filter = IntentFilter(Intent.ACTION_VIEW).apply {
-            addCategory(Intent.CATEGORY_BROWSABLE)
-            addDataScheme("https")
-            addDataAuthority("github.com", null)
-            addDataPath("/rezamardani01/Filmex/releases/latest/download/Filmex-universal.apk", PatternMatcher.PATTERN_LITERAL)
-        }
-        val monitor = instrumentation.addMonitor(filter, Instrumentation.ActivityResult(Activity.RESULT_CANCELED, null), true)
-        try {
-            click(R.string.update_get)
-            waitFor(R.string.update_title, false)
-            assertEquals(1, monitor.hits)
-        } finally {
-            instrumentation.removeMonitor(monitor)
-        }
+        verifyOfficialLink(R.string.update_get, "/rezamardani01/Filmex/releases/latest/download/Filmex-universal.apk")
+        waitFor(R.string.update_title, false)
         compose.runOnIdle { model.onEntry() }
         assertNull(model.offer)
     }
@@ -150,6 +154,7 @@ class UpdateFlowTest {
         compose.onNodeWithText(app.getString(R.string.update_auto)).performClick()
         compose.runOnIdle { assertTrue(store.read().automatic) }
         capture("update-settings")
+        verifyOfficialLink(R.string.update_history, "/rezamardani01/Filmex/releases")
         result = result.copy(version = "3.0.0")
         click(R.string.ui_check_for_updates)
         waitFor(R.string.update_title)
