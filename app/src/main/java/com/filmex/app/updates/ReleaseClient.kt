@@ -105,7 +105,11 @@ internal class ReleaseClient(
                 200 -> {
                     val source = checkNotNull(response.body).source()
                     require(!source.request(1024L * 1024L))
-                    ReleaseResult.Checked(parseRelease(source.readUtf8()))
+                    val release = parseRelease(source.readUtf8())
+                    // Releases may be visible before the universal APK finishes uploading.
+                    // Retry later instead of caching an unusable download for twelve hours.
+                    if (release != null && release.bytes == null) ReleaseResult.Failed
+                    else ReleaseResult.Checked(release)
                 }
                 404 -> ReleaseResult.Checked(null)
                 403, 429 -> {

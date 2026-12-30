@@ -88,7 +88,11 @@ class UpdatePolicyTest {
             assertSame(ReleaseResult.Failed, api.fetch())
             server.enqueue(MockResponse().setResponseCode(302).setHeader("Location", "https://example.invalid"))
             assertSame(ReleaseResult.Failed, api.fetch())
-            assertEquals(7, server.requestCount)
+            server.enqueue(MockResponse().setBody(json.replace("Filmex-universal.apk", "Filmex.aab")))
+            assertSame(ReleaseResult.Failed, api.fetch())
+            server.enqueue(MockResponse().setBody(json.replace("\"size\":3000000", "\"size\":3000000,\"state\":\"starter\"")))
+            assertSame(ReleaseResult.Failed, api.fetch())
+            assertEquals(9, server.requestCount)
         }
     }
 }
