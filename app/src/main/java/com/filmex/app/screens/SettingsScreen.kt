@@ -13,8 +13,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.foundation.layout.*
 
-import android.content.Intent
-import android.net.Uri
 import android.util.Log
 import android.view.KeyEvent
 import android.widget.Toast
@@ -106,7 +104,6 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.navigation.NavController
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.decodeFromString
@@ -126,10 +123,7 @@ fun SettingsScreen(
     var videoPlayerSettings by remember { mutableStateOf(StorageUtils.loadVideoPlayerSettings(context)) }
     var fontSettings by remember { mutableStateOf(StorageUtils.loadFontSettings(context)) }
     var showResetDialog by remember { mutableStateOf(false) }
-    var showUpdateDialog by remember { mutableStateOf(false) }
     var showClearWatchedEpisodesDialog by remember { mutableStateOf(false) }
-    var latestVersionUrl by remember { mutableStateOf("") }
-    var isCheckingUpdate by remember { mutableStateOf(false) }
     var watchedEpisodesCacheSize by remember { mutableStateOf(0L) }
 
 
@@ -178,9 +172,11 @@ fun SettingsScreen(
     }
 
     // Reset all settings to defaults
+    val updates = com.filmex.app.updates.LocalUpdates.current
     var resetRevision by remember { mutableStateOf(0) }
     fun resetToDefaults() {
         context.getSharedPreferences("experience", 0).edit().clear().apply()
+        updates.automatic(true)
         resetRevision++
         val defaultSettings = ThemeSettings()
         updateThemeSettings(defaultSettings)
@@ -219,20 +215,6 @@ fun SettingsScreen(
         } catch (e: Exception) {
             Log.e("SettingsScreen", "Error clearing watched episodes", e)
             Toast.makeText(context, context.getString(com.filmex.app.R.string.message_error_clearing_cache), Toast.LENGTH_SHORT).show()
-        }
-    }
-
-    val updateScope = androidx.compose.runtime.rememberCoroutineScope()
-    fun checkForUpdates() {
-        if (isCheckingUpdate) return
-        isCheckingUpdate = true
-        updateScope.launch {
-            val result = checkRelease()
-            isCheckingUpdate = false
-            if (result == R.string.release_open || result == R.string.release_unknown) {
-                latestVersionUrl = "https://github.com/rezamardani01/Filmex/releases/latest"
-                showUpdateDialog = true
-            } else Toast.makeText(context, result, Toast.LENGTH_LONG).show()
         }
     }
 
@@ -302,9 +284,7 @@ fun SettingsScreen(
             item {
                 Row(Modifier.fillMaxWidth().padding(vertical = 12.dp).height(IntrinsicSize.Min),
                     horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    SettingsAction(Icons.Default.SystemUpdate, R.string.ui_check_for_updates, isCheckingUpdate) {
-                        checkForUpdates()
-                    }
+                    SettingsAction(Icons.Default.SystemUpdate, R.string.update_settings) { page = UPDATE_PAGE }
                     SettingsAction(Icons.Default.Restore, R.string.ui_reset_to_defaults) { showResetDialog = true }
                 }
             }
@@ -313,7 +293,8 @@ fun SettingsScreen(
                 TextButton(onClick = { page = 0 }) {
                     Text(stringResource(R.string.ui_back))
                 }
-                Text(stringResource(sections[page - 1].second), style = MaterialTheme.typography.headlineSmall)
+                Text(stringResource(if (page == UPDATE_PAGE) R.string.update_settings else sections[page - 1].second),
+                    style = MaterialTheme.typography.headlineSmall)
             }
             if (page == 1) {
                 item {
@@ -598,7 +579,8 @@ fun SettingsScreen(
 
 
             }
-            item { androidx.compose.runtime.key(page) { Preferences(resetRevision, page) } }
+            if (page == UPDATE_PAGE) item { com.filmex.app.updates.UpdatePreferences() }
+            else item { androidx.compose.runtime.key(page) { Preferences(resetRevision, page) } }
         }
     }
 
@@ -662,36 +644,6 @@ fun SettingsScreen(
         )
     }
 
-    // Update available dialog
-    if (showUpdateDialog) {
-        AlertDialog(
-            onDismissRequest = { showUpdateDialog = false },
-            title = {
-                Text(text = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_update_available))
-            },
-            text = {
-                Text(androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_a_new_version_of_the_app_is_available_would_you_like_to_download_it_now))
-            },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(latestVersionUrl))
-                        context.startActivity(intent)
-                        showUpdateDialog = false
-                    }
-                ) {
-                    Text(androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_download))
-                }
-            },
-            dismissButton = {
-                TextButton(
-                    onClick = { showUpdateDialog = false }
-                ) {
-                    Text(androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_later))
-                }
-            }
-        )
-    }
 }
 
 @Composable
@@ -849,15 +801,16 @@ fun ColorOptionButton(
     }
 }
 
+private const val UPDATE_PAGE = 7
+
 @Composable
-private fun RowScope.SettingsAction(icon: ImageVector, label: Int, busy: Boolean = false, action: () -> Unit) {
-    Surface(onClick = action, enabled = !busy, modifier = Modifier.weight(1f).fillMaxHeight(),
+private fun RowScope.SettingsAction(icon: ImageVector, label: Int, action: () -> Unit) {
+    Surface(onClick = action, modifier = Modifier.weight(1f).fillMaxHeight(),
         shape = RoundedCornerShape(18.dp), color = MaterialTheme.colorScheme.primary.copy(.075f),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(.17f))) {
         Column(Modifier.padding(horizontal = 8.dp, vertical = 10.dp), horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterVertically)) {
-            if (busy) androidx.compose.material3.CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.dp)
-            else Icon(icon, null, Modifier.size(24.dp), tint = MaterialTheme.colorScheme.primary)
+            Icon(icon, null, Modifier.size(24.dp), tint = MaterialTheme.colorScheme.primary)
             Text(stringResource(label), textAlign = TextAlign.Center, style = MaterialTheme.typography.labelLarge)
         }
     }

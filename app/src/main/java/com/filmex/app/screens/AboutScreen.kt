@@ -41,42 +41,10 @@ import android.net.Uri
 import android.widget.Toast
 import androidx.navigation.NavController
 import com.filmex.app.BuildConfig
-import kotlinx.coroutines.*
+import com.filmex.app.navigation.AppScreens
 
 private const val profile = "https://github.com/rezamardani01"
 private const val repository = "$profile/Filmex"
-
-internal suspend fun checkRelease(): Int = withContext(Dispatchers.IO) {
-    val endpoint = "https://api.github.com/repos/rezamardani01/Filmex/releases/latest"
-    val request = java.net.URL(endpoint).openConnection() as java.net.HttpURLConnection
-    try {
-        request.connectTimeout = 10000
-        request.readTimeout = 10000
-        request.setRequestProperty("User-Agent", "Filmex-Android")
-        when (request.responseCode) {
-            404 -> R.string.no_release
-            200 -> {
-                val json = request.inputStream.bufferedReader().use { org.json.JSONObject(it.readText()) }
-                fun parts(version: String) = version.removePrefix("v").split('.').mapNotNull { it.toIntOrNull() }
-                val theirs = parts(json.getString("tag_name"))
-                val ours = parts(BuildConfig.VERSION_NAME)
-                val different = (0 until maxOf(theirs.size, ours.size)).firstOrNull {
-                    theirs.getOrElse(it) { 0 } != ours.getOrElse(it) { 0 }
-                }
-                when {
-                    theirs.isEmpty() -> R.string.release_unknown
-                    different != null && theirs.getOrElse(different) { 0 } > ours.getOrElse(different) { 0 } ->
-                        R.string.release_open
-                    else -> R.string.message_app_is_up_to_date
-                }
-            }
-            else -> R.string.message_error_checking_for_updates
-        }
-    } catch (e: Exception) {
-        currentCoroutineContext().ensureActive()
-        R.string.message_error_checking_for_updates
-    } finally { request.disconnect() }
-}
 
 @Composable
 private fun AboutLink(icon: ImageVector, label: Int, url: String, external: Boolean = false) {
@@ -97,9 +65,7 @@ private fun AboutLink(icon: ImageVector, label: Int, url: String, external: Bool
 @Composable
 fun AboutScreen(navController: NavController?) {
     val context = LocalContext.current
-    val scope = rememberCoroutineScope()
-    var checking by remember { mutableStateOf(false) }
-    var result by remember { mutableIntStateOf(0) }
+    val updates = com.filmex.app.updates.LocalUpdates.current
     var expanded by rememberSaveable { mutableStateOf(false) }
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(14.dp),
         verticalArrangement = Arrangement.spacedBy(18.dp)) {
@@ -160,14 +126,11 @@ fun AboutScreen(navController: NavController?) {
                 listOf(R.string.ui_check_for_updates, R.string.open_licenses).forEachIndexed { index, text ->
                     Surface(onClick = {
                         if (index == 1) expanded = !expanded
-                        else if (!checking) {
-                            checking = true
-                            scope.launch { result = checkRelease(); checking = false }
-                        }
+                        else updates.manual(AppScreens.About.route)
                     }, modifier = Modifier.weight(1f).fillMaxHeight(), shape = Cinema.corner,
                         color = MaterialTheme.colorScheme.primary.copy(.12f)) {
                         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                            if (index == 0 && checking) FilmexLoading(size = 22.dp)
+                            if (index == 0 && updates.checking) FilmexLoading(size = 22.dp)
                             else Icon(if (index == 0) Icons.Default.SystemUpdate else Icons.Default.Description,
                                 null, tint = MaterialTheme.colorScheme.primary)
                             Text(stringResource(text), style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center)
@@ -175,14 +138,12 @@ fun AboutScreen(navController: NavController?) {
                     }
                 }
             }
-            if (result == R.string.release_open || result == R.string.release_unknown) {
-                AboutLink(Icons.Default.Download, result, "$repository/releases/latest")
-            } else if (result != 0) Text(stringResource(result))
+            com.filmex.app.updates.UpdateMessage()
             Row {
                 Box(Modifier.weight(1f)) { AboutLink(Icons.Default.BugReport, R.string.report_bug, "$repository/issues/new?title=${Uri.encode("گزارش مشکل: ")}&labels=bug") }
                 Box(Modifier.weight(1f)) { AboutLink(Icons.Default.Lightbulb, R.string.suggest, "$repository/issues/new?title=${Uri.encode("پیشنهاد قابلیت: ")}&labels=enhancement") }
             }
-            AboutLink(Icons.Default.History, R.string.fx_changes, "$repository/blob/development/CHANGELOG.md")
+            AboutLink(Icons.Default.History, R.string.fx_changes, com.filmex.app.updates.RELEASE_HISTORY)
             AnimatedVisibility(visible = expanded) {
                 val license = remember { context.assets.open("LICENSE.txt").bufferedReader().use { it.readText() } }
                 Text(license, style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Left)
