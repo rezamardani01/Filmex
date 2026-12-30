@@ -1,0 +1,59 @@
+name: Filmex device verification
+on:
+  workflow_dispatch:
+    inputs:
+      suite:
+        type: choice
+        options: [catalog, features, comparison, tablet, tv, legacy]
+        default: catalog
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 42
+    env:
+      SUITE: ${{ inputs.suite }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools platforms;android-36 build-tools;36.0.0 emulator'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Exercise the installed app
+        run: |
+          sudo chmod 666 /dev/kvm
+          export ANDROID_USER_HOME="$HOME/.android"
+          export ANDROID_AVD_HOME="$ANDROID_USER_HOME/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
+          image='system-images;android-34;default;x86_64'
+          if [[ "$SUITE" == tv ]]; then image='system-images;android-36;android-tv;x86_64'; fi
+          if [[ "$SUITE" == legacy ]]; then image='system-images;android-26;default;x86_64'; fi
+          echo "$image"
+          sdkmanager "$image"
+          echo no | avdmanager create avd -n filmex -k "$image" --force
+          if ! test -s "$ANDROID_AVD_HOME/filmex.ini"; then
+            ini=$(find "$HOME" -name filmex.ini -print -quit)
+            test -n "$ini"
+            export ANDROID_AVD_HOME=$(dirname "$ini")
+          fi
+          "$ANDROID_HOME/emulator/emulator" -list-avds | grep -Fx filmex
+          adb start-server
+          "$ANDROID_HOME/emulator/emulator" -avd filmex -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader_indirect -memory 3072 > "$RUNNER_TEMP/emulator.log" 2>&1 &
+          pid=$!
+          sleep 5
+          kill -0 "$pid" || { tail -30 "$RUNNER_TEMP/emulator.log"; exit 1; }
+          chmod +x gradlew
+          python3 scripts/next-device.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: filmex-next-${{ inputs.suite }}
+          path: build/next/
+          if-no-files-found: warn
