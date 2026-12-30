@@ -62,7 +62,8 @@ fun SidebarNavigation(navController: NavController) {
                 verticalArrangement = Arrangement.spacedBy(12.dp) // Increased spacing between items
             ) {
                 AppScreens.screens.filter { it.showSidebar }.forEach { screen ->
-                    val isSelected = currentRoute == screen.route
+                    val isSelected = currentRoute == screen.route ||
+                        (currentRoute == com.filmex.app.following.SERIES_ROUTE && screen == AppScreens.Series)
                     val scale by animateFloatAsState(
                         targetValue = if (isSelected) 1.1f else 1f,
                         animationSpec = tween(durationMillis = 200),

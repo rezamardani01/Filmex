@@ -22,6 +22,9 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import com.filmex.app.components.Cinema
 
 import androidx.compose.ui.draw.*
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.nestedscroll.*
+import android.app.ActivityManager
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.layer.*
 import androidx.compose.ui.graphics.drawscope.translate
@@ -31,11 +34,34 @@ import androidx.compose.ui.unit.sp
 
 internal val LocalFooter = compositionLocalOf { 0.dp }
 
+internal class FooterGlass(val content: GraphicsLayer) : NestedScrollConnection {
+    var moving by mutableStateOf(false)
+        private set
+    private val handler = android.os.Handler(android.os.Looper.getMainLooper())
+    private val finish = Runnable { moving = false }
+
+    override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
+        if (available != Offset.Zero) {
+            moving = true
+            handler.removeCallbacks(finish)
+            handler.postDelayed(finish, 200L)
+        }
+        return Offset.Zero
+    }
+
+    fun dispose() = handler.removeCallbacks(finish)
+}
+
 @Composable
-internal fun navigationGlass(enabled: Boolean): GraphicsLayer? {
+internal fun navigationGlass(enabled: Boolean): FooterGlass? {
     if (!enabled || android.os.Build.VERSION.SDK_INT < 31) return null
     val context = androidx.compose.ui.platform.LocalContext.current
-    if (remember(context) { context.getSystemService(android.app.ActivityManager::class.java).isLowRamDevice }) return null
+    val limited = remember(context) {
+        val manager = context.getSystemService(ActivityManager::class.java)
+        val info = ActivityManager.MemoryInfo().also { manager.getMemoryInfo(it) }
+        manager.isLowRamDevice || info.totalMem < 3500L * 1024 * 1024 || Runtime.getRuntime().availableProcessors() < 4
+    }
+    if (limited) return null
     // Respect the platform's GPU capability, developer switch and power-saving policy.
     val windows = remember(context) { context.getSystemService(android.view.WindowManager::class.java) }
     var available by remember(windows) { mutableStateOf(windows.isCrossWindowBlurEnabled) }
@@ -44,19 +70,26 @@ internal fun navigationGlass(enabled: Boolean): GraphicsLayer? {
         windows.addCrossWindowBlurEnabledListener(listener)
         onDispose { windows.removeCrossWindowBlurEnabledListener(listener) }
     }
-    return if (available) rememberGraphicsLayer() else null
+    if (!available) return null
+    val content = rememberGraphicsLayer()
+    val glass = remember(content) { FooterGlass(content) }
+    DisposableEffect(glass) { onDispose { glass.dispose() } }
+    return glass
 }
 
-internal fun Modifier.recordForFooter(layer: GraphicsLayer?): Modifier {
-    if (layer == null) return this
-    return drawWithContent {
-        layer.record { this@drawWithContent.drawContent() }
-        drawLayer(layer)
+internal fun Modifier.recordForFooter(glass: FooterGlass?): Modifier {
+    if (glass == null) return this
+    return nestedScroll(glass).drawWithContent {
+        if (glass.moving) drawContent() else {
+            glass.content.record { this@drawWithContent.drawContent() }
+            drawLayer(glass.content)
+        }
     }
 }
 
 @Composable
-internal fun FilmexBottomNavigation(navController: NavController, layer: GraphicsLayer? = null) {
+internal fun FilmexBottomNavigation(navController: NavController, glass: FooterGlass? = null) {
+    val layer = glass?.takeUnless { it.moving }?.content
     val route = navController.currentBackStackEntryAsState().value?.destination?.route
     val motion = com.filmex.app.ui.theme.LocalMotion.current
     val tabs = AppScreens.screens
@@ -83,7 +116,7 @@ internal fun FilmexBottomNavigation(navController: NavController, layer: Graphic
             Color(0xFF252530).copy(if (layer == null) .97f else .84f), Color(0xF5111119))))
             .padding(vertical = 7.dp).selectableGroup()) {
             tabs.forEachIndexed { index, screen ->
-                val active = route == screen.route
+                val active = route == screen.route || (route == com.filmex.app.following.SERIES_ROUTE && screen == AppScreens.Series)
                 val tint by animateColorAsState(if (active) Color(0xFFFF4358) else Color(0xFFD4D4DF),
                     tween(if (motion) Cinema.tab else 0), label = "tab")
                 Column(Modifier.weight(1f).heightIn(min = 52.dp)

@@ -98,6 +98,8 @@ fun GenreFilterSection(
     val category = genres.firstOrNull { it.id == query.genreId }?.title ?: "همه ژانرها"
     val order = localOrders[query.filters.order] ?: remoteOrders.getValue(query.server)
     val compact = LocalConfiguration.current.screenHeightDp < 480
+    val narrow = LocalConfiguration.current.screenWidthDp < 360 ||
+        androidx.compose.ui.platform.LocalDensity.current.fontScale > 1.15f
     Column(Modifier.fillMaxWidth().padding(horizontal = Cinema.gutter)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(stringResource(title), Modifier.weight(1f), style = MaterialTheme.typography.titleLarge,
@@ -119,13 +121,13 @@ fun GenreFilterSection(
                     shape = Cinema.corner, border = BorderStroke(1.dp, if (selected) accent.copy(.64f)
                         else MaterialTheme.colorScheme.onSurface.copy(.12f)),
                     color = if (selected) accent.copy(.1f) else MaterialTheme.colorScheme.onSurface.copy(.06f)) {
-                    Row(Modifier.height(if (compact) 48.dp else 52.dp).padding(horizontal = 10.dp),
+                    Row(Modifier.height(if (compact) 48.dp else 52.dp).padding(horizontal = if (narrow) 7.dp else 10.dp),
                         verticalAlignment = Alignment.CenterVertically) {
                         Icon(if (i == 0) Icons.Default.Category else Icons.Default.Sort, null,
                             Modifier.size(19.dp), tint = accent)
                         Text(label, Modifier.weight(1f).padding(horizontal = 6.dp), maxLines = 1,
                             overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.labelLarge)
-                        Icon(Icons.Default.ExpandMore, null, Modifier.size(16.dp))
+                        if (!narrow) Icon(Icons.Default.ExpandMore, null, Modifier.size(16.dp))
                     }
                 }
             }
@@ -303,7 +305,7 @@ private fun ColumnScope.Advanced(
     if (!valid) Text("سال چهاررقمی و ترتیب بازه‌ها را بررسی کنید", color = MaterialTheme.colorScheme.error)
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Button(onClick = { commit(query.copy(genreId = genre, filters = f)) }, enabled = valid,
-            modifier = Modifier.weight(1f)) { Text("اعمال فیلترها") }
+            modifier = Modifier.weight(1.1f), contentPadding = PaddingValues(8.dp)) { Text("اعمال فیلترها") }
         TextButton(onClick = { commit(ArchiveQuery()) }, modifier = Modifier.weight(1f)) { Text("پاک کردن همه") }
     }
 }

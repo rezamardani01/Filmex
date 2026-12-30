@@ -117,15 +117,15 @@ fun MoviesScreen(
             else -> {
                 androidx.compose.runtime.key(query) {
                     MovieGrid(
-                    movies = movies,
-                    isLoading = isLoading,
-                    isLoadingMore = isLoadingMore,
-                    errorMessage = errorMessage,
-                    onRetry = { viewModel.retry() },
-                    onRefresh = { viewModel.refresh() },
-                    onLoadMore = viewModel::nextPage,
-                    manual = query.manualPaging, more = viewModel.canLoadMore,
-                    navController = navController
+                        movies = movies,
+                        isLoading = isLoading,
+                        isLoadingMore = isLoadingMore,
+                        errorMessage = errorMessage,
+                        onRetry = { viewModel.retry() },
+                        onRefresh = { viewModel.refresh() },
+                        onLoadMore = viewModel::nextPage,
+                        manual = query.manualPaging, more = viewModel.canLoadMore,
+                        navController = navController
                     )
                 }
             }
@@ -155,7 +155,11 @@ fun MovieGrid(
         isRefreshing = isLoading, onRefresh = onRefresh
     ) {
     LazyVerticalGrid(
-        columns = GridCells.Adaptive(if (DeviceUtils.isTv(LocalContext.current)) 170.dp else 136.dp),
+        columns = GridCells.Adaptive(when {
+            DeviceUtils.isTv(LocalContext.current) -> 170.dp
+            androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp <= 340 -> 124.dp
+            else -> 136.dp
+        }),
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(16.dp,16.dp,16.dp,16.dp + com.filmex.app.navigation.LocalFooter.current),
         horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(12.dp),

@@ -80,8 +80,13 @@ internal fun FollowButton(series: Series, seasons: List<Season>, loading: Boolea
                 if (lib?.alerts == true) request()
             } else confirming = true
         }, modifier = Modifier.weight(1f).heightIn(min = 48.dp), enabled = lib != null && (sub != null || !loading),
-            shape = RoundedCornerShape(14.dp)) {
-            Icon(if (sub == null) Icons.Default.NotificationsNone else Icons.Default.NotificationsActive, null)
+            shape = RoundedCornerShape(14.dp),
+            colors = ButtonDefaults.filledTonalButtonColors(
+                containerColor = MaterialTheme.colorScheme.primary.copy(if (sub == null) .16f else .08f),
+                contentColor = MaterialTheme.colorScheme.onSurface
+            ), border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(.35f))) {
+            Icon(if (sub == null) Icons.Default.NotificationsNone else Icons.Default.NotificationsActive, null,
+                tint = MaterialTheme.colorScheme.primary)
             Spacer(Modifier.width(10.dp))
             Text(if (sub == null) "دنبال کردن سریال" else "در حال دنبال کردن")
         }
@@ -190,7 +195,11 @@ internal fun SeriesLibrary(nav: NavController) {
                         shape = panel, leadingIcon = {Icon(Icons.Default.Search,null)},
                         placeholder = { Text("جست‌وجو در سریال‌های من") })
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        items(4) { i -> FilterChip(section == i,{section = i}, label = {
+                        items(4) { i -> FilterChip(section == i,{section = i},
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = MaterialTheme.colorScheme.primary.copy(.18f),
+                                selectedLabelColor = MaterialTheme.colorScheme.onSurface
+                            ), label = {
                             Text(listOf("همه","در حال تماشا","قسمت جدید","تماشاشده")[i])
                         }) }
                     }
@@ -249,7 +258,8 @@ private fun LibraryCard(row: SeriesProgress, details: () -> Unit) {
             if (row.total > 0) {
                 Text(num(row.count)+" دیده‌شده  •  "+num(row.total-row.count)+" باقی‌مانده  •  "+
                     num((row.fraction*100).toInt())+"٪",style = MaterialTheme.typography.labelMedium)
-                LinearProgressIndicator(progress = {row.fraction}, modifier = Modifier.fillMaxWidth().height(5.dp))
+                LinearProgressIndicator(progress = {row.fraction}, modifier = Modifier.fillMaxWidth().height(5.dp),
+                    trackColor = colors.onSurface.copy(.12f))
                 row.last?.let { Text("آخرین تماشا  ·  "+it.label(),style = MaterialTheme.typography.bodySmall) }
                 row.next?.let { Text("بعدی  ·  "+it.label(),style = MaterialTheme.typography.bodyMedium) }
             } else Text("در انتظار دریافت فهرست قسمت‌ها")
