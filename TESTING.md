@@ -1,3 +1,15 @@
+# Download queue and media transport on development
+
+[Android 14 run](https://github.com/rezamardani01/Filmex/actions/runs/52679303081) · [Unit tests and build](https://github.com/rezamardani01/Filmex/actions/runs/52679303134) · [Source](https://github.com/rezamardani01/Filmex/commit/06fb14f)
+
+All 12 device tests passed on API 34. On a cellular connection the Wi-Fi-only queue sent zero requests until the switch changed. The same item then downloaded. The suite also checked pause during a blocked read, range resume, cancellation of the removal dialog, confirmed deletion, offline MP4 and HLS playback, and playback through a verified HTTPS upgrade with an encoded query.
+
+The queue screenshots show a test clip transferred from a local HTTPS server in the emulator. The test certificate is scoped to the instrumentation run. The catalogue screens use normal app navigation.
+
+[Waiting for Wi-Fi](docs/screenshots/downloads-wifi.png) · [Downloading](docs/screenshots/downloads.png) · [Paused](docs/screenshots/downloads-paused.png) · [Removal confirmation](docs/screenshots/downloads-confirm.png)
+
+The [separate online check](https://github.com/rezamardani01/Filmex/actions/runs/52678376800) reached both players but timed out connecting to the catalogue's movie and episode hosts before an HTTP response. Both Filmex and the CCloud player configuration reported 2002. The controlled transfer tests do not establish availability of those hosts.
+
 # Official v1.0.0
 
 The [main build](https://github.com/rezamardani01/Filmex/actions/runs/52546789502), [Android suite](https://github.com/rezamardani01/Filmex/actions/runs/52546789761) and [release checks](https://github.com/rezamardani01/Filmex/actions/runs/52546789484) passed. OSV returned no matches for 140 runtime coordinates. [Publication](https://github.com/rezamardani01/Filmex/actions/runs/52548349871) verified APK signatures and manifests, checked the signed AAB, installed and reinstalled the signed universal build on API 34 and compared each public download with the build output.
