@@ -93,6 +93,7 @@ fun SeriesScreen(
     val selectedFilterType = viewModel.selectedFilterType
 
     Column(modifier = Modifier.fillMaxSize()) {
+        navController?.let { com.filmex.app.following.LibraryShortcut(it, home = false) }
         // Genre filter section
         GenreFilterSection(
             title = com.filmex.app.R.string.series, search = { navController?.navigate("search") { launchSingleTop = true } },

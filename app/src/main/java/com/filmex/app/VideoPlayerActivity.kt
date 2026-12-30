@@ -528,7 +528,7 @@ fun VideoPlayerScreen(
         lastCheckpoint = point
         if (options.getBoolean("continue", true) || point.completed) History.save(context, point)
         if (point.completed && !hasMarkedAsWatched && seriesId != null && seasonId != null && episodeId != null) {
-            StorageUtils.saveWatchedEpisode(context, WatchedEpisode(seriesId, seasonId, episodeId))
+            com.filmex.app.following.SeriesFeed.mark(context, WatchedEpisode(seriesId, seasonId, episodeId), true)
             hasMarkedAsWatched = true
         }
     }

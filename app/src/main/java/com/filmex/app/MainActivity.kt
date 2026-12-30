@@ -56,9 +56,31 @@ import com.filmex.app.data.model.FontSettings
 import com.filmex.app.utils.DeviceUtils
 
 class MainActivity : ComponentActivity() {
+    internal var notificationSeries by androidx.compose.runtime.mutableStateOf<Int?>(null)
+        private set
+
+    private fun acceptSeries(value: android.content.Intent?) {
+        val key = com.filmex.app.following.SERIES_TARGET
+        notificationSeries = value?.getIntExtra(key,0)?.takeIf { it > 0 }
+        value?.removeExtra(key)
+    }
+
+    override fun onNewIntent(intent: android.content.Intent) {
+        super.onNewIntent(intent)
+        acceptSeries(intent)
+    }
+
+    internal fun consumedSeries() { notificationSeries = null }
+
+    override fun onStart() {
+        super.onStart()
+        com.filmex.app.following.SeriesFeed.enter(applicationContext)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         val launch = installSplashScreen()
         super.onCreate(savedInstanceState)
+        acceptSeries(intent)
         launch.setOnExitAnimationListener { splash ->
             splash.view.animate().alpha(0f).setDuration(180L).withEndAction { splash.remove() }.start()
         }
@@ -106,6 +128,15 @@ fun MainScreen(
     
     val currentBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = currentBackStackEntry?.destination?.route
+    val host = androidx.compose.ui.platform.LocalContext.current as? MainActivity
+    val target = host?.notificationSeries
+    LaunchedEffect(target, currentRoute) {
+        if (host != null && target != null && currentRoute != null && currentRoute != AppScreens.Splash.route) {
+            val show = com.filmex.app.following.SeriesFeed.read(host.applicationContext).shows[target]
+            host.consumedSeries()
+            if (show != null) navController.navigate("single_series/$target") { launchSingleTop = true }
+        }
+    }
     
     // Find the current screen, including the SingleMovie and SingleSeries screens
     val currentScreen = when {

@@ -97,6 +97,9 @@ fun AppNavigation(
         composable(route = AppScreens.Movies.route) {
             MoviesScreen(viewModel = moviesViewModel, navController = navController, knownGenres = book.catalog.genres)
         }
+        composable(route = com.filmex.app.following.SERIES_ROUTE) {
+            com.filmex.app.following.SeriesLibrary(navController)
+        }
         composable(route = AppScreens.Series.route) {
             SeriesScreen(viewModel = seriesViewModel, navController = navController, knownGenres = book.catalog.genres)
         }

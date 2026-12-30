@@ -406,4 +406,6 @@
     <string name="pip_disabled">اجازهٔ پخش شناور را در تنظیمات دستگاه بررسی کنید.</string>
     <string name="pip_pause">توقف پخش</string>
     <string name="pip_play">ادامه پخش</string>
+    <string name="episodes_alerts">اعلان سریال‌ها</string>
+    <string name="episodes_hint">قسمت‌های جدید و زمان آخرین بررسی</string>
 </resources>

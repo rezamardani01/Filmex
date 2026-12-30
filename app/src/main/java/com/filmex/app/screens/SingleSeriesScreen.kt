@@ -20,6 +20,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.RadioButtonUnchecked
+import androidx.compose.runtime.collectAsState
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -99,7 +102,8 @@ fun SingleSeriesScreen(
     
     var resolving by remember { mutableStateOf(true) }
     LaunchedEffect(seriesId) {
-        series = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { StorageUtils.loadSeriesFromFile(context, seriesId) }
+        series = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { StorageUtils.loadSeriesFromFile(context, seriesId)
+            ?: com.filmex.app.following.SeriesFeed.read(context).shows[seriesId]?.series }
         resolving = false
         seasonsViewModel.loadSeasons(seriesId)
     }
@@ -395,7 +399,8 @@ fun SeriesDetailsContent(
         owner.lifecycle.addObserver(observer)
         onDispose { owner.lifecycle.removeObserver(observer) }
     }
-    LaunchedEffect(series.id, revision) {
+    val watchedRevision by com.filmex.app.following.SeriesFeed.revision.collectAsState()
+    LaunchedEffect(series.id, revision, watchedRevision) {
         progress = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
             com.filmex.app.History.list(context).filter { it.id == series.id && it.episode >= 0 }
                 .associate { (it.season to it.episode) to it.fraction }
@@ -547,6 +552,7 @@ fun SeriesDetailsContent(
             }
         }
         
+        item { com.filmex.app.following.FollowButton(series, seasonsViewModel.seasons, seasonsViewModel.isLoading) }
         item { Metadata(series.toMovie(), seasonsViewModel.seasons.size) }
 
         item { Synopsis(series.description, series.title) }
@@ -598,6 +604,8 @@ fun SeriesDetailsContent(
                         number = index + 1,
                         episode = episode,
                         isWatched = (season.id to episode.id) in watched,
+                onToggle = { com.filmex.app.following.SeriesFeed.mark(context, WatchedEpisode(series.id,season.id,episode.id),
+                    (season.id to episode.id) !in watched) },
                         onPlayClick = { onEpisodeClick(episode) },
                         onDownloadClick = { onDownloadClick(episode) },
                         onImageClick = { imageUrl ->
@@ -621,6 +629,7 @@ fun EpisodeItem(
     number: Int,
     episode: Episode,
     isWatched: Boolean,
+    onToggle: () -> Unit,
     onPlayClick: () -> Unit,
     onDownloadClick: () -> Unit,
     onImageClick: (String) -> Unit
@@ -646,6 +655,11 @@ fun EpisodeItem(
             if (episode.sources.isNotEmpty()) {
                 MediaActions(onPlayClick, onDownloadClick)
             }
+        }
+        androidx.compose.material3.TextButton(onClick = onToggle) {
+            Icon(if (isWatched) Icons.Default.CheckCircle else Icons.Default.RadioButtonUnchecked,
+                null, Modifier.size(18.dp))
+            Text(if (isWatched) "  برداشتن علامت تماشا" else "  علامت‌گذاری به‌عنوان تماشاشده")
         }
         if (episode.sources.isEmpty()) Text(androidx.compose.ui.res.stringResource(com.filmex.app.R.string.unavailable_episode),
             style = MaterialTheme.typography.labelSmall)

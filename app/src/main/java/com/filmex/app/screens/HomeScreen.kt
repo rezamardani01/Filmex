@@ -160,6 +160,7 @@ fun HomeScreen(films: MoviesViewModel, shows: SeriesViewModel, nav: NavControlle
             }
             }
         }
+        item("following") { com.filmex.app.following.LibraryShortcut(nav, home = true) }
         item("resume") { com.filmex.app.ResumeRow() }
         item("genres", contentType = "genres") {
             FilmexSectionHeader(stringResource(R.string.genres_list))
