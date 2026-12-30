@@ -1,3 +1,22 @@
+# Filmex v1.0.5
+
+[Download the universal APK](https://github.com/rezamardani01/Filmex/releases/download/v1.0.5/Filmex-universal.apk) · [Release notes](docs/releases/v1.0.5.md) · [All files](https://github.com/rezamardani01/Filmex/releases/tag/v1.0.5) · [Signing identity](SIGNING.md)
+
+Android 7.0 or later · `com.filmex.app` · Version code 2 · [Tagged commit](https://github.com/rezamardani01/Filmex/commit/9bc1af7260b512f7561af5efa87d8f3917a2038a)
+
+The [publication run](https://github.com/rezamardani01/Filmex/actions/runs/52726782633) checked the signing certificate, upgraded the previous official APK on Android 14 and verified the public downloads against the signed files. Both universal APK names point to identical content.
+
+| Download | Bytes | SHA-256 |
+|---|---:|---|
+| [Filmex-universal.apk](https://github.com/rezamardani01/Filmex/releases/download/v1.0.5/Filmex-universal.apk) | 11320321 | `b09ce27f02da351e4d43f32c80decbd6852f7a391f9599b5567dea20ca95a71d` |
+| [Filmex-v1.0.5-arm64-v8a.apk](https://github.com/rezamardani01/Filmex/releases/download/v1.0.5/Filmex-v1.0.5-arm64-v8a.apk) | 11266816 | `cf79c8a2ce476eae9d2f591c14d34659c61eaae6acd07fc5cf0c364f30358cef` |
+| [Filmex-v1.0.5-armeabi-v7a.apk](https://github.com/rezamardani01/Filmex/releases/download/v1.0.5/Filmex-v1.0.5-armeabi-v7a.apk) | 11266818 | `55707c5595056bfa33c9c10ba0a8c26fdc585f97c9ecb96519ec11900c83b99d` |
+| [Filmex-v1.0.5-universal.apk](https://github.com/rezamardani01/Filmex/releases/download/v1.0.5/Filmex-v1.0.5-universal.apk) | 11320321 | `b09ce27f02da351e4d43f32c80decbd6852f7a391f9599b5567dea20ca95a71d` |
+| [Filmex-v1.0.5-x86.apk](https://github.com/rezamardani01/Filmex/releases/download/v1.0.5/Filmex-v1.0.5-x86.apk) | 11266810 | `b6cb314fadcf13ecca22e52ad5ff77ebc945cc1b5692ec4bf30a5d4f170b899b` |
+| [Filmex-v1.0.5-x86_64.apk](https://github.com/rezamardani01/Filmex/releases/download/v1.0.5/Filmex-v1.0.5-x86_64.apk) | 11270909 | `0373cfcc60c83734bc7ee539ca9f27ccad64d5a1be252abc74a84366461dc91a` |
+| [Filmex-v1.0.5.aab](https://github.com/rezamardani01/Filmex/releases/download/v1.0.5/Filmex-v1.0.5.aab) | 15098352 | `eca2751e07825ba82a032f7203bf7c2a3445b2b0b83ec3ccf375a5df505adbf7` |
+| [SHA256SUMS.txt](https://github.com/rezamardani01/Filmex/releases/download/v1.0.5/SHA256SUMS.txt) | 634 | Checksum manifest |
+
 # Filmex v1.0.0
 
 [Public release](https://github.com/rezamardani01/Filmex/releases/tag/v1.0.0) · [Signed build and anonymous download checks](https://github.com/rezamardani01/Filmex/actions/runs/52548349871) · [Signing identity](SIGNING.md)

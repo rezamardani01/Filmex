@@ -1,3 +1,11 @@
+# Official release v1.0.5
+
+The [Android 14 suite](https://github.com/rezamardani01/Filmex/actions/runs/52725611245) passed all 16 tests, including queue recovery, offline playback, HTTPS media upgrades and update notifications. The [release checks](https://github.com/rezamardani01/Filmex/actions/runs/52725611466) verified the package and found no OSV matches for 140 runtime coordinates. [Emulator checks](https://github.com/rezamardani01/Filmex/actions/runs/52722927840) covered rapid tab changes, returning from the background and relaunching after a network interruption.
+
+The [signed release run](https://github.com/rezamardani01/Filmex/actions/runs/52726782633) checked the SHA-256 of the public v1.0.0 APK and installed it on a fresh Android 14 emulator. Android accepted the signed v1.0.5 update in place. The run also checked reinstallation and exercised the app before publication. Public downloads matched the signed outputs.
+
+[Release files and checksums](RELEASE.md) · [Update screens and test setup](docs/screenshots/updates/)
+
 # Download queue and media transport on development
 
 [Android 14 run](https://github.com/rezamardani01/Filmex/actions/runs/52679303081) · [Unit tests and build](https://github.com/rezamardani01/Filmex/actions/runs/52679303134) · [Source](https://github.com/rezamardani01/Filmex/commit/06fb14f)
