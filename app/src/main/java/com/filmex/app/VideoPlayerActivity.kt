@@ -455,6 +455,7 @@ fun VideoPlayerScreen(
             trackSelector = selector
             
             ExoPlayer.Builder(context)
+                .setMediaSourceFactory(filmexMediaSource(context))
                 .setTrackSelector(selector)
                 .build().apply {
                     try {
@@ -634,7 +635,8 @@ fun VideoPlayerScreen(
                 showControls = true
                 val status = (error.cause as? androidx.media3.datasource.HttpDataSource.InvalidResponseCodeException)?.responseCode
                 playerError = when {
-                    error.errorCode == androidx.media3.common.PlaybackException.ERROR_CODE_IO_CLEARTEXT_NOT_PERMITTED -> R.string.playback_insecure
+                    error.errorCode == androidx.media3.common.PlaybackException.ERROR_CODE_IO_CLEARTEXT_NOT_PERMITTED ||
+                        generateSequence<Throwable>(error) { it.cause }.any { it is javax.net.ssl.SSLException } -> R.string.playback_insecure
                     status == 403 || status == 401 -> R.string.playback_denied
                     status == 404 || status == 410 -> R.string.playback_gone
                     error.errorCode == androidx.media3.common.PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED ||
