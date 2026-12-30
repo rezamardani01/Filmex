@@ -12,7 +12,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.Alignment
 import com.filmex.app.components.Cinema
-import android.text.format.Formatter
+import android.text.format.DateUtils
+import com.filmex.app.utils.LanguageUtils.digits
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.*
 import androidx.compose.material3.*
@@ -185,20 +186,31 @@ private fun DownloadItem(row: TransferRow, group: Int, onRemove: () -> Unit) {
         else -> 0f
     }.coerceIn(0f, 1f)
     val progress = androidx.compose.animation.core.animateFloatAsState(target, label = "download")
-    fun size(bytes: Long) = Formatter.formatShortFileSize(c, bytes)
+    val format = remember {
+        java.text.NumberFormat.getNumberInstance(java.util.Locale.forLanguageTag("fa-IR")).apply {
+            maximumFractionDigits = 1
+        }
+    }
+    val units = androidx.compose.ui.res.stringArrayResource(R.array.transfer_units)
+    fun size(bytes: Long): String {
+        var value = bytes.toDouble()
+        var unit = 0
+        while (value >= 1000 && unit < units.lastIndex) { value /= 1000; unit++ }
+        return format.format(value) + " " + units[unit]
+    }
     val label = when {
         done -> R.string.ui_play
         active -> R.string.dl_stop
         group == R.string.dl_pause -> R.string.dl_resume
         else -> R.string.ui_retry
     }
-    Surface(Modifier.fillMaxWidth(), shape = Cinema.corner, color = colors.surfaceContainer,
+    Surface(Modifier.fillMaxWidth(), shape = Cinema.corner, color = colors.surfaceContainer, contentColor = colors.onSurface,
         border = BorderStroke(1.dp, colors.onSurface.copy(.08f))) {
         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                 coil.compose.AsyncImage(p.getString("${row.id}.poster", null), null,
-                    Modifier.width(72.dp).aspectRatio(2f / 3).clip(Cinema.corner),
-                    error = androidx.compose.ui.res.painterResource(R.drawable.cover_stub), contentScale = ContentScale.Crop)
+                    Modifier.width(72.dp).aspectRatio(2f / 3).clip(Cinema.corner).background(colors.surface),
+                    error = androidx.compose.ui.res.painterResource(R.drawable.cover_stub), contentScale = ContentScale.Fit)
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text(row.title, style = MaterialTheme.typography.titleMedium, maxLines = 2,
                         fontWeight = FontWeight.SemiBold, overflow = TextOverflow.Ellipsis)
@@ -207,7 +219,7 @@ private fun DownloadItem(row: TransferRow, group: Int, onRemove: () -> Unit) {
                             maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.labelMedium,
                             color = colors.onSurfaceVariant)
                         if (row.total > 0 || row.percent >= 0) Text(
-                            com.filmex.app.utils.LanguageUtils.digits((target * 100).toInt().toString()) + "٪",
+                            digits((target * 100).toInt().toString()) + "٪",
                             style = MaterialTheme.typography.labelLarge, color = accent)
                     }
                     if (row.state == R.string.dl_connecting) LinearProgressIndicator(
@@ -218,7 +230,7 @@ private fun DownloadItem(row: TransferRow, group: Int, onRemove: () -> Unit) {
                     val message = when {
                         row.state == R.string.fx_running && row.total > 0 && row.rate > 0 ->
                             stringResource(R.string.dl_rate, size(row.bytes), size(row.total), size(row.rate),
-                                ((row.total - row.bytes).coerceAtLeast(0) / row.rate).toString())
+                                digits(DateUtils.formatElapsedTime((row.total - row.bytes).coerceAtLeast(0) / row.rate)))
                         done -> size(row.total)
                         row.bytes > 0 && group != R.string.dl_fail -> stringResource(row.state) + "  •  " + size(row.bytes)
                         else -> stringResource(row.state)

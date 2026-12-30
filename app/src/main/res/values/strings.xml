@@ -296,7 +296,14 @@
     <string name="dl_done">آمادهٔ پخش آفلاین</string>
     <string name="dl_fail">دریافت ناموفق یا فایل ناقص</string>
     <string name="dl_space">فضای ذخیره‌سازی کافی نیست</string>
-    <string name="dl_rate">%1$s از %2$s • %3$s بر ثانیه • %4$s ثانیه مانده</string>
+    <string name="dl_rate">%1$s از %2$s\n%3$s بر ثانیه • \u2066%4$s\u2069 مانده</string>
+    <string-array name="transfer_units">
+        <item>بایت</item>
+        <item>کیلوبایت</item>
+        <item>مگابایت</item>
+        <item>گیگابایت</item>
+        <item>ترابایت</item>
+    </string-array>
     <string name="dl_empty">هنوز دانلودی اضافه نکرده‌اید</string>
     <string name="dl_pause">متوقف شده</string>
     <string name="dl_cancel">حذف از صف</string>
