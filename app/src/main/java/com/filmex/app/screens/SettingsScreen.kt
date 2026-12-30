@@ -74,6 +74,8 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
@@ -246,40 +248,59 @@ fun SettingsScreen(
     )
     LazyColumn(Modifier.fillMaxSize(), contentPadding = androidx.compose.foundation.layout.PaddingValues(14.dp)) {
         if (page == 0) {
-            item {
-                Box(Modifier.fillMaxWidth().height(135.dp).clip(RoundedCornerShape(18.dp))) {
+            item("settings-header") {
+                Box(Modifier.fillMaxWidth().height(122.dp).clip(RoundedCornerShape(22.dp))) {
                     androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(R.drawable.theater), null,
                         Modifier.fillMaxSize(), contentScale = androidx.compose.ui.layout.ContentScale.Crop)
-                    Text(stringResource(R.string.settings), Modifier.padding(14.dp), color = Color.White,
-                        style = MaterialTheme.typography.headlineMedium)
+                    Box(Modifier.fillMaxSize().background(Brush.verticalGradient(
+                        listOf(Color.Black.copy(.14f), Color.Black.copy(.45f)))))
+                    coil.compose.AsyncImage(R.drawable.filmex_symbol, stringResource(R.string.app_name),
+                        Modifier.size(78.dp).align(Alignment.Center))
+                    Text(stringResource(R.string.settings), Modifier.padding(16.dp), color = Color.White,
+                        style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                     IconButton(onClick = { navController?.navigate("favorites") { launchSingleTop = true } },
-                        modifier = Modifier.align(Alignment.TopEnd)) {
-                        Icon(Icons.Default.Favorite, stringResource(R.string.favorites), tint = Color.White)
+                        modifier = Modifier.align(Alignment.TopEnd).padding(6.dp)) {
+                        Icon(Icons.Default.Favorite, stringResource(R.string.favorites),
+                            Modifier.size(36.dp).background(Color.Black.copy(.36f), RoundedCornerShape(13.dp))
+                                .padding(8.dp), tint = Color.White)
                     }
                 }
             }
             items(sections.size) { i ->
                 val (symbol, title, note) = sections[i]
-                Row(Modifier.fillMaxWidth().clickable {
+                val colors = MaterialTheme.colorScheme
+                val first = i % 3 == 0
+                val last = i % 3 == 2 || i == sections.lastIndex
+                val top = if (first) 20.dp else 0.dp
+                val bottom = if (last) 20.dp else 0.dp
+                Surface(onClick = {
                     when (i) {
                         2 -> navController?.navigate("downloads") { launchSingleTop = true }
                         5 -> navController?.navigate("about") { launchSingleTop = true }
                         else -> page = i + 1
                     }
-                }.heightIn(min = 70.dp).padding(horizontal = 10.dp, vertical = 10.dp),
-                    verticalAlignment = Alignment.CenterVertically) {
-                    Icon(symbol, null, Modifier.size(24.dp), tint = MaterialTheme.colorScheme.primary)
-                    Column(Modifier.weight(1f).padding(horizontal = 14.dp)) {
-                        Text(stringResource(title), style = MaterialTheme.typography.titleMedium)
-                        Text(stringResource(note), style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }, modifier = Modifier.fillMaxWidth().padding(top = if (first) 12.dp else 0.dp),
+                    shape = RoundedCornerShape(top, top, bottom, bottom), color = colors.surface) {
+                    Column {
+                        Row(Modifier.fillMaxWidth().heightIn(min = 66.dp).padding(horizontal = 14.dp, vertical = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                            Icon(symbol, null, Modifier.size(40.dp)
+                                .background(colors.primary.copy(.115f), RoundedCornerShape(14.dp)).padding(9.dp),
+                                tint = colors.primary)
+                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                Text(stringResource(title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                                Text(stringResource(note), style = MaterialTheme.typography.bodySmall,
+                                    color = colors.onSurfaceVariant)
+                            }
+                            Icon(Icons.Default.KeyboardArrowLeft, null, Modifier.size(19.dp), tint = colors.onSurfaceVariant)
+                        }
+                        if (!last) androidx.compose.material3.HorizontalDivider(
+                            Modifier.padding(start = 66.dp, end = 16.dp), color = colors.onSurface.copy(.08f))
                     }
-                    Icon(Icons.Default.KeyboardArrowLeft, null, Modifier.size(20.dp))
                 }
-                androidx.compose.material3.HorizontalDivider(color = MaterialTheme.colorScheme.onSurface.copy(.12f))
             }
             item {
-                Row(Modifier.fillMaxWidth().padding(vertical = 16.dp).height(IntrinsicSize.Min),
+                Row(Modifier.fillMaxWidth().padding(vertical = 12.dp).height(IntrinsicSize.Min),
                     horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     SettingsAction(Icons.Default.SystemUpdate, R.string.ui_check_for_updates, isCheckingUpdate) {
                         checkForUpdates()
@@ -831,9 +852,10 @@ fun ColorOptionButton(
 @Composable
 private fun RowScope.SettingsAction(icon: ImageVector, label: Int, busy: Boolean = false, action: () -> Unit) {
     Surface(onClick = action, enabled = !busy, modifier = Modifier.weight(1f).fillMaxHeight(),
-        shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh) {
-        Column(Modifier.padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterVertically)) {
+        shape = RoundedCornerShape(18.dp), color = MaterialTheme.colorScheme.primary.copy(.075f),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(.17f))) {
+        Column(Modifier.padding(horizontal = 8.dp, vertical = 10.dp), horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterVertically)) {
             if (busy) androidx.compose.material3.CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.dp)
             else Icon(icon, null, Modifier.size(24.dp), tint = MaterialTheme.colorScheme.primary)
             Text(stringResource(label), textAlign = TextAlign.Center, style = MaterialTheme.typography.labelLarge)

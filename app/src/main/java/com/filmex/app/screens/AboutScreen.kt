@@ -79,7 +79,7 @@ internal suspend fun checkRelease(): Int = withContext(Dispatchers.IO) {
 }
 
 @Composable
-private fun AboutLink(icon: ImageVector, label: Int, url: String) {
+private fun AboutLink(icon: ImageVector, label: Int, url: String, external: Boolean = false) {
     val context = LocalContext.current
     Row(Modifier.fillMaxWidth().cinemaTap {
         val action = Intent.ACTION_VIEW
@@ -89,7 +89,8 @@ private fun AboutLink(icon: ImageVector, label: Int, url: String) {
     }.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
         Icon(icon, null, Modifier.size(20.dp), tint = MaterialTheme.colorScheme.primary)
         Spacer(Modifier.width(10.dp))
-        Text(stringResource(label), style = MaterialTheme.typography.bodyMedium)
+        Text(stringResource(label), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+        if (external) Icon(Icons.Default.OpenInNew, null, Modifier.size(17.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
@@ -110,10 +111,12 @@ fun AboutScreen(navController: NavController?) {
                         navController?.popBackStack()
                     }
                 }
-                Column(Modifier.align(Alignment.BottomStart).padding(14.dp), verticalArrangement = Arrangement.spacedBy(5.dp), horizontalAlignment = Alignment.Start) {
-                    coil.compose.AsyncImage(com.filmex.app.R.drawable.filmex_symbol, null, Modifier.size(42.dp))
+                Column(Modifier.align(Alignment.Center), verticalArrangement = Arrangement.spacedBy(5.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally) {
+                    coil.compose.AsyncImage(R.drawable.filmex_symbol, null, Modifier.size(60.dp))
                     Text(stringResource(R.string.wordmark), color = Color.White, style = MaterialTheme.typography.headlineSmall)
-                    Text(stringResource(R.string.slogan), color = Color.White)
+                    Text(stringResource(R.string.slogan), color = Color.White.copy(.88f),
+                        style = MaterialTheme.typography.bodyMedium)
                 }
             }
             Text(stringResource(R.string.about_intro), Modifier.fillMaxWidth().padding(vertical = 8.dp), textAlign = TextAlign.Start)
@@ -122,26 +125,33 @@ fun AboutScreen(navController: NavController?) {
         }
         items(2) { index ->
             val owner = index == 1
-            Surface(Modifier.fillMaxWidth(), shape = Cinema.corner, color = MaterialTheme.colorScheme.onSurface.copy(.045f),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.onSurface.copy(.11f))) {
-                Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(if (owner) Icons.Default.Brush else Icons.Default.Code, null, Modifier.size(28.dp),
-                            tint = MaterialTheme.colorScheme.primary)
-                        Column(Modifier.padding(start = 12.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
-                            Text(stringResource(if (owner) R.string.official_owner else R.string.original_role),
-                                style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            val colors = MaterialTheme.colorScheme
+            val accent = if (owner) colors.primary else colors.onSurfaceVariant
+            val shape = RoundedCornerShape(22.dp)
+            Surface(Modifier.fillMaxWidth(), shape = shape, color = colors.surface,
+                border = BorderStroke(1.dp, accent.copy(.18f))) {
+                Column(Modifier.background(Brush.horizontalGradient(listOf(Color.Transparent, accent.copy(.08f))))) {
+                    Row(Modifier.fillMaxWidth().padding(16.dp),
+                        horizontalArrangement = Arrangement.spacedBy(14.dp),
+                        verticalAlignment = Alignment.CenterVertically) {
+                        Box(Modifier.size(56.dp).clip(RoundedCornerShape(18.dp))
+                            .background(Brush.linearGradient(listOf(accent.copy(.22f), accent.copy(.065f)))),
+                            contentAlignment = Alignment.Center) {
+                            if (owner) coil.compose.AsyncImage(R.drawable.filmex_symbol, null, Modifier.size(35.dp))
+                            else Icon(Icons.Default.Code, null, Modifier.size(31.dp), tint = accent)
+                        }
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                             Text(stringResource(if (owner) R.string.official_dev else R.string.original_name),
-                                style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                                style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                            Text(stringResource(if (owner) R.string.official_latin else R.string.original_latin),
+                                style = MaterialTheme.typography.labelMedium, color = colors.onSurfaceVariant)
+                            Text(stringResource(if (owner) R.string.official_owner else R.string.original_role),
+                                style = MaterialTheme.typography.bodyMedium)
                         }
                     }
-                    HorizontalDivider(Modifier.padding(top = 6.dp))
-                    Row {
-                        Box(Modifier.weight(1f)) {
-                            AboutLink(Icons.Default.Code, if (owner) R.string.ui_github_repository else R.string.original_link,
-                                if (owner) repository else "https://github.com/code3-dev/CCloud")
-                        }
-                    }
+                    HorizontalDivider(Modifier.padding(horizontal = 16.dp), color = colors.onSurface.copy(.09f))
+                    AboutLink(Icons.Default.Link, if (owner) R.string.ui_github_repository else R.string.original_link,
+                        if (owner) repository else "https://github.com/code3-dev/CCloud", external = true)
                 }
             }
         }

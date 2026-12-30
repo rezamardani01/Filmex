@@ -265,7 +265,8 @@
     <string name="confirm_clear">داده‌های انتخاب‌شده از این دستگاه حذف شوند؟</string>
     <string name="done_clear">داده‌ها پاک شدند</string>
     <string name="speed_value">%1$s برابر</string>
-    <string name="official_dev">رضا مردانی  •  Reza Mardani</string>
+    <string name="official_dev">رضا مردانی</string>
+    <string name="official_latin" translatable="false">Reza Mardani</string>
     <string name="official_owner">بازطراح و توسعه‌دهندهٔ فیلمکس</string>
     <string name="report_bug">گزارش مشکل</string>
     <string name="suggest">پیشنهاد قابلیت</string>
@@ -283,7 +284,8 @@
     <string name="related_titles">فیلم‌هایی با ژانر مشترک</string>
     <string name="unavailable_episode">منبع پخش موجود نیست</string>
     <string name="original_role">سازندهٔ پروژهٔ اصلی CCloud</string>
-    <string name="original_name">حسین پیرا • Hossein Pira</string>
+    <string name="original_name">حسین پیرا</string>
+    <string name="original_latin" translatable="false">Hossein Pira</string>
     <string name="original_link">مخزن اصلی CCloud</string>
     <string name="runtime_label">مدت زمان</string>
     <string name="dl_title">دانلودها</string>
