@@ -56,7 +56,7 @@ if suite not in ("comparison", "catalog"):
     assets = Path("app/src/androidTest/assets")
     assets.mkdir(parents=True,exist_ok=True)
     run("ffmpeg","-v","error","-f","lavfi","-i","testsrc2=s=640x360:r=24","-t","45",
-        "-c:v","libx264","-preset","veryfast","-pix_fmt","yuv420p","-g","48","-an",str(assets/"feature.mp4"))
+        "-c:v","libx264","-preset","veryfast","-pix_fmt","yuv420p","-g","48","-an","-movflags","+faststart",str(assets/"feature.mp4"))
     if suite == "features":
         base = ["ffmpeg","-v","error","-i",str(assets/"feature.mp4"),"-t","10","-c","copy"]
         run(*base,"-f","hls","-hls_time","2","-hls_playlist_type","vod",str(assets/"stream.m3u8"))
@@ -68,11 +68,23 @@ for _ in range(90):
     if adb("shell","getprop","sys.boot_completed")=="1": break
     time.sleep(2)
 adb("shell","svc","power","stayon","true")
+adb("shell","input","keyevent","KEYCODE_WAKEUP")
+adb("shell","wm","dismiss-keyguard")
 adb("shell","input","keyevent","82")
-if suite != "tv":
+if suite == "tv":
+    assert "android.software.leanback" in adb("shell","pm","list","features")
+    adb("shell","wm","size","1920x1080")
+    adb("shell","wm","density","320")
+else:
     size, density = {"tablet":("1920x1200","240"), "legacy":("720x1280","360")}.get(suite, ("1080x1920","400"))
     adb("shell","wm","size",size)
     adb("shell","wm","density",density)
+if suite == "features":
+    overlays = adb("shell","cmd","overlay","list")
+    gesture = "com.android.internal.systemui.navbar.gestural"
+    if gesture in overlays:
+        adb("shell","cmd","overlay","enable-exclusive","--category",gesture)
+    print("NAVIGATION",adb("shell","settings","get","secure","navigation_mode"))
 if suite == "legacy":
     adb("shell","settings","put","system","font_scale","1.3")
 if suite == "comparison":
@@ -95,7 +107,7 @@ else:
     failures = []
     methods = ["archive","floating"]
     if suite == "features":
-        methods += ["following","invalidCertificate","adaptiveAndRetry","noPermission","restored"]
+        methods += ["following","invalidCertificate","adaptiveAndRetry","rapidFilters","noPermission","restored"]
     for method in methods:
         print("CHECK",suite,method,flush=True)
         if method == "noPermission":

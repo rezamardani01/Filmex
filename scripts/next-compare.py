@@ -30,13 +30,21 @@ for label, package in (("public",old), ("candidate",new)):
         assert shell("pidof",app).strip()
         if trial == 1:
             (out/(label+".png")).write_bytes(sp.check_output(["adb","exec-out","screencap","-p"]))
+        def ticks():
+            pid = shell("pidof",app).strip().split()[0]
+            try:
+                return sum(map(int, shell("cat","/proc/"+pid+"/stat").split()[13:15]))
+            except sp.CalledProcessError:
+                return None
+        before = ticks()
         shell("dumpsys","gfxinfo",app,"reset")
         for _ in range(5):
             shell("input","swipe","540","1490","540","510","430")
         time.sleep(1)
         gfx = shell("dumpsys","gfxinfo",app)
+        after = ticks()
         mem = shell("dumpsys","meminfo",app)
-        results = dict(variant=label, trial=trial, bytes=package.stat().st_size, cold_ms=elapsed,
+        results = dict(variant=label, cpu_ticks=after-before if before and after else None, trial=trial, bytes=package.stat().st_size, cold_ms=elapsed,
                        pss_kb=sample(r"TOTAL PSS:\s*(\d+)",mem), frames=sample(r"Total frames rendered:\s*(\d+)",gfx),
                        slow=sample(r"Janky frames:\s*(\d+)",gfx), p95_ms=sample(r"95th percentile:\s*(\d+)",gfx))
         print("MEASURE",json.dumps(results),flush=True)

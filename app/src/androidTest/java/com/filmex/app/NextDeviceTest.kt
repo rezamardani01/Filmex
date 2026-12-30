@@ -3,6 +3,8 @@ package com.filmex.app
 import android.app.NotificationManager
 import android.content.Intent
 import android.graphics.Bitmap
+import android.graphics.Rect
+import android.accessibilityservice.AccessibilityServiceInfo
 import android.net.Uri
 import android.os.Build
 import android.os.SystemClock
@@ -46,10 +48,12 @@ class NextDeviceTest {
     }
 
     private fun capture(name: String) {
+        ui.waitForIdle()
         Thread.sleep(1500)
+        ui.waitForIdle()
         val file = app.filesDir.resolve("$name.png")
         val device = instrumentation.uiAutomation
-        val shot = device.takeScreenshot()
+        val shot = if (name.startsWith("pip") || suite == "tv") null else device.takeScreenshot()
         if (shot != null) {
             file.outputStream().use { check(shot.compress(Bitmap.CompressFormat.PNG, 100, it)) }
             shot.recycle()
@@ -87,7 +91,8 @@ class NextDeviceTest {
             until("Local sort choices") { shown("فقط در نتایج") }
             capture("sort")
             ui.onNode(hasTestTag("choice") and hasText("بیشترین امتیاز", substring = true)).performClick()
-            Thread.sleep(2800)
+            until("Selected sorting and genre") { shown("فیلترها (۲)") && !shown("فقط در نتایج") }
+            Thread.sleep(3800)
             capture("combined")
             click("فیلترها")
             until("Advanced filters") { shown("اعمال فیلترها") }
@@ -101,7 +106,49 @@ class NextDeviceTest {
             click("سریال‌های من")
             until("Empty library") { shown("کشف سریال‌ها") }
             capture("library-empty")
+            if (suite == "features") {
+                click("کشف سریال‌ها")
+                shell("settings put system accelerometer_rotation 0")
+                shell("settings put system user_rotation 1")
+                try {
+                    until("Landscape series") { shown("سریال‌های من") }
+                    capture("landscape")
+                } finally {
+                    shell("settings put system user_rotation 0")
+                }
+            }
         }
+    }
+
+    @Test fun rapidFilters() {
+        if (suite == null) return
+        val genres = com.filmex.app.screens.mainGenres(GenreRepository().let { runBlocking { it.getGenres() } })
+        check(genres.size >= 2)
+        val query = ArchiveQuery(genreId = genres[0].id, server = FilterType.BY_YEAR)
+        val handle = androidx.lifecycle.SavedStateHandle()
+        lateinit var vm: com.filmex.app.ui.movies.MoviesViewModel
+        instrumentation.runOnMainSync {
+            vm = com.filmex.app.ui.movies.MoviesViewModel(handle)
+            repeat(3) {
+                vm.select(ArchiveQuery(genreId = genres[1].id))
+                vm.select(query)
+            }
+        }
+        until("Latest query wins") { !vm.isLoading && vm.movies.isNotEmpty() }
+        val first = vm.movies
+        assertTrue(first.all { it.type == "movie" && it.genres.any { g -> g.id == query.genreId } })
+        instrumentation.runOnMainSync { vm.nextPage() }
+        until("Second archive page") { !vm.isLoadingMore && vm.currentPage == 1 }
+        check(vm.movies.size > first.size && vm.movies.take(first.size) == first)
+        assertEquals(vm.movies.size,vm.movies.distinctBy { it.id }.size)
+        val country = vm.movies.flatMap { it.country }.first { it.id > 0 }
+        val selected = ArchiveQuery(filters = Refinement(countryId = country.id))
+        instrumentation.runOnMainSync { vm.select(selected) }
+        until("Mixed country query") { !vm.isLoading && vm.currentPage == 0 }
+        assertNull(vm.errorMessage)
+        assertTrue(vm.movies.isNotEmpty())
+        assertTrue(vm.movies.all { it.type == "movie" && it.country.any { area -> area.id == country.id } })
+        assertEquals(selected, handle.get<ArchiveQuery>("query"))
     }
 
     @Test fun following() {
@@ -141,6 +188,10 @@ class NextDeviceTest {
             assertEquals(baseline, record()?.archive)
             assertEquals(Check.UPDATED, scan(seasons))
             assertEquals(1, record()?.unseen?.size)
+            val seen = baseline.first()
+            SeriesFeed.mark(app, WatchedEpisode(show.id,seen.season,seen.episode), true)
+            until("First episode marked") { StorageUtils.isEpisodeWatched(app, show.id,seen.season,seen.episode) }
+            until("New episode badge") { shown("۱ قسمت جدید") }
             capture("my-series")
             val notification = nm.activeNotifications.single { n -> n.id == show.id }
             assertEquals(Check.UPDATED, scan(seasons))
@@ -150,6 +201,7 @@ class NextDeviceTest {
             shell("cmd statusbar collapse")
             notification.notification.contentIntent.send()
             until("Notification opens correct series") { shown("در حال دنبال کردن") && record()?.unseen?.isEmpty() == true }
+            SeriesFeed.mark(app, WatchedEpisode(show.id,seen.season,seen.episode), false)
             SeriesFeed.remove(app,show.id)
             until("Removed") { record() == null }
         }
@@ -228,12 +280,62 @@ class NextDeviceTest {
                 instrumentation.runOnMainSync { player.enterFloating() }
                 until("Enter PiP") { player.inFloatingMode }
                 val start = position(player)
+                until("Position advances while floating", 15000L) { position(player) > start + 3500L }
+                check(player.inFloatingMode)
                 capture("pip")
-                until("Position advances while floating", 12000L) { position(player) > start + 500L }
+                if (suite == "features") {
+                    inspectFloatingWindow(player)
+                }
             } finally {
                 instrumentation.runOnMainSync { player.finish() }
             }
             until("Closed PiP") { player.isDestroyed }
+        }
+    }
+
+    private fun inspectFloatingWindow(player: VideoPlayerActivity) {
+        val service = instrumentation.uiAutomation
+        val options = service.serviceInfo
+        options.flags = options.flags or AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS or
+            AccessibilityServiceInfo.FLAG_REPORT_VIEW_IDS
+        service.serviceInfo = options
+        val rect = Rect()
+        until("Android PiP window visible") {
+            val window = service.windows.firstOrNull { it.isInPictureInPictureMode }
+            window?.getBoundsInScreen(rect)
+            !rect.isEmpty
+        }
+        check(rect.width() > rect.height())
+        val start = position(player)
+        shell("input tap ${rect.centerX()} ${rect.centerY()}")
+        val buttons = service.windows.mapNotNull { it.root }.flatMap { root ->
+            root.findAccessibilityNodeInfosByViewId("com.android.systemui:id/expand_button")
+        }
+        if (buttons.isNotEmpty()) buttons.first().performAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_CLICK)
+        else {
+            // The accessibility overlay is not exposed on some emulator images.
+            val back = android.content.Intent(player, VideoPlayerActivity::class.java).apply {
+                addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+            }
+            instrumentation.runOnMainSync { player.startActivity(back) }
+        }
+        until("Expand the same player") { !player.inFloatingMode && !player.isDestroyed }
+        until("Playback continues from PiP") { position(player) > start + 300L }
+        app.getSharedPreferences("experience",0).edit().putBoolean("pip_auto",true).commit()
+        try {
+            shell("input keyevent KEYCODE_MEDIA_PAUSE")
+            instrumentation.runOnMainSync {
+                player.onKeyDown(android.view.KeyEvent.KEYCODE_MEDIA_PAUSE, null)
+                player.onKeyDown(android.view.KeyEvent.KEYCODE_MEDIA_PLAY, null)
+            }
+            val beforeHome = position(player)
+            until("Resumed playback") { position(player) > beforeHome + 500 }
+            shell("input keyevent KEYCODE_HOME")
+            until("Auto PiP on Home") { player.inFloatingMode }
+            until("Playing after Home") { position(player) > beforeHome + 3000L }
+            capture("pip-auto")
+        } finally {
+            app.getSharedPreferences("experience",0).edit().remove("pip_auto").commit()
         }
     }
 

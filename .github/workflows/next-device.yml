@@ -46,7 +46,10 @@ jobs:
           export ANDROID_AVD_HOME="$ANDROID_USER_HOME/avd"
           mkdir -p "$ANDROID_AVD_HOME"
           image='system-images;android-34;default;x86_64'
-          if [[ "$SUITE" == tv ]]; then image='system-images;android-36;android-tv;x86_64'; fi
+          if [[ "$SUITE" == tv ]]; then
+            image=$(sdkmanager --list | awk '/system-images;android-(3[1-5]);android-tv;x86_64 / {print $1}' | sort -u | tail -1)
+            test -n "$image"
+          fi
           if [[ "$SUITE" == legacy ]]; then image='system-images;android-26;default;x86_64'; fi
           echo "$image"
           sdkmanager "$image"
