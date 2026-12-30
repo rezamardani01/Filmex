@@ -2,12 +2,12 @@ name: Filmex device verification
 on:
   push:
     branches: [development]
-    paths: [.github/workflows/next-device.yml, scripts/next-device.py]
+    paths: [.github/workflows/next-device.yml, scripts/next-device.py, scripts/next-compare.py]
   workflow_dispatch:
     inputs:
       suite:
         type: choice
-        options: [catalog, features, comparison, tablet, tv, legacy]
+        options: [catalog, features, comparison, tablet, tv, legacy, preview]
         default: catalog
 permissions:
   contents: read
@@ -16,7 +16,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: ${{ fromJSON(inputs.suite && format('["{0}"]', inputs.suite) || '["features","comparison","tablet","tv","legacy"]') }}
+        suite: ${{ fromJSON(inputs.suite && format('["{0}"]', inputs.suite) || '["features","comparison","tablet","tv","legacy","preview"]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 42
     env:
@@ -68,5 +68,6 @@ jobs:
         if: always()
         with:
           name: filmex-next-${{ matrix.suite }}
+          retention-days: 30
           path: build/next/
           if-no-files-found: warn

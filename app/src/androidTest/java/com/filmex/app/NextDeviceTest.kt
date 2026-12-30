@@ -15,7 +15,8 @@ import com.filmex.app.data.repository.*
 import com.filmex.app.following.*
 import com.filmex.app.utils.StorageUtils
 import kotlinx.coroutines.runBlocking
-import okhttp3.mockwebserver.MockWebServer
+import okhttp3.mockwebserver.*
+import java.util.concurrent.CopyOnWriteArrayList
 import okhttp3.tls.HandshakeCertificates
 import okhttp3.tls.HeldCertificate
 import org.junit.*
@@ -46,9 +47,18 @@ class NextDeviceTest {
 
     private fun capture(name: String) {
         Thread.sleep(1500)
-        val shot = checkNotNull(instrumentation.uiAutomation.takeScreenshot())
-        app.filesDir.resolve("$name.png").outputStream().use { check(shot.compress(Bitmap.CompressFormat.PNG, 100, it)) }
-        shot.recycle()
+        val file = app.filesDir.resolve("$name.png")
+        val device = instrumentation.uiAutomation
+        val shot = device.takeScreenshot()
+        if (shot != null) {
+            file.outputStream().use { check(shot.compress(Bitmap.CompressFormat.PNG, 100, it)) }
+            shot.recycle()
+        } else {
+            android.os.ParcelFileDescriptor.AutoCloseInputStream(device.executeShellCommand("screencap -p")).use { stream ->
+                file.outputStream().use { stream.copyTo(it) }
+            }
+        }
+        check(file.length() > 1024) { "Missing system screenshot" }
     }
 
     private fun shell(command: String) {
@@ -67,15 +77,16 @@ class NextDeviceTest {
             until("Archive controls") { shown("همه ژانرها") }
             Thread.sleep(4500)
             capture("movies")
-            click("همه ژانرها")
-            until("Genre index") { shown("اکشن") || shown("درام") || shown("ترسناک") }
+            ui.onNodeWithTag("archive-genre").performClick()
+            val choices = ui.onAllNodesWithTag("choice")
+            until("Genre index") { choices.fetchSemanticsNodes().size > 1 }
             capture("genre")
-            click(listOf("اکشن","درام","ترسناک").first { label -> shown(label) })
+            choices[1].performClick()
             Thread.sleep(3400)
-            click("پیش‌فرض")
+            ui.onNodeWithTag("archive-sort").performClick()
             until("Local sort choices") { shown("فقط در نتایج") }
             capture("sort")
-            click("بیشترین امتیاز")
+            ui.onNode(hasTestTag("choice") and hasText("بیشترین امتیاز", substring = true)).performClick()
             Thread.sleep(2800)
             capture("combined")
             click("فیلترها")
@@ -142,6 +153,34 @@ class NextDeviceTest {
             SeriesFeed.remove(app,show.id)
             until("Removed") { record() == null }
         }
+    }
+
+    @Test fun noPermission() {
+        if (suite == null) return
+        assertFalse(EpisodeAlerts.allowed(app))
+        val db = app.getSystemService(NotificationManager::class.java)
+        val show = Series(615,"serie","آزمون","",0,0.0,0.0,null,"","",emptyList(),emptyList())
+        val episodes = (1..3).map { Episode(it,"قسمت $it","",null,"",emptyList()) }
+        fun page(n: Int) = listOf(Season(7,"فصل ۱",episodes.take(n)))
+        SeriesFeed.follow(app,show,page(1))
+        until("Follow without permission") { SeriesFeed.state.value?.shows?.containsKey(show.id) == true }
+        val state = runBlocking { SeriesFeed.refresh(app, manual = true) { page(3) } }
+        assertEquals(Check.UPDATED,state)
+        assertEquals(2, SeriesFeed.state.value?.shows?.get(show.id)?.unseen?.size)
+        assertTrue(db.activeNotifications.none { it.id == show.id })
+        SeriesFeed.mark(app,WatchedEpisode(615,7,1),true)
+        until("Mark seen") { StorageUtils.isEpisodeWatched(app,615,7,1) }
+    }
+
+    @Test fun restored() {
+        if (suite == null) return
+        val show = checkNotNull(runBlocking { SeriesFeed.read(app) }.shows[615])
+        assertEquals(2,show.unseen.size)
+        assertEquals(1,show.progress(StorageUtils.loadAllWatchedEpisodes(app),emptyList()).count)
+        SeriesFeed.mark(app,WatchedEpisode(615,7,1),false)
+        until("Mark unseen") { !StorageUtils.isEpisodeWatched(app,615,7,1) }
+        SeriesFeed.remove(app,615)
+        until("Remove persisted show") { SeriesFeed.state.value?.shows?.containsKey(615) == false }
     }
 
     private fun play(host: MainActivity, source: Source, options: List<Source> = listOf(source)): VideoPlayerActivity {
@@ -223,5 +262,71 @@ class NextDeviceTest {
                 }
             }
         } finally { server.shutdown() }
+    }
+
+    @Test fun adaptiveAndRetry() {
+        if (suite == null) return
+        val server = MockWebServer()
+        val cert = HeldCertificate.Builder().addSubjectAlternativeName("localhost").build()
+        server.useHttps(HandshakeCertificates.Builder().heldCertificate(cert).build().sslSocketFactory(), false)
+        val peer = HandshakeCertificates.Builder().addTrustedCertificate(cert.certificate).build()
+        val previous = Transfers.client
+        val requests = CopyOnWriteArrayList<String>()
+        val assets = instrumentation.context.assets
+        server.dispatcher = object : Dispatcher() {
+            override fun dispatch(request: RecordedRequest): MockResponse {
+                val name = request.path.orEmpty().removePrefix("/")
+                requests.add(name)
+                if (name == "retry.mp4" && requests.count { it == name } == 1) {
+                    return MockResponse().setResponseCode(503)
+                }
+                if (name == "retry.mp4") return MockResponse().setResponseCode(302).setHeader("Location", "/feature.mp4")
+                if (name == "blocked") return MockResponse().setResponseCode(302)
+                    .setHeader("Location", "https://foreign.invalid/blocked")
+                if (name !in assets.list("").orEmpty()) return MockResponse().setResponseCode(404)
+                val mime = when (name.substringAfterLast(".")) {
+                    "m3u8" -> "application/vnd.apple.mpegurl"
+                    "ts" -> "video/mp2t"
+                    "mpd" -> "application/dash+xml"
+                    else -> "video/mp4"
+                }
+                val bytes = assets.open(name).use { it.readBytes() }
+                return MockResponse().setHeader("Content-Type", mime).setBody(okio.Buffer().write(bytes))
+            }
+        }
+        server.start()
+        try {
+            // Restrict trust to this temporary localhost fixture, restore the production client below.
+            Transfers.client = previous.newBuilder().sslSocketFactory(peer.sslSocketFactory(), peer.trustManager).build()
+            val blocked = okhttp3.Request.Builder().url(server.url("/blocked")).build()
+            val failure = runCatching { Transfers.client.newCall(blocked).execute().close() }.exceptionOrNull()
+            assertTrue(failure is UnsafeMediaRoute)
+            ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+                lateinit var host: MainActivity
+                scenario.onActivity { host = it }
+                until("Home") { shown("خانه") }
+                for ((i, name) in listOf("retry.mp4", "stream.m3u8", "stream.mpd").withIndex()) {
+                    val source = Source(i+100,"360p",name.substringAfter("."),server.url("/"+name).toString())
+                    val player = play(host,source)
+                    try {
+                        until("No playback for $name") { position(player) > 400L }
+                        when (i) {
+                            0 -> {
+                                assertEquals(2,requests.count { it == "retry.mp4" })
+                                assertTrue(requests.contains("feature.mp4"))
+                            }
+                            1 -> assertTrue(requests.any { it.endsWith(".ts") })
+                            2 -> assertTrue(requests.any { it.endsWith(".m4s") })
+                        }
+                    } finally {
+                        instrumentation.runOnMainSync { player.finish() }
+                        until("Player closed") { player.isDestroyed }
+                    }
+                }
+            }
+        } finally {
+            Transfers.client = previous
+            server.shutdown()
+        }
     }
 }

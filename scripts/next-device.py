@@ -32,11 +32,35 @@ if suite == "catalog":
         }
         android.util.Log.i("FilmexData", this.javaClass.simpleName + " count=" + fields.size + " fields=" + names + " duration=" + durations)
 """,1))
+if suite == "preview":
+    import hashlib
+    import shutil
+    run("./gradlew", ":app:assembleRelease", "-PfilmexUniversalDebug", "-PfilmexEmulatorOnly", "-PfilmexPreview", "--console=plain")
+    package = "com.filmex.app.preview"
+    preview = Path("build/Filmex-preview.apk")
+    shutil.copyfile(next(Path("app/build/outputs/apk/release").glob("*.apk")),preview)
+    for _ in range(90):
+        if adb("shell","getprop","sys.boot_completed")=="1": break
+        time.sleep(2)
+    for _ in range(2):
+        run("adb", "install", "-r", str(preview))
+        result = adb("shell","am","start","-W","-n",package+"/com.filmex.app.MainActivity")
+        assert "Status: ok" in result
+        time.sleep(7)
+        assert adb("shell","pidof",package)
+    print("PREVIEW",preview.stat().st_size,hashlib.sha256(preview.read_bytes()).hexdigest())
+    shutil.copyfile(preview,out/preview.name)
+    raise SystemExit(0)
+
 if suite not in ("comparison", "catalog"):
     assets = Path("app/src/androidTest/assets")
     assets.mkdir(parents=True,exist_ok=True)
     run("ffmpeg","-v","error","-f","lavfi","-i","testsrc2=s=640x360:r=24","-t","45",
         "-c:v","libx264","-preset","veryfast","-pix_fmt","yuv420p","-g","48","-an",str(assets/"feature.mp4"))
+    if suite == "features":
+        base = ["ffmpeg","-v","error","-i",str(assets/"feature.mp4"),"-t","10","-c","copy"]
+        run(*base,"-f","hls","-hls_time","2","-hls_playlist_type","vod",str(assets/"stream.m3u8"))
+        run(*base,"-f","dash","-seg_duration","2",str(assets/"stream.mpd"))
 tasks = [":app:assembleRelease","-PfilmexEmulatorOnly"] if suite == "comparison" else [
     ":app:assembleDebug", ":app:assembleDebugAndroidTest"]
 run("./gradlew", *tasks, "-PfilmexUniversalDebug", "--console=plain")
@@ -71,9 +95,13 @@ else:
     failures = []
     methods = ["archive","floating"]
     if suite == "features":
-        methods += ["following","invalidCertificate"]
+        methods += ["following","invalidCertificate","adaptiveAndRetry","noPermission","restored"]
     for method in methods:
         print("CHECK",suite,method,flush=True)
+        if method == "noPermission":
+            adb("shell","pm","revoke",app,"android.permission.POST_NOTIFICATIONS")
+        if method == "restored":
+            run("adb","install","-r",str(next(Path("app/build/outputs/apk/debug").glob("*.apk"))))
         result = adb("shell","am","instrument","-w","-e","featureGallery",suite,"-e","class",
                      app+".NextDeviceTest#"+method,app+".test/androidx.test.runner.AndroidJUnitRunner")
         if "OK (1 test)" not in result:

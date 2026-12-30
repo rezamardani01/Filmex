@@ -15,6 +15,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
@@ -113,7 +114,8 @@ fun GenreFilterSection(
                 val selected = if (i == 0) query.genreId > 0
                     else query.server != FilterType.DEFAULT || query.filters.order != Order.ORIGINAL
                 val accent = MaterialTheme.colorScheme.primary
-                Surface(onClick = { panel = i + 1 }, modifier = Modifier.weight(1f),
+                Surface(onClick = { panel = i + 1 }, modifier = Modifier.weight(1f)
+                    .testTag(if (i == 0) "archive-genre" else "archive-sort"),
                     shape = Cinema.corner, border = BorderStroke(1.dp, if (selected) accent.copy(.64f)
                         else MaterialTheme.colorScheme.onSurface.copy(.12f)),
                     color = if (selected) accent.copy(.1f) else MaterialTheme.colorScheme.onSurface.copy(.06f)) {
@@ -207,7 +209,8 @@ private class ArchiveOptions(input: List<Movie>) {
 
 @Composable
 private fun Choice(text: String, current: Boolean, action: () -> Unit) {
-    Surface(onClick = action, shape = Cinema.corner, color = MaterialTheme.colorScheme.primary.copy(
+    Surface(onClick = action, modifier = Modifier.testTag("choice"), shape = Cinema.corner,
+        color = MaterialTheme.colorScheme.primary.copy(
         if (current) .12f else 0f)) {
         Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(horizontal = 12.dp),
             verticalAlignment = Alignment.CenterVertically) {
