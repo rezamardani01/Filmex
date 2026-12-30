@@ -63,9 +63,27 @@ jobs:
           adb install -r app/build/outputs/apk/debug/*.apk
           python3 scripts/queue-gallery.py
           adb shell pm clear com.filmex.app
-          # Exercise the Wi-Fi-only queue on the emulator's cellular transport.
-          adb shell svc data enable
+          # Establish an actual mobile route before exercising the Wi-Fi gate.
+          # The default AVD sometimes drops cellular while Wi-Fi is active.
+          adb shell cmd connectivity airplane-mode disable
           adb shell svc wifi disable
+          mobile_ready() {
+            local state
+            state=$(adb shell dumpsys connectivity)
+            grep -q 'Active default network: [0-9]' <<< "$state" &&
+              grep -q 'Transports: CELLULAR.*INTERNET' <<< "$state"
+          }
+          for attempt in 1 2; do
+            adb emu gsm data home || echo "Emulator console unavailable"
+            adb shell svc data enable
+            for poll in {1..15}; do
+              if mobile_ready; then break 2; fi
+              sleep 2
+            done
+            adb shell svc data disable
+            sleep 2
+          done
+          mobile_ready || { echo "No default cellular route on test AVD"; exit 1; }
           ./gradlew :app:connectedDebugAndroidTest -PfilmexUniversalDebug -Pandroid.testInstrumentationRunnerArguments.filmexGallery=true --console=plain
           adb logcat -d -s FilmexPlayback:I
       - name: Collect emulator screenshots
