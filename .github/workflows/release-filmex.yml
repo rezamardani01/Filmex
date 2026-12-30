@@ -106,7 +106,15 @@ jobs:
           adb shell wm size 1080x1920
           adb shell wm density 400
           adb shell input keyevent 82
-          adb install dist/Filmex-universal.apk
+          # Install the verified public baseline on this disposable AVD. Android
+          # must accept the production certificate and version as an in-place update.
+          curl -fsSL --retry 4 --retry-all-errors --max-time 90 \
+            "https://github.com/$GITHUB_REPOSITORY/releases/download/v1.0.0/Filmex-universal.apk" -o baseline.apk
+          echo "28a1c1bf1183b73ed4bb38470c441bababa0b386a40b2d09b20ead45937678e1  baseline.apk" | sha256sum -c -
+          adb install baseline.apk
+          adb shell dumpsys package com.filmex.app | grep -F 'versionName=1.0.0'
+          adb install -r dist/Filmex-universal.apk
+          adb shell dumpsys package com.filmex.app | grep -F "versionName=${GITHUB_REF_NAME#v}"
           adb install -r dist/Filmex-universal.apk
           python3 scripts/capture.py
           python3 scripts/phase4_stress.py release
