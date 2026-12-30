@@ -24,4 +24,10 @@ class CatalogTest {
             Genre(1,"انیمه"), Genre(4,"سال ۲۰۲۴"), Genre(0,"درام"))
         assertEquals(listOf(1,2), mainGenres(data).map { it.id })
     }
+
+    @Test fun providerCanIntroduceNewGenresWithoutArt() {
+        val rows = listOf(Genre(41, "  نوآر "), Genre(11, "نوآر"), Genre(3, "اسکار 2024"),
+            Genre(4, " "), Genre(5, "دوبله"), Genre(6, "دانلود"), Genre(7, "کره ای"))
+        assertEquals(listOf(Genre(41, "نوآر")), mainGenres(rows))
+    }
 }

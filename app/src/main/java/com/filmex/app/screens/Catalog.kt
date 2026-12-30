@@ -33,15 +33,16 @@ internal fun SyncCatalog(book: ShelfBook, films: MoviesViewModel, shows: SeriesV
         }
         book.catalog = previous
         snapshotFlow {
-            Catalog(films.genres + shows.genres + films.movies.flatMap { it.genres } +
-                shows.series.flatMap { it.genres }, search.countries + films.movies.flatMap { it.country } +
+            Catalog((films.genres + shows.genres).ifEmpty {
+                films.movies.flatMap { it.genres } + shows.series.flatMap { it.genres }
+            }, search.countries + films.movies.flatMap { it.country } +
                 shows.series.flatMap { it.country })
         }.collect { incoming ->
             val next = withContext(Dispatchers.Default) {
                 val countries = (incoming.countries + previous.countries)
                     .filter { it.id > 0 && it.title.isNotBlank() && it.title != "Unknown" }
                     .distinctBy { it.id }.sortedBy { regions[it.title.trim().lowercase()] ?: it.title }
-                Catalog(mainGenres(incoming.genres + previous.genres), countries)
+                Catalog(mainGenres(incoming.genres).ifEmpty { previous.genres }, countries)
             }
             if (next != previous) {
                 book.catalog = next
