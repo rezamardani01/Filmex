@@ -58,8 +58,8 @@
             android:theme="@style/Theme.Filmex.FullScreen"
             android:configChanges="orientation|screenSize|keyboardHidden|screenLayout|smallestScreenSize"
             android:screenOrientation="landscape"
-            android:supportsPictureInPicture="false"
-            android:resizeableActivity="false"
+            android:supportsPictureInPicture="true"
+            android:resizeableActivity="true"
             android:hardwareAccelerated="true" />
         <service android:name="androidx.work.impl.foreground.SystemForegroundService"
             android:foregroundServiceType="dataSync" xmlns:tools="http://schemas.android.com/tools"

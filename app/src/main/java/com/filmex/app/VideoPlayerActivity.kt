@@ -25,6 +25,7 @@ import android.widget.FrameLayout
 import kotlin.math.abs
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.material.icons.filled.PictureInPictureAlt
 import androidx.compose.material.icons.filled.Hd
 import androidx.compose.material.icons.filled.LockOpen
 import androidx.compose.material.icons.filled.Lock
@@ -140,6 +141,7 @@ fun PlayerView.setSubtitleColors(settings: SubtitleSettings, typeface: Typeface?
 @androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
 class VideoPlayerActivity : ComponentActivity() {
     companion object {
+        private var active = java.lang.ref.WeakReference<VideoPlayerActivity>(null)
         const val EXTRA_VIDEO_URL = "video_url"
         const val EXTRA_SERIES_ID = "series_id"
         const val EXTRA_SEASON_ID = "season_id"
@@ -170,10 +172,28 @@ class VideoPlayerActivity : ComponentActivity() {
     private var seriesId: Int? = null
     private var seasonId: Int? = null
     private var episodeId: Int? = null
-    private var playerInitialized = false
-    private var isActivityResumed = false
-    private var hasMarkedAsWatched = false
-    
+    private var floating: FloatingPlayback? = null
+    internal val canFloat by lazy { supportsFloating(this) }
+    internal var inFloatingMode by mutableStateOf(false)
+        private set
+    internal var savePosition: (() -> Unit)? = null
+
+    internal fun enterFloating() {
+        if (Build.VERSION.SDK_INT >= 26) floating?.enter(true)
+    }
+
+    override fun onUserLeaveHint() {
+        super.onUserLeaveHint()
+        if (Build.VERSION.SDK_INT >= 26) floating?.enter(false)
+    }
+
+    @androidx.annotation.RequiresApi(26)
+    override fun onPictureInPictureModeChanged(active: Boolean, config: android.content.res.Configuration) {
+        super.onPictureInPictureModeChanged(active, config)
+        inFloatingMode = active
+        if (!active && !isFinishing) enableFullScreenMode()
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         
@@ -194,6 +214,11 @@ class VideoPlayerActivity : ComponentActivity() {
         episodeId = intent.getIntExtra(EXTRA_EPISODE_ID, -1).takeIf { it != -1 }
         
         if (videoUrl != null) {
+            active.get()?.takeIf { it !== this && !it.isDestroyed }?.let {
+                it.exoPlayer?.pause()
+                it.finish()
+            }
+            active = java.lang.ref.WeakReference(this)
             setContent {
                 val settings = remember { com.filmex.app.ui.theme.ThemeManager(this).loadThemeSettings() }
                 val font = remember { StorageUtils.loadFontSettings(this) }
@@ -209,7 +234,7 @@ class VideoPlayerActivity : ComponentActivity() {
                         onBack = this::finish
                     ) { player ->
                         exoPlayer = player
-                        playerInitialized = true
+                        if (Build.VERSION.SDK_INT >= 26 && canFloat) floating = FloatingPlayback(this, player)
                     }
                 }
             }
@@ -295,54 +320,25 @@ class VideoPlayerActivity : ComponentActivity() {
     }
     
     override fun onDestroy() {
-        super.onDestroy()
+        if (active.get() === this) active.clear()
+        if (Build.VERSION.SDK_INT >= 26) floating?.release()
+        floating = null
         exoPlayer = null
-        playerInitialized = false
-        
-        // Remove keep screen on flag to conserve battery
-        try {
-            window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-        } catch (e: Exception) {
-            // Ignore flag clear errors
-        }
+        super.onDestroy()
     }
-    
+
     override fun onResume() {
         super.onResume()
-        isActivityResumed = true
-        // Re-enable full-screen mode when resuming
-        try {
-            enableFullScreenMode()
-        } catch (e: Exception) {
-            // Ignore fullscreen errors
-        }
-        
-        // Player will remain paused until user manually starts it
-        try {
-            if (playerInitialized && exoPlayer != null) {
-                // Keep player paused - let user manually start playback
-                exoPlayer?.playWhenReady = false
-            }
-        } catch (e: Exception) {
-            // Ignore player state errors
-        }
+        if (!inFloatingMode) enableFullScreenMode()
     }
-    
-    override fun onPause() {
-        super.onPause()
-        isActivityResumed = false
-        
-        // Stop player completely when activity pauses (app switch or screen off)
-        try {
-            if (playerInitialized && exoPlayer != null) {
-                exoPlayer?.playWhenReady = false
-                // Note: currentPosition is managed in the Composable scope
-                // Player will remain paused until user manually starts it
-            }
-        } catch (e: Exception) {
-            // Ignore player stop errors
-        }
+
+    override fun onStop() {
+        // PiP only pauses the activity. Stop audio when its window is no longer visible.
+        savePosition?.invoke()
+        exoPlayer?.pause()
+        super.onStop()
     }
+
 }
 
 @androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
@@ -358,7 +354,7 @@ fun VideoPlayerScreen(
     onPlayerReady: (ExoPlayer) -> Unit
 ) {
     val context = LocalContext.current
-    val activity = context as Activity
+    val activity = context as VideoPlayerActivity
     val options = remember { context.getSharedPreferences("experience", 0) }
     val choices = remember {
         kotlinx.serialization.json.Json.decodeFromString<List<com.filmex.app.data.model.Source>>(
@@ -536,6 +532,11 @@ fun VideoPlayerScreen(
             hasMarkedAsWatched = true
         }
     }
+    DisposableEffect(activity, exoPlayer) {
+        activity.savePosition = ::checkpoint
+        onDispose { activity.savePosition = null }
+    }
+
     LaunchedEffect(exoPlayer, isPlaying) {
         while (exoPlayer != null && isPlaying) {
             delay(5000)
@@ -794,7 +795,7 @@ fun VideoPlayerScreen(
                     // Update the player view when subtitle settings change
                     // Update subtitle styling when settings change
                     if (playerView is PlayerView) {
-                        playerView.resizeMode = fit
+                        playerView.resizeMode = if (activity.inFloatingMode) AspectRatioFrameLayout.RESIZE_MODE_FIT else fit
                         playerView.setSubtitleTextSize(subtitleSettings.textSize)
                         playerView.setSubtitleColors(subtitleSettings, customTypeface)
                     }
@@ -804,6 +805,7 @@ fun VideoPlayerScreen(
             }
         )
         
+        if (activity.inFloatingMode) return@Box
         GestureSurface(!locked, options.getBoolean("gestures", true), showControls, { showControls = !showControls },
             seekRange = {
                 if (exoPlayer.isCurrentMediaItemSeekable && exoPlayer.duration > 0)
@@ -920,12 +922,15 @@ fun VideoPlayerScreen(
                     
                     Text(
                         text = title,
-                        modifier = Modifier.align(Alignment.Center).padding(start = 54.dp, end = if (choices.size > 1) 196.dp else 150.dp),
+                        modifier = Modifier.align(Alignment.Center).padding(start = 54.dp, end = (if (choices.size > 1) 196.dp else 150.dp) + if (activity.canFloat) 48.dp else 0.dp),
                         maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                         color = Color.White, style = MaterialTheme.typography.titleMedium
                     )
                     Row(Modifier.align(Alignment.CenterEnd).padding(end = 46.dp)) {
-                        if (choices.size > 1) Box {
+                        if (activity.canFloat) IconButton(onClick = activity::enterFloating) {
+                        Icon(Icons.Default.PictureInPictureAlt, androidx.compose.ui.res.stringResource(R.string.pip), tint = Color.White)
+                    }
+                    if (choices.size > 1) Box {
                             IconButton(onClick = { qualityOpen = true }) {
                                 Icon(Icons.Default.Hd, androidx.compose.ui.res.stringResource(R.string.quality_switch), tint = Color.White)
                             }
