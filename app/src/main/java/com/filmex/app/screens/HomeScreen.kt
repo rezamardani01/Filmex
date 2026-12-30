@@ -110,7 +110,7 @@ fun HomeScreen(films: MoviesViewModel, shows: SeriesViewModel, nav: NavControlle
         isRefreshing = films.isLoading && movies.isNotEmpty(),
         onRefresh = { book.refresh(); films.refresh(); shows.refresh(); films.loadGenres(); search.loadCountries() }
     ) {
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp + com.filmex.app.navigation.LocalFooter.current)) {
         item("spotlight", contentType = "hero") {
             Box(Modifier.fillMaxWidth()) {
             if (featured.isNotEmpty()) {
@@ -231,6 +231,7 @@ fun GenreBrowser(films: MoviesViewModel, shows: SeriesViewModel, nav: NavControl
         }
         androidx.compose.foundation.lazy.grid.LazyVerticalGrid(
             columns = androidx.compose.foundation.lazy.grid.GridCells.Adaptive(144.dp),
+            contentPadding = PaddingValues(bottom = com.filmex.app.navigation.LocalFooter.current),
             horizontalArrangement = Arrangement.spacedBy(10.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {

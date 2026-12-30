@@ -47,6 +47,9 @@ import com.google.accompanist.systemuicontroller.rememberSystemUiController
 import com.filmex.app.navigation.AppNavigation
 import com.filmex.app.navigation.AppScreens
 import com.filmex.app.navigation.FilmexBottomNavigation
+import com.filmex.app.navigation.LocalFooter
+import com.filmex.app.navigation.recordForFooter
+import com.filmex.app.navigation.navigationGlass
 import com.filmex.app.navigation.SidebarNavigation
 import com.filmex.app.ui.theme.FilmexTheme
 import com.filmex.app.ui.theme.ThemeManager
@@ -173,6 +176,8 @@ fun MainScreen(
         }
     }
     androidx.compose.runtime.CompositionLocalProvider(com.filmex.app.screens.LocalSaved provides saved) {
+    val behindNav = !isTv && currentRoute in listOf("home","movies","series","genres","settings")
+    val glass = navigationGlass(behindNav)
     com.filmex.app.updates.UpdateHost(currentRoute) { backdrop ->
     Scaffold(
         modifier = Modifier.fillMaxSize().then(backdrop),
@@ -180,15 +185,21 @@ fun MainScreen(
             // Only show bottom bar if the current screen requires it and we're not on splash
             // and we're not on TV (TV uses sidebar instead)
             if (currentRoute != null && !isTv && currentScreen.showBottomBar && currentRoute != AppScreens.Splash.route) {
-                FilmexBottomNavigation(navController)
+                FilmexBottomNavigation(navController, glass)
             }
         }
     ) { innerPadding ->
         val launch = currentRoute == null || currentRoute == AppScreens.Splash.route
-        Row(if (launch) Modifier.fillMaxSize() else Modifier.fillMaxSize().padding(innerPadding)) {
+        val frame = when {
+            launch -> Modifier.fillMaxSize()
+            behindNav -> Modifier.fillMaxSize().padding(top = innerPadding.calculateTopPadding()).recordForFooter(glass)
+            else -> Modifier.fillMaxSize().padding(innerPadding)
+        }
+        Row(frame) {
             if (!launch && isTv && currentScreen.showSidebar) SidebarNavigation(navController)
             Box(Modifier.weight(1f).then(if (!launch && isTv) Modifier.padding(16.dp) else Modifier)) {
                 androidx.compose.runtime.CompositionLocalProvider(
+                    LocalFooter provides if (behindNav) innerPadding.calculateBottomPadding() else 0.dp,
                     com.filmex.app.components.LocalDownloads provides { navController.navigate("downloads") { launchSingleTop = true } }
                 ) { AppNavigation(navController, onThemeSettingsChanged, onFontSettingsChanged) }
             }

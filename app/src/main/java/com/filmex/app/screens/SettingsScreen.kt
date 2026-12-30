@@ -231,7 +231,7 @@ fun SettingsScreen(
         Triple(Icons.Default.Info, R.string.ui_about, R.string.fx_about_desc),
         Triple(androidx.compose.material.icons.Icons.Default.Notifications, R.string.episodes_alerts, R.string.episodes_hint)
     )
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = androidx.compose.foundation.layout.PaddingValues(14.dp)) {
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = androidx.compose.foundation.layout.PaddingValues(14.dp,14.dp,14.dp,14.dp + com.filmex.app.navigation.LocalFooter.current)) {
         if (page == 0) {
             item("settings-header") {
                 Box(Modifier.fillMaxWidth().height(122.dp).clip(RoundedCornerShape(22.dp))) {
