@@ -15,14 +15,15 @@ import com.filmex.app.R
 
 @Composable
 fun FilmexLoading(size: Dp = 40.dp, message: String? = null) {
-    val breath = rememberInfiniteTransition(label = "Filmex").animateFloat(
+    val breath = if (com.filmex.app.ui.theme.LocalMotion.current) rememberInfiniteTransition(label = "Filmex").animateFloat(
         .90f, 1f, infiniteRepeatable(tween(1000), RepeatMode.Reverse), label = "breath"
-    )
+    ) else null
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         coil.compose.AsyncImage(com.filmex.app.R.drawable.filmex_symbol, null, Modifier.size(size).graphicsLayer {
-            scaleX = breath.value
-            scaleY = breath.value
-            alpha = (breath.value - .65f) / .35f
+            val amount = breath?.value ?: 1f
+            scaleX = amount
+            scaleY = amount
+            alpha = (amount - .65f) / .35f
         })
         if (message != null) Text(message, Modifier.padding(top = 8.dp))
     }

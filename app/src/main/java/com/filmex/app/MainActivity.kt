@@ -142,8 +142,9 @@ fun MainScreen(
         }
     }
     androidx.compose.runtime.CompositionLocalProvider(com.filmex.app.screens.LocalSaved provides saved) {
+    com.filmex.app.updates.UpdateHost(currentRoute) { backdrop ->
     Scaffold(
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier.fillMaxSize().then(backdrop),
         bottomBar = {
             // Only show bottom bar if the current screen requires it and we're not on splash
             // and we're not on TV (TV uses sidebar instead)
@@ -161,6 +162,7 @@ fun MainScreen(
                 ) { AppNavigation(navController, onThemeSettingsChanged, onFontSettingsChanged) }
             }
         }
+    }
     }
     }
 }

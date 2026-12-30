@@ -6,6 +6,10 @@ import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -27,24 +31,26 @@ fun FilmexBottomNavigation(navController: NavController) {
     val tabs = AppScreens.screens
     val view = LocalView.current
     val colors = MaterialTheme.colorScheme
-    Surface(modifier = Modifier.navigationBarsPadding().padding(horizontal = 12.dp, vertical = 8.dp),
-        shape = androidx.compose.foundation.shape.RoundedCornerShape(26.dp),
-        border = BorderStroke(1.dp, colors.onSurface.copy(alpha = .18f)),
-        color = colors.surface, shadowElevation = 8.dp) {
-        BoxWithConstraints(Modifier.fillMaxWidth().padding(vertical = 5.dp)) {
+    val selected = tabs.indexOfFirst { it.route == route }
+    Surface(modifier = Modifier.navigationBarsPadding().padding(horizontal = 10.dp, vertical = 7.dp),
+        shape = RoundedCornerShape(25.dp), border = BorderStroke(1.dp, colors.onSurface.copy(alpha = .10f)),
+        color = colors.surface, shadowElevation = 6.dp) {
+        BoxWithConstraints(Modifier.fillMaxWidth().padding(vertical = 7.dp, horizontal = 4.dp)) {
             val width = maxWidth / tabs.size
-            val left = animateDpAsState(width * tabs.indexOfFirst { it.route == route }.coerceAtLeast(0),
+            val left = animateDpAsState(width * selected.coerceAtLeast(0),
                 tween(if (motion) Cinema.tab else 0), label = "tab")
-            if (tabs.any { it.route == route }) Box(Modifier.align(Alignment.BottomStart).offset { IntOffset(left.value.roundToPx(), 0) }.width(width), contentAlignment = Alignment.Center) {
-                Box(Modifier.width(15.dp).height(2.dp).background(colors.primary, CircleShape))
+            if (selected >= 0) Box(Modifier.align(Alignment.TopStart)
+                .offset { IntOffset(left.value.roundToPx(), 0) }.width(width).height(32.dp),
+                contentAlignment = Alignment.Center) {
+                Box(Modifier.width(44.dp).height(30.dp).background(colors.primary, CircleShape))
             }
-            Row(Modifier.fillMaxWidth()) {
+            Row(Modifier.fillMaxWidth().selectableGroup()) {
                 tabs.forEach { screen ->
                     val active = route == screen.route
                     val tint by animateColorAsState(if (active) colors.primary else colors.onSurfaceVariant,
                         tween(if (motion) Cinema.motion else 0), label = "tint")
-                    val zoom = animateFloatAsState(if (active) 1.08f else .94f, tween(if (motion) Cinema.motion else 0), label = "zoom")
-                    Column(Modifier.weight(1f).heightIn(min = 54.dp)
+                    val zoom = animateFloatAsState(if (active) 1f else .94f, tween(if (motion) Cinema.motion else 0), label = "zoom")
+                    Column(Modifier.weight(1f).heightIn(min = 52.dp)
                         .selectable(active, interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, indication = null, role = Role.Tab) {
                             if (!active) {
                                 if (view.context.getSharedPreferences("experience", 0).getBoolean("haptic", true))
@@ -53,10 +59,11 @@ fun FilmexBottomNavigation(navController: NavController) {
                             }
                         }, horizontalAlignment = Alignment.CenterHorizontally) {
                         Box(Modifier.height(32.dp), contentAlignment = Alignment.Center) {
-                            screen.icon?.let { Icon(it, null, Modifier.size(Cinema.icon).graphicsLayer { scaleX = zoom.value; scaleY = zoom.value }, tint = tint) }
+                            screen.icon?.let { Icon(it, null, Modifier.size(Cinema.icon).graphicsLayer { scaleX = zoom.value; scaleY = zoom.value }, tint = if (active) colors.onPrimary else colors.onSurfaceVariant) }
                         }
                         Text(stringResource(screen.resourceId), color = tint,
-                            style = MaterialTheme.typography.labelSmall,
+                            style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                            fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
                             textAlign = androidx.compose.ui.text.style.TextAlign.Center)
                     }
                 }

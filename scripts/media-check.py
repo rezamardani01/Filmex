@@ -47,14 +47,31 @@ if sys.argv[1] == "instrument":
         }
     }
     fun checkpoint() {"""))
+    # Inspect only the schemes and DNS suffixes already returned to the installed app.
+    # Do not log paths, queries, credentials or catalogue payloads.
+    for name in ("MovieRepository", "SeasonsRepository"):
+        repository = file.parent / "data/repository" / (name + ".kt")
+        source = repository.read_text()
+        marker = "        return sources"
+        assert marker in source
+        repository.write_text(source.replace(marker, """
+        sources.mapNotNull { item ->
+            val uri = android.net.Uri.parse(item.url)
+            val host = uri.host ?: return@mapNotNull null
+            if (uri.scheme != "http" || !host.matches(Regex("[a-zA-Z0-9.-]{1,253}"))) return@mapNotNull null
+            val tls = com.filmex.app.mediaTransportUrl(item.url).startsWith("https:")
+            val domain = host.split('.').takeLast(2).joinToString(".")
+            "domain=$domain upgrade=$tls"
+        }.distinct().forEach { android.util.Log.i("FilmexRoute", it) }
+""" + marker))
     sys.exit()
 
 exec(Path("scripts/capture.py").read_text().split("launch(0.45)")[0])
 WIDTH, HEIGHT = 1080, 1920
 passed = []
 for kind in ["movie", "series"]:
-    launch(10)
     shell("logcat", "-c")
+    launch(10)
     if kind == "movie":
         tap(find("مشاهده جزئیات"))
         option = find("پخش و انتخاب کیفیت", 1)
@@ -67,17 +84,21 @@ for kind in ["movie", "series"]:
         tap(find("سریال‌ها", bottom=True))
         shell("input", "tap", 778, 691)
         time.sleep(6)
-        scroll(735)
-        scroll(680)
-        button = next((b for t,b in ui() if t and "پخش" in t and b[0] < 300), None)
-        if button:
-            tap(button)
-        else:
-            tap(next(b for t,b in ui() if t and t.startswith("قسمت ") and b[1] > 100))
-        if "VideoPlayerActivity" not in shell("dumpsys", "activity", "top"):
-            source = next((b for t,b in ui() if t and t.startswith("پخش ")), None)
-            if source:
-                tap(source)
+        # Select a visible episode action, not an inert title or the trailer.
+        for _ in range(6):
+            rows = ui()
+            button = next((b for t,b in rows if t == "پخش" and b[0] < 300
+                           and 120 < b[1] < HEIGHT-160
+                           and any(s == "دانلود" and abs(a[1]-b[1]) < 45 for s,a in rows)), None)
+            if button:
+                tap(button)
+                break
+            scroll(480)
+        source = next((b for t,b in ui() if t and t.startswith("پخش ") and any(ch.isdigit() for ch in t)), None)
+        if source:
+            tap(source)
+    routes = shell("logcat", "-d", "-s", "FilmexRoute:I", "*:S")
+    print(kind, "observed routes", sorted(set(re.findall(r"domain=[A-Za-z0-9.-]+ upgrade=(?:true|false)", routes))))
     for _ in range(15):
         time.sleep(5)
         sample = shell("logcat", "-d", "-s", "FilmexTest:I", "*:S")

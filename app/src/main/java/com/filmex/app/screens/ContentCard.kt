@@ -44,11 +44,12 @@ fun FilmexContentCard(movie: Movie, compact: Boolean = false, onClick: () -> Uni
     val series = movie.type == "serie" || movie.type == "series"
     val saved = ((if (series) "series" else "movie") to movie.id) in LocalSaved.current
     val context = LocalContext.current
-    val poster = remember(movie.image, compact, context) {
-        ImageRequest.Builder(context).data(movie.image).crossfade(if (compact) 0 else Cinema.motion).build()
+    val motion = com.filmex.app.ui.theme.LocalMotion.current
+    val poster = remember(movie.image, compact, motion, context) {
+        ImageRequest.Builder(context).data(movie.image).crossfade(if (motion && !compact) Cinema.motion else 0).build()
     }
     Column(Modifier.fillMaxWidth().cinemaTap(onClick)) {
-        Box(Modifier.clip(Cinema.corner)) {
+        Box(Modifier.clip(Cinema.corner).background(MaterialTheme.colorScheme.surfaceContainer)) {
             AsyncImage(poster, null, Modifier.fillMaxWidth().aspectRatio(2f / 3),
                 error = painterResource(R.drawable.poster_stub), contentScale = ContentScale.Crop)
             Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(56.dp)
@@ -67,9 +68,8 @@ fun FilmexContentCard(movie: Movie, compact: Boolean = false, onClick: () -> Uni
         Column(Modifier.padding(vertical = 6.dp)) {
             Text(movie.title, maxLines = 2, minLines = 2, overflow = TextOverflow.Ellipsis,
                 style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-            val info = remember(movie, compact) {
-                (movie.genres.take(if (compact) 1 else 2).map { it.title } +
-                    listOfNotNull(movie.sources.firstOrNull()?.quality)).filter { it.isNotBlank() }.joinToString(" • ")
+            val info = remember(movie.genres, compact) {
+                genreTitles(movie.genres, if (compact) 1 else 2).joinToString(" • ")
             }
             Text(info, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant)

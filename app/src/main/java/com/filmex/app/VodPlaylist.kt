@@ -22,7 +22,10 @@ internal fun parseVod(base: HttpUrl, text: String): List<VodSegment> {
                 line.startsWith("#EXT-X-MAP") || line.startsWith("#EXT-X-GAP") ||
                 line == "#EXT-X-DISCONTINUITY" -> error("unsupported playlist")
             line.isNotBlank() && !line.startsWith("#") -> {
-                val url = requireNotNull(base.resolve(line))
+                val resolved = requireNotNull(base.resolve(line))
+                // An upgraded VOD manifest can still contain absolute HTTP segment URLs.
+                // Match the upgraded origin before any network request.
+                val url = if (base.isHttps) resolved.upgradeMediaScheme() else resolved
                 require(url.scheme == base.scheme && url.host == base.host && url.port == base.port &&
                     url.username.isEmpty() && url.password.isEmpty())
                 parts.add(VodSegment(url, requireNotNull(duration)))

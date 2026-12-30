@@ -158,11 +158,9 @@ fun ShelfRow(key: Shelf, book: ShelfBook, nav: NavController, seed: List<Movie>?
             TextButton(onClick = { scope.launch { book.load(key, more = page.next > 0) } }) { Text(stringResource(R.string.ui_retry)) }
         }
         shown.isEmpty() && (page.busy || (page.next == 0 && !page.end)) -> Row(Modifier.fillMaxWidth().padding(Cinema.gutter), horizontalArrangement = Arrangement.spacedBy(Cinema.gap)) {
-            repeat(3) {
-                Box(Modifier.width(if (com.filmex.app.utils.DeviceUtils.isTv(context)) Cinema.tvPoster else Cinema.poster)
-                    .padding(top = 36.dp, bottom = 36.dp).aspectRatio(2f / 3)
-                    .background(MaterialTheme.colorScheme.surfaceVariant, Cinema.corner))
-            }
+            val phase = loadingSweep()
+            val width = if (com.filmex.app.utils.DeviceUtils.isTv(context)) Cinema.tvPoster else Cinema.poster
+            repeat(3) { PosterPlaceholder(phase, Modifier.width(width).padding(top = 36.dp)) }
         }
         shown.isNotEmpty() -> {
             Row(Modifier.fillMaxWidth().padding(horizontal = Cinema.gutter), verticalAlignment = Alignment.CenterVertically) {

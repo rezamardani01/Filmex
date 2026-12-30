@@ -65,7 +65,11 @@ class DownloadFlowTest {
             click("A")
             click(c.getString(R.string.fx_save))
             compose.waitUntil(30000) { Transfers.file(c, "$id.part").length() > 0 }
-            click(c.getString(R.string.ui_pause))
+            click(c.getString(R.string.dl_stop))
+            click(c.getString(R.string.dl_cancel))
+            compose.onNodeWithText(c.getString(R.string.dl_remove_title)).assertExists()
+            click(c.getString(R.string.ui_cancel))
+            Assert.assertTrue(Transfers.prefs(c).contains(id))
             click(c.getString(R.string.dl_resume))
             compose.waitUntil(40000) { Transfers.file(c,id).exists() }
             Assert.assertTrue(resumed.get())
@@ -82,12 +86,47 @@ class DownloadFlowTest {
                 played
             }
             activity.runOnUiThread { activity.finish() }
-            click(c.getString(R.string.dl_cancel))
+            click(c.getString(R.string.dl_delete_file))
+            compose.onNodeWithText(c.getString(R.string.dl_delete_title)).assertExists()
+            Assert.assertTrue(Transfers.file(c,id).isFile)
+            click(c.getString(R.string.dl_confirm_delete))
             compose.waitUntil(5000) { !Transfers.file(c,id).exists() }
         } finally {
             Transfers.stop(c,id,true)
             Transfers.client = original
             runCatching { server.shutdown() }
+        }
+    }
+
+    @Test fun pauseDoesNotHoldTheTransferSlotUntilReadTimeout() {
+        val instrumentation = InstrumentationRegistry.getInstrumentation()
+        val c = instrumentation.targetContext
+        val bytes = instrumentation.context.assets.open("pattern.mp4").use { it.readBytes() }
+        val server = MockWebServer()
+        val cert = HeldCertificate.Builder().addSubjectAlternativeName("localhost").build()
+        val host = HandshakeCertificates.Builder().heldCertificate(cert).build()
+        val peer = HandshakeCertificates.Builder().addTrustedCertificate(cert.certificate).build()
+        server.useHttps(host.sslSocketFactory(), false)
+        server.enqueue(MockResponse().setSocketPolicy(SocketPolicy.NO_RESPONSE))
+        server.enqueue(MockResponse().setHeader("Content-Type","video/mp4").setBody(Buffer().write(bytes)))
+        server.start()
+        val original = Transfers.client
+        val url = server.url("/stalled.mp4").toString()
+        val id = UUID.nameUUIDFromBytes(url.toByteArray()).toString()
+        try {
+            Transfers.client = original.newBuilder().sslSocketFactory(peer.sslSocketFactory(), peer.trustManager).build()
+            Assert.assertTrue(Transfers.add(c, url, "Slow connection", "480", ""))
+            Assert.assertNotNull(server.takeRequest(15, TimeUnit.SECONDS))
+            Transfers.stop(c, id, false)
+            Transfers.start(c, id)
+            // Default read timeout is 30 s. The second request should start immediately.
+            Assert.assertNotNull(server.takeRequest(12, TimeUnit.SECONDS))
+            compose.waitUntil(15000) { Transfers.file(c, id).exists() }
+            Assert.assertArrayEquals(bytes, Transfers.file(c, id).readBytes())
+        } finally {
+            Transfers.stop(c, id, true)
+            Transfers.client = original
+            server.shutdown()
         }
     }
 
@@ -105,7 +144,8 @@ class DownloadFlowTest {
         server.enqueue(MockResponse().setHeader("Content-Type","video/mp2t").setBody(Buffer().write(bytes)))
         server.start()
         val original = Transfers.client
-        val url = server.url("/film.m3u8").toString()
+        // The catalogue can return an HTTP URL for a TLS-capable origin.
+        val url = server.url("/film.m3u8").toString().replaceFirst("https:", "http:")
         val id = UUID.nameUUIDFromBytes(url.toByteArray()).toString()
         try {
             Transfers.client = original.newBuilder().sslSocketFactory(peer.sslSocketFactory(), peer.trustManager).build()

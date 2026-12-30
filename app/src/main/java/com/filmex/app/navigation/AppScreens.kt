@@ -93,6 +93,8 @@ sealed class AppScreens(
     )
 
     companion object {
-        val screens = listOf(Home, Movies, Series, Genres, Favorites, Settings)
+        // A release prompt can reference Home or Settings before the first
+        // navigation graph. Build the list after the singleton has initialized.
+        val screens: List<AppScreens> by lazy { listOf(Home, Movies, Series, Genres, Favorites, Settings) }
     }
 }
