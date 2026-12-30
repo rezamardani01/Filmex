@@ -83,7 +83,7 @@ fun FilterPanel(input: List<Movie>, resultSize: Int, active: Refinement, update:
                     val type = kinds.entries.first { e -> e.value == it }.key
                     draft = draft.copy(kind = if (type == draft.kind) "" else type)
                 }
-                Options(R.string.genres_list, input.flatMap { it.genres }.map { it.title }.distinct(), draft.genres) {
+                Options(R.string.genres_list, mainGenres(input.flatMap { it.genres }).map { it.title }, draft.genres) {
                     draft = draft.copy(genres = if (it in draft.genres) draft.genres - it else draft.genres + it)
                 }
                 Options(R.string.country_list, input.flatMap { it.country }.map { it.title }.distinct(), setOf(draft.country)) {
