@@ -38,10 +38,10 @@ class ConcurrentPlaybackTest {
         val url = server.url("/clip.mp4?token=a%2Fb").toString().replaceFirst("https:", "http:")
         val source = Source(11, "test", "mp4", url)
         val monitor = instrumentation.addMonitor(VideoPlayerActivity::class.java.name, null, false)
-        val previous = javax.net.ssl.HttpsURLConnection.getDefaultSSLSocketFactory()
+        val previous = Transfers.client
         try {
             // Trust only this ephemeral localhost certificate in the instrumentation process.
-            javax.net.ssl.HttpsURLConnection.setDefaultSSLSocketFactory(peer.sslSocketFactory())
+            Transfers.client = previous.newBuilder().sslSocketFactory(peer.sslSocketFactory(), peer.trustManager).build()
             instrumentation.runOnMainSync {
                 VideoPlayerActivity.play(compose.activity, WatchPoint(-7, "TLS", ""), source, listOf(source))
             }
@@ -59,7 +59,7 @@ class ConcurrentPlaybackTest {
                 instrumentation.runOnMainSync { player.finish() }
             }
         } finally {
-            javax.net.ssl.HttpsURLConnection.setDefaultSSLSocketFactory(previous)
+            Transfers.client = previous
             instrumentation.removeMonitor(monitor)
             server.shutdown()
         }

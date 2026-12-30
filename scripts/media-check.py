@@ -59,9 +59,9 @@ if sys.argv[1] == "instrument":
             val uri = android.net.Uri.parse(item.url)
             val host = uri.host ?: return@mapNotNull null
             if (uri.scheme != "http" || !host.matches(Regex("[a-zA-Z0-9.-]{1,253}"))) return@mapNotNull null
-            val tls = com.filmex.app.mediaTransportUrl(item.url).startsWith("https:")
+            val legacy = android.security.NetworkSecurityPolicy.getInstance().isCleartextTrafficPermitted(host)
             val domain = host.split('.').takeLast(2).joinToString(".")
-            "domain=$domain upgrade=$tls"
+            "domain=$domain legacy=$legacy"
         }.distinct().forEach { android.util.Log.i("FilmexRoute", it) }
 """ + marker))
     sys.exit()
@@ -98,7 +98,7 @@ for kind in ["movie", "series"]:
         if source:
             tap(source)
     routes = shell("logcat", "-d", "-s", "FilmexRoute:I", "*:S")
-    print(kind, "observed routes", sorted(set(re.findall(r"domain=[A-Za-z0-9.-]+ upgrade=(?:true|false)", routes))))
+    print(kind, "observed routes", sorted(set(re.findall(r"domain=[A-Za-z0-9.-]+ legacy=(?:true|false)", routes))))
     for _ in range(15):
         time.sleep(5)
         sample = shell("logcat", "-d", "-s", "FilmexTest:I", "*:S")

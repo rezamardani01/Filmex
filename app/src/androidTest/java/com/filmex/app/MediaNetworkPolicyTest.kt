@@ -6,15 +6,13 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class MediaNetworkPolicyTest {
-    @Test fun upgradesOnlyBlockedHttpAndPreservesSignedQueries() {
-        val path = "clips/a%20b.m3u8?x=1%2F2&a=+/b&x=%3D"
-        org.junit.Assert.assertEquals("https://cdn.example.org/$path", mediaTransportUrl("http://cdn.example.org/$path"))
-        org.junit.Assert.assertEquals("https://cdn.example.org:8443/$path", mediaTransportUrl("http://cdn.example.org:8443/$path"))
-        for (original in listOf("file:///data/offline", "https://cdn.example.org/$path",
-            "http://movie.dlserver9090.info/$path", "http://episode.dlserver8080.info/$path")) {
-            org.junit.Assert.assertEquals(original, mediaTransportUrl(original))
-        }
-        assertTrue(mediaTransportUrl("http://dlserver9090.info.example.org/$path").startsWith("https://"))
+    @Test fun onlyPublicLegacyRequestsCanFallback() {
+        val routes = MediaRoutes()
+        fun ok(url: String) = routes.mayUseHttp(okhttp3.Request.Builder().url(url).build())
+        assertTrue(ok("http://drive3.google.dlserver8080.info/video.mp4"))
+        assertFalse(ok("http://drive3.google.dlserver8080.info/video.mp4?token=redacted"))
+        assertFalse(ok("http://dlserver9090.info.example.org/video.mp4"))
+        assertFalse(ok("https://cdn.example.org/path"))
     }
 
     @Test fun onlyLegacyCdnCanUseCleartext() {
