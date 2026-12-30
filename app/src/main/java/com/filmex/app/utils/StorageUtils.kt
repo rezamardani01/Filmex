@@ -357,6 +357,7 @@ object StorageUtils {
     }
     
     // Watched episodes functions
+    @Synchronized
     fun saveWatchedEpisode(context: Context, watchedEpisode: WatchedEpisode) {
         try {
             val watchedEpisodes = loadAllWatchedEpisodes(context).toMutableList()
@@ -380,6 +381,7 @@ object StorageUtils {
         }
     }
     
+    @Synchronized
     fun removeWatchedEpisode(context: Context, seriesId: Int, seasonId: Int, episodeId: Int) {
         try {
             val watchedEpisodes = loadAllWatchedEpisodes(context).toMutableList()
@@ -414,6 +416,7 @@ object StorageUtils {
         }
     }
     
+    @Synchronized
     fun loadAllWatchedEpisodes(context: Context): List<WatchedEpisode> {
         return try {
             val file = File(context.filesDir, "watched_episodes.json")
@@ -429,6 +432,7 @@ object StorageUtils {
         }
     }
     
+    @Synchronized
     fun clearAllWatchedEpisodes(context: Context) {
         try {
             val file = File(context.filesDir, "watched_episodes.json")

@@ -14,14 +14,21 @@ import java.util.concurrent.TimeUnit
 class SeasonsRepository : BaseRepository() {
     private val BASE_URL = "https://server-hi-speed-iran.info/api/season/by/serie"
     
-    suspend fun getSeasons(seriesId: Int): List<Season> {
+    suspend fun getSeasons(seriesId: Int, strict: Boolean = false): List<Season> {
         return withContext(Dispatchers.IO) {
             try {
                 val url = "$BASE_URL/$seriesId/$API_KEY/"
                 
                 val jsonData = executeRequest(url) { Request.Builder().url(it).build() }
                 
-                parseSeasons(jsonData)
+                val list = parseSeasons(jsonData)
+                if (strict) {
+                    val raw = JSONArray(jsonData)
+                    require(list.size == raw.length() && list.indices.all { i ->
+                        list[i].episodes.size == raw.getJSONObject(i).getJSONArray("episodes").length()
+                    })
+                }
+                list
             } catch (e: Exception) {
                 throw Exception("Error fetching seasons: ${e.message}")
             }
