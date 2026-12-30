@@ -28,6 +28,8 @@ internal object SeriesFeed {
     private val lock = Mutex()
     private val sync = Mutex()
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    // Keep rapid toggles in submission order, even while a refresh is waiting for I/O.
+    private val changes = Dispatchers.IO.limitedParallelism(1)
     private val codec = Json { ignoreUnknownKeys = true }
     private val data = MutableStateFlow<Library?>(null)
     val state = data.asStateFlow()
@@ -37,7 +39,7 @@ internal object SeriesFeed {
 
     fun mark(c: Context, item: WatchedEpisode, watched: Boolean) {
         val app = c.applicationContext
-        scope.launch {
+        scope.launch(changes) {
             if (watched) {
                 com.filmex.app.utils.StorageUtils.saveWatchedEpisode(app, item)
                 com.filmex.app.History.remove(app, com.filmex.app.WatchPoint(item.seriesId, "", "", item.seasonId, item.episodeId))
@@ -65,7 +67,7 @@ internal object SeriesFeed {
 
     private fun update(c: Context, change: (Library) -> Library) {
         val app = c.applicationContext
-        scope.launch {
+        scope.launch(changes) {
             lock.withLock {
                 val previous = load(app)
                 val next = change(previous)
