@@ -33,4 +33,31 @@ class MediaRoutesTest {
         assertEquals(FailureKind.FORMAT, explainFailure(4003, Exception(), true).kind)
         assertFalse(explainFailure(2007, Exception("private"), true).kind.transient)
     }
+
+    @Test fun onlyRefusedLegacyConnectionsCanFallBack() {
+        val attempts = mutableListOf<String>()
+        fun simulate(url: String, cause: java.io.IOException): Boolean {
+            attempts.clear()
+            // This terminal interceptor records requests and never opens a socket.
+            val client = okhttp3.OkHttpClient.Builder().addInterceptor(policy).addInterceptor { chain ->
+                val request = chain.request()
+                attempts.add(request.url.scheme)
+                if (request.url.isHttps) throw cause
+                okhttp3.Response.Builder().request(request).protocol(okhttp3.Protocol.HTTP_1_1)
+                    .code(200).message("OK").body(okhttp3.ResponseBody.create(null, "OK")).build()
+            }.build()
+            return runCatching { client.newCall(Request.Builder().url(url).build()).execute().use { it.isSuccessful } }
+                .getOrDefault(false)
+        }
+        val url = "http://cdn.dlserver8080.info/public/movie.mp4"
+        assertTrue(simulate(url, ConnectException()))
+        assertEquals(listOf("https", "http"), attempts)
+        for (cause in listOf(SSLHandshakeException("bad"), SocketTimeoutException(), UnknownHostException())) {
+            assertFalse(simulate(url, cause))
+            assertEquals(listOf("https"),attempts)
+        }
+        assertFalse(simulate("$url?token=x", ConnectException()))
+        assertFalse(simulate(url.replace("http:", "https:"), ConnectException()))
+        assertFalse(simulate("http://untrusted.invalid/movie", ConnectException()))
+    }
 }

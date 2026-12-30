@@ -467,13 +467,11 @@ fun VideoPlayerScreen(
                         // Set initial playback speed
                         setPlaybackSpeed(playbackSpeed)
                     } catch (e: Exception) {
-                        // Don't show error, just mark as retrying
-                        isRetrying = true
+                        playerError = explainFailure(2005, e, online(context))
                     }
                 }
         } catch (e: Exception) {
-            // Don't show error, just mark as retrying
-            isRetrying = true
+            playerError = explainFailure(1000, e, online(context))
             null
         }
     }
@@ -650,7 +648,9 @@ fun VideoPlayerScreen(
                     delay(1500L * retryCount)
                     if (attempt != generation || playerError == null) return@launch
                     isRetrying = false
-                    if (!online(context) || !activity.hasWindowFocus()) return@launch
+                    // The error dialog has window focus. The visible player can still recover.
+                    if (!online(context) || activity.isFinishing ||
+                        !activity.lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.STARTED)) return@launch
                     exoPlayer?.let { player ->
                         playerError = null
                         player.seekTo(failedPosition)
@@ -748,21 +748,12 @@ fun VideoPlayerScreen(
             .fillMaxSize()
             .background(Color.Black)
     ) {
-        // Check if player is initialized
         if (exoPlayer == null) {
-            Box(
-                modifier = Modifier.fillMaxSize(),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    text = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_initializing_player),
-                    color = Color.White,
-                    modifier = Modifier.padding(16.dp)
-                )
-            }
+            PlaybackNotice(playerError ?: PlaybackFailure(FailureKind.GENERIC, 1000, null, null),
+                false, selected, emptyList(), retry = activity::recreate, switch = {}, back = onBack)
             return@Box
         }
-        
+
         // Video player
         AndroidView(
             factory = { ctx ->
