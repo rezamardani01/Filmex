@@ -25,7 +25,11 @@ if suite == "catalog":
         f.write_text(s.replace(hook,hook+r"""
         val fields = (0 until jsonArray.length()).mapNotNull { jsonArray.optJSONObject(it) }
         val names = fields.flatMap { it.keys().asSequence().filter { key -> key.matches(Regex("[a-zA-Z_]{1,28}")) && !it.isNull(key) }.toList() }.groupingBy { it }.eachCount()
-        val durations = fields.mapNotNull { it.optString("duration").takeIf { text -> text.matches(Regex("[0-9: ]{1,12}")) } }.distinct().take(3)
+        val durations = fields.mapNotNull { it.optString("duration").takeIf { text -> text.matches(Regex("[۰-۹٠-٩0-9: .a-zA-Zآ-ی]{1,28}")) } }.distinct().take(4)
+        if (this.javaClass.simpleName == "GenreRepository") {
+            val genres = fields.map { it.optString("title") }.filter { it.length < 45 && "/" !in it && ":" !in it }
+            android.util.Log.i("FilmexData","categories=" + genres)
+        }
         android.util.Log.i("FilmexData", this.javaClass.simpleName + " count=" + fields.size + " fields=" + names + " duration=" + durations)
 """,1))
 run("./gradlew", ":app:assembleDebug", ":app:assembleDebugAndroidTest", "-PfilmexUniversalDebug", "--console=plain")
