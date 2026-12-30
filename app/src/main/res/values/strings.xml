@@ -169,7 +169,7 @@
     <string name="message_removed_from_favorites">از علاقه‌مندی‌ها حذف شد</string>
     <string name="message_watched_episodes_cache_cleared">سابقهٔ تماشا پاک شد</string>
     <string name="message_error_clearing_cache">پاک کردن سابقه انجام نشد</string>
-    <string name="message_app_is_up_to_date">برنامه به‌روز است</string>
+    <string name="message_app_is_up_to_date">شما از آخرین نسخه فیلمکس استفاده می‌کنید</string>
     <string name="message_unable_to_check_for_updates">بررسی نسخه ممکن نیست</string>
     <string name="message_error_checking_for_updates">بررسی به‌روزرسانی انجام نشد</string>
     <string name="message_added_to_favorites">به علاقه‌مندی‌ها اضافه شد</string>
@@ -382,4 +382,23 @@
     <string name="playback_denied">دسترسی رد شد • تلاش دوباره</string>
     <string name="playback_gone">فایل در دسترس نیست • تلاش دوباره</string>
     <string name="playback_network">خطای اتصال • تلاش دوباره</string>
+    <string name="update_settings">به‌روزرسانی فیلمکس</string>
+    <string name="update_title">نسخه جدید فیلمکس منتشر شد!</string>
+    <string name="update_installed">نسخه فعلی</string>
+    <string name="update_new">نسخه جدید</string>
+    <string name="update_size">حجم فایل نصب</string>
+    <string name="update_published">تاریخ انتشار</string>
+    <string name="update_notes">تغییرات این نسخه</string>
+    <string name="update_notes_empty">برای این نسخه توضیحاتی ثبت نشده است.</string>
+    <string name="update_unknown">اعلام نشده</string>
+    <string name="update_get">دریافت نسخه جدید</string>
+    <string name="update_remind">بعداً یادآوری کن</string>
+    <string name="update_ignore">نادیده گرفتن این نسخه</string>
+    <string name="update_auto">بررسی خودکار</string>
+    <string name="update_auto_hint">هنگام ورود به برنامه، هر ۱۲ ساعت یک‌بار</string>
+    <string name="update_last">آخرین بررسی موفق</string>
+    <string name="update_never">هنوز بررسی نشده</string>
+    <string name="update_history">مشاهده تاریخچه تغییرات</string>
+    <string name="update_checking">در حال بررسی…</string>
+    <string name="update_rate_limited">گیت‌هاب موقتاً تعداد درخواست‌ها را محدود کرده است. کمی بعد دوباره بررسی کنید.</string>
 </resources>
