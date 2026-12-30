@@ -32,12 +32,28 @@ if suite == "catalog":
         }
         android.util.Log.i("FilmexData", this.javaClass.simpleName + " count=" + fields.size + " fields=" + names + " duration=" + durations)
 """,1))
-run("./gradlew", ":app:assembleDebug", ":app:assembleDebugAndroidTest", "-PfilmexUniversalDebug", "--console=plain")
+if suite not in ("comparison", "catalog"):
+    assets = Path("app/src/androidTest/assets")
+    assets.mkdir(parents=True,exist_ok=True)
+    run("ffmpeg","-v","error","-f","lavfi","-i","testsrc2=s=640x360:r=24","-t","45",
+        "-c:v","libx264","-preset","veryfast","-pix_fmt","yuv420p","-g","48","-an",str(assets/"feature.mp4"))
+tasks = [":app:assembleRelease","-PfilmexEmulatorOnly"] if suite == "comparison" else [
+    ":app:assembleDebug", ":app:assembleDebugAndroidTest"]
+run("./gradlew", *tasks, "-PfilmexUniversalDebug", "--console=plain")
 for _ in range(90):
     if adb("shell","getprop","sys.boot_completed")=="1": break
     time.sleep(2)
 adb("shell","svc","power","stayon","true")
 adb("shell","input","keyevent","82")
+if suite != "tv":
+    size, density = {"tablet":("1920x1200","240"), "legacy":("720x1280","360")}.get(suite, ("1080x1920","400"))
+    adb("shell","wm","size",size)
+    adb("shell","wm","density",density)
+if suite == "legacy":
+    adb("shell","settings","put","system","font_scale","1.3")
+if suite == "comparison":
+    run("python3","scripts/next-compare.py")
+    raise SystemExit(0)
 for folder in ("debug", "androidTest/debug"):
     run("adb","install",str(next(Path("app/build/outputs/apk",folder).glob("*.apk"))))
 if suite == "catalog":
@@ -46,3 +62,33 @@ if suite == "catalog":
     (out/"fields.txt").write_text(report)
     print(report)
     assert "OK (1 test)" in result, "The catalogue did not provide a complete sample"
+
+else:
+    import re
+    app = "com.filmex.app"
+    if int(adb("shell","getprop","ro.build.version.sdk")) >= 33:
+        adb("shell","pm","grant",app,"android.permission.POST_NOTIFICATIONS")
+    failures = []
+    methods = ["archive","floating"]
+    if suite == "features":
+        methods += ["following","invalidCertificate"]
+    for method in methods:
+        print("CHECK",suite,method,flush=True)
+        result = adb("shell","am","instrument","-w","-e","featureGallery",suite,"-e","class",
+                     app+".NextDeviceTest#"+method,app+".test/androidx.test.runner.AndroidJUnitRunner")
+        if "OK (1 test)" not in result:
+            failures.append(method)
+            # Do not publish arbitrary exceptions or network responses.
+            stack = [line for line in result.splitlines() if re.search(r"NextDeviceTest.kt:\d+",line)]
+            problem = re.findall(r"^([a-zA-Z0-9.]+(?:Exception|Error)):", result, re.M)
+            print("FAILED",method,problem,stack[:4],flush=True)
+            print([line[:145] for line in result.splitlines() if line.startswith((
+                "java.lang.IllegalStateException: ", "java.lang.AssertionError: ")) and "://" not in line][:2])
+            (out/("failed-"+method+".png")).write_bytes(sp.check_output(["adb","exec-out","screencap","-p"]))
+        else:
+            print("PASS",method,flush=True)
+        for name in adb("shell","run-as",app,"ls","files").splitlines():
+            if re.fullmatch(r"[a-z-]+\.png",name):
+                (out/name).write_bytes(sp.check_output(["adb","exec-out","run-as",app,"cat","files/"+name]))
+    if failures:
+        raise RuntimeError("Device checks failed: "+str(failures))

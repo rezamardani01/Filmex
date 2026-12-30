@@ -13,10 +13,14 @@ permissions:
   contents: read
 jobs:
   verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: ${{ fromJSON(inputs.suite && format('["{0}"]', inputs.suite) || '["features","comparison","tablet","tv","legacy"]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 42
     env:
-      SUITE: ${{ inputs.suite || 'catalog' }}
+      SUITE: ${{ matrix.suite }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -31,6 +35,12 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - name: Exercise the installed app
         run: |
+          if [[ "$SUITE" == features || "$SUITE" == legacy || "$SUITE" == tablet || "$SUITE" == tv ]]; then
+            if ! command -v ffmpeg; then
+              sudo apt-get update -qq
+              sudo apt-get install -y -qq --no-install-recommends ffmpeg
+            fi
+          fi
           sudo chmod 666 /dev/kvm
           export ANDROID_USER_HOME="$HOME/.android"
           export ANDROID_AVD_HOME="$ANDROID_USER_HOME/avd"
@@ -57,6 +67,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: filmex-next-${{ inputs.suite }}
+          name: filmex-next-${{ matrix.suite }}
           path: build/next/
           if-no-files-found: warn
