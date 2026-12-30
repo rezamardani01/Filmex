@@ -10,6 +10,9 @@ if sys.argv[1] == "instrument":
     file.write_text(code.replace(hook, hook + """
                 val target = android.net.Uri.parse(selected?.url ?: videoUrl)
                 val cause = error.cause
+                val trail = generateSequence<Throwable>(error) { it.cause }.take(12).joinToString("/") { it.javaClass.simpleName }
+                val kind = explainFailure(error.errorCode,error,online(context)).kind
+                android.util.Log.i("FilmexTest","kind=$kind causes=$trail")
                 val phase = (cause as? androidx.media3.datasource.HttpDataSource.HttpDataSourceException)?.type
                 val connect = cause?.cause?.stackTrace?.any { it.methodName.contains("connect", true) }
                 val response = (cause as? androidx.media3.datasource.HttpDataSource.InvalidResponseCodeException)?.responseCode
