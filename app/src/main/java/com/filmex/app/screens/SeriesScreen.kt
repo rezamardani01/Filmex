@@ -76,33 +76,26 @@ import com.filmex.app.utils.StorageUtils
 fun SeriesScreen(
     viewModel: SeriesViewModel = viewModel(),
     navController: NavController? = null,
-    knownGenres: List<com.filmex.app.data.model.Genre> = emptyList()
+    knownGenres: List<com.filmex.app.data.model.Genre> = emptyList(),
+    countries: List<com.filmex.app.data.model.Country> = emptyList()
 ) {
     val sourceRows = viewModel.series
-    val criteria = androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(com.filmex.app.data.model.Refinement()) }
+    val query = viewModel.query
     val input = remember(sourceRows) { sourceRows.map { it.toMovie() } }
-    val matches = remember(input, criteria.value) { criteria.value.filter(input) }
+    val matches = com.filmex.app.components.archiveResults(input, query.filters)
     val series = remember(matches, sourceRows) { val byId = sourceRows.associateBy { it.id }; matches.mapNotNull { byId[it.id] } }
     val isLoading = viewModel.isLoading
     val isLoadingMore = viewModel.isLoadingMore
     val errorMessage = viewModel.errorMessage
-    val genres = androidx.compose.runtime.remember(viewModel.genres, knownGenres) {
-        (viewModel.genres + knownGenres).distinctBy { it.id }
-    }
-    val selectedGenreId = viewModel.selectedGenreId
-    val selectedFilterType = viewModel.selectedFilterType
+    val genres = knownGenres.ifEmpty { mainGenres(viewModel.genres) }
 
     Column(modifier = Modifier.fillMaxSize()) {
         navController?.let { com.filmex.app.following.LibraryShortcut(it, home = false) }
         // Genre filter section
         GenreFilterSection(
             title = com.filmex.app.R.string.series, search = { navController?.navigate("search") { launchSingleTop = true } },
-            input = input, filteredCount = matches.size, refinement = criteria.value, update = { criteria.value = it },
-            genres = genres,
-            selectedGenreId = selectedGenreId,
-            selectedFilterType = selectedFilterType,
-            onGenreSelected = { genreId -> viewModel.selectGenre(genreId) },
-            onFilterTypeSelected = { filterType -> viewModel.selectFilterType(filterType) }
+            input = input, filteredCount = matches.size, genres = genres, countries = countries,
+            query = query, update = viewModel::select
         )
 
         // Remove Column wrapper to use full screen space
@@ -118,23 +111,24 @@ fun SeriesScreen(
                 )
             }
             series.isEmpty() -> {
-                com.filmex.app.components.FilmexEmptyState(androidx.compose.ui.res.stringResource(com.filmex.app.R.string.no_match))
-                if (viewModel.canLoadMore && sourceRows.isNotEmpty())
-                    com.filmex.app.components.FilmexButton(androidx.compose.ui.res.stringResource(com.filmex.app.R.string.next_page)) {
-                        viewModel.loadMoreSeries()
-                    }
+                com.filmex.app.components.ArchiveEmpty(
+                    viewModel.canLoadMore, isLoadingMore, viewModel::nextPage
+                )
             }
             else -> {
-                SeriesGrid(
+                androidx.compose.runtime.key(query) {
+                    SeriesGrid(
                     series = series,
                     isLoading = isLoading,
                     isLoadingMore = isLoadingMore,
                     errorMessage = errorMessage,
                     onRetry = { viewModel.retry() },
                     onRefresh = { viewModel.refresh() },
-                    onLoadMore = { viewModel.loadMoreSeries() },
+                    onLoadMore = viewModel::nextPage,
+                    manual = query.manualPaging, more = viewModel.canLoadMore,
                     navController = navController
-                )
+                    )
+                }
             }
         }
     }
@@ -152,6 +146,7 @@ fun SeriesGrid(
     onRetry: () -> Unit,
     onRefresh: () -> Unit,
     onLoadMore: () -> Unit,
+    manual: Boolean = false, more: Boolean = true,
     navController: NavController? = null
 ) {
     val seriesList = series
@@ -179,13 +174,20 @@ fun SeriesGrid(
             )
 
             // Load more when we're near the end of the list
-            if (index >= seriesList.size - 3) {
+            if (!manual && more && index >= seriesList.size - 3) {
                 LaunchedEffect(Unit) {
                     onLoadMore()
                 }
             }
         }
 
+        if (manual && more && !isLoadingMore && errorMessage == null) {
+            item(span = { androidx.compose.foundation.lazy.grid.GridItemSpan(maxLineSpan) }) {
+                androidx.compose.material3.OutlinedButton(onClick = onLoadMore) {
+                    androidx.compose.material3.Text(androidx.compose.ui.res.stringResource(com.filmex.app.R.string.next_page))
+                }
+            }
+        }
         if (isLoadingMore) {
             item {
                 Box(
