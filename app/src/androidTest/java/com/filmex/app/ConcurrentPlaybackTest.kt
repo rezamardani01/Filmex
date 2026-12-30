@@ -23,6 +23,48 @@ import java.util.concurrent.TimeUnit
 class ConcurrentPlaybackTest {
     @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
 
+    @Test fun playsBlockedHttpSourceThroughItsVerifiedTlsEndpoint() {
+        val instrumentation = InstrumentationRegistry.getInstrumentation()
+        val bytes = instrumentation.context.assets.open("pattern.mp4").use { it.readBytes() }
+        val server = MockWebServer()
+        val cert = HeldCertificate.Builder().addSubjectAlternativeName("localhost").build()
+        val host = HandshakeCertificates.Builder().heldCertificate(cert).build()
+        val peer = HandshakeCertificates.Builder().addTrustedCertificate(cert.certificate).build()
+        server.useHttps(host.sslSocketFactory(), false)
+        repeat(5) {
+            server.enqueue(MockResponse().setHeader("Content-Type","video/mp4").setBody(Buffer().write(bytes)))
+        }
+        server.start()
+        val url = server.url("/clip.mp4?token=a%2Fb").toString().replaceFirst("https:", "http:")
+        val source = Source(11, "test", "mp4", url)
+        val monitor = instrumentation.addMonitor(VideoPlayerActivity::class.java.name, null, false)
+        val previous = javax.net.ssl.HttpsURLConnection.getDefaultSSLSocketFactory()
+        try {
+            // Trust only this ephemeral localhost certificate in the instrumentation process.
+            javax.net.ssl.HttpsURLConnection.setDefaultSSLSocketFactory(peer.sslSocketFactory())
+            instrumentation.runOnMainSync {
+                VideoPlayerActivity.play(compose.activity, WatchPoint(-7, "TLS", ""), source, listOf(source))
+            }
+            val player = instrumentation.waitForMonitorWithTimeout(monitor, 10000) as VideoPlayerActivity
+            try {
+                compose.waitUntil(20000) {
+                    var playing = false
+                    instrumentation.runOnMainSync { playing = player.playbackPositionMs > 250 }
+                    playing
+                }
+                val request = checkNotNull(server.takeRequest(3, TimeUnit.SECONDS))
+                assertNotNull(request.handshake)
+                assertEquals("/clip.mp4?token=a%2Fb", request.path)
+            } finally {
+                instrumentation.runOnMainSync { player.finish() }
+            }
+        } finally {
+            javax.net.ssl.HttpsURLConnection.setDefaultSSLSocketFactory(previous)
+            instrumentation.removeMonitor(monitor)
+            server.shutdown()
+        }
+    }
+
     @Test fun reopenPlayerDuringConcurrentTransfers() {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
         val app = instrumentation.targetContext
