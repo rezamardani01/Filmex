@@ -1,6 +1,8 @@
 package com.filmex.app
 
 import androidx.compose.ui.graphics.luminance
+import androidx.lifecycle.Lifecycle
+import kotlinx.coroutines.flow.first
 
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 
@@ -126,14 +128,23 @@ fun MainScreen(
     val currentRoute = currentBackStackEntry?.destination?.route
     val host = androidx.activity.compose.LocalActivity.current as? MainActivity
     val target = host?.notificationSeries
-    LaunchedEffect(target, currentRoute) {
-        if (host != null && target != null && currentRoute != null && currentRoute != AppScreens.Splash.route) {
-            val show = com.filmex.app.following.SeriesFeed.read(host.applicationContext).shows[target]
-            host.consumedSeries()
-            if (show != null) navController.navigate("single_series/$target") { launchSingleTop = true }
+    LaunchedEffect(target, currentBackStackEntry) {
+        val entry = currentBackStackEntry ?: return@LaunchedEffect
+        if (host == null || target == null || currentRoute == AppScreens.Splash.route) return@LaunchedEffect
+        // An alert can arrive over the notification shade or during a NavHost transition.
+        // Wait for this destination to be active before pushing a new back stack entry.
+        val show = com.filmex.app.following.SeriesFeed.read(host.applicationContext).shows[target]
+        val active = entry.lifecycle.currentStateFlow.first {
+            it == Lifecycle.State.RESUMED || it == Lifecycle.State.DESTROYED
+        }
+        if (active != Lifecycle.State.RESUMED || navController.currentBackStackEntry !== entry ||
+            host.notificationSeries != target) return@LaunchedEffect
+        host.consumedSeries()
+        if (show != null && entry.arguments?.getString("seriesId")?.toIntOrNull() != target) {
+            navController.navigate("single_series/$target") { launchSingleTop = true }
         }
     }
-    
+
     // Find the current screen, including the SingleMovie and SingleSeries screens
     val currentScreen = when {
         currentRoute?.startsWith("single_movie") == true -> AppScreens.SingleMovie
