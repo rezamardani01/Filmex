@@ -47,40 +47,30 @@ class MediaRoutesTest {
         assertFalse(explainFailure(2007, Exception("private"), true).kind.transient)
     }
 
-    @Test fun onlyDirectTcpFailuresOnPublicLegacyLinksCanFallBack() {
+    @Test fun originalPublicMediaUsesProviderSchemeAndEncodedPath() {
         val attempts = mutableListOf<String>()
-        fun simulate(url: String, cause: java.io.IOException, phase: String = "tcp"): Boolean {
+        val client = okhttp3.OkHttpClient.Builder().addInterceptor(policy).addInterceptor { chain ->
+            val request = chain.request()
+            attempts.add(request.url.toString())
+            assertEquals("bytes=500-", request.header("Range"))
+            if (request.url.isHttps) throw SSLHandshakeException("expired")
+            okhttp3.Response.Builder().request(request).protocol(okhttp3.Protocol.HTTP_1_1)
+                .code(206).message("Partial").body(okhttp3.ResponseBody.create(null, "OK")).build()
+        }.build()
+        fun simulate(url: String): Boolean {
             attempts.clear()
-            // This terminal interceptor records requests and never opens a socket.
-            val client = okhttp3.OkHttpClient.Builder().addInterceptor(policy).addInterceptor { chain ->
-                val request = chain.request()
-                attempts.add(request.url.scheme)
-                if (request.url.isHttps) {
-                    if (phase != "dns") policy.connectionEvents.connectStart(chain.call(),
-                        java.net.InetSocketAddress.createUnresolved(request.url.host,443), java.net.Proxy.NO_PROXY)
-                    if (phase == "tls") policy.connectionEvents.secureConnectStart(chain.call())
-                    throw cause
-                }
-                okhttp3.Response.Builder().request(request).protocol(okhttp3.Protocol.HTTP_1_1)
-                    .code(200).message("OK").body(okhttp3.ResponseBody.create(null, "OK")).build()
-            }.build()
-            return runCatching { client.newCall(Request.Builder().url(url).build()).execute().use { it.isSuccessful } }
-                .getOrDefault(false)
+            val request = Request.Builder().url(url).header("Range", "bytes=500-").build()
+            return try {
+                client.newCall(request).execute().use { it.isSuccessful }
+            } catch (_: SSLHandshakeException) { false }
         }
-        val url = "http://cdn.dlserver8080.info/public/movie.mp4"
-        assertTrue(simulate(url, ConnectException()))
-        assertEquals(listOf("https", "http"), attempts)
-        assertTrue(simulate(url, SocketTimeoutException()))
-        assertEquals(listOf("https", "http"), attempts)
-        assertFalse(simulate(url, SocketTimeoutException(), "tls"))
-        assertFalse(simulate(url, SocketTimeoutException(), "dns"))
-        assertFalse(simulate("$url?signature=hidden", SocketTimeoutException()))
-        for (cause in listOf(SSLHandshakeException("bad"), UnknownHostException())) {
-            assertFalse(simulate(url, cause))
-            assertEquals(listOf("https"),attempts)
+        val url = "http://cdn.dlserver8080.info/public/[01] A(2)%5B3%5D.mp4"
+        assertTrue(simulate(url))
+        assertEquals(listOf("http://cdn.dlserver8080.info/public/%5B01%5D%20A(2)%5B3%5D.mp4"), attempts)
+        for (blocked in listOf("https://cdn.dlserver8080.info/movie.mp4",
+            "http://cdn.dlserver9090.info/movie.mp4?token=a%2Fb", "http://untrusted.invalid/movie")) {
+            assertFalse(simulate(blocked))
+            assertEquals(listOf(blocked.replaceFirst("http:", "https:")), attempts)
         }
-        assertFalse(simulate("$url?token=x", ConnectException()))
-        assertFalse(simulate(url.replace("http:", "https:"), ConnectException()))
-        assertFalse(simulate("http://untrusted.invalid/movie", ConnectException()))
     }
 }

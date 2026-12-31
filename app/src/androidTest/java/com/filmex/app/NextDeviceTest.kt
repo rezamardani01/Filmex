@@ -432,6 +432,8 @@ class NextDeviceTest {
             override fun dispatch(request: RecordedRequest): MockResponse {
                 val path = request.path.orEmpty().removePrefix("/")
                 requests.add(path)
+                if (path == "%5B01%5D%20episode.mp4") return MockResponse().setHeader("Content-Type","video/mp4")
+                    .setBody(okio.Buffer().write(assets.open("feature.mp4").use { it.readBytes() }))
                 if (path == "clip(1).mp4") return MockResponse().setResponseCode(404)
                 val name = if (path == "clip%281%29.mp4") "feature.mp4" else path
                 if (name == "retry.mp4" && requests.count { it == name } == 1) {
@@ -454,7 +456,15 @@ class NextDeviceTest {
         server.start()
         try {
             // Restrict trust to this temporary localhost fixture, restore the production client below.
-            Transfers.client = previous.newBuilder().sslSocketFactory(peer.sslSocketFactory(), peer.trustManager).build()
+            Transfers.client = previous.newBuilder().sslSocketFactory(peer.sslSocketFactory(), peer.trustManager)
+                .addInterceptor { chain ->
+                    // Observe the production route before substituting the local fixture. No external traffic.
+                    val req = chain.request()
+                    if (req.url.host == "fixture.dlserver8080.info") {
+                        if (req.url.isHttps) throw java.io.IOException("Unexpected HTTPS upgrade")
+                        chain.proceed(req.newBuilder().url(server.url(req.url.encodedPath)).build())
+                    } else chain.proceed(req)
+                }.build()
             val blocked = okhttp3.Request.Builder().url(server.url("/blocked")).build()
             val failure = runCatching { Transfers.client.newCall(blocked).execute().close() }.exceptionOrNull()
             assertTrue(failure is UnsafeMediaRoute)
@@ -462,8 +472,8 @@ class NextDeviceTest {
                 lateinit var host: MainActivity
                 scenario.onActivity { host = it }
                 until("Home") { shown("خانه") }
-                for ((i, name) in listOf("retry.mp4", "stream.m3u8", "stream.mpd", "clip(1).mp4").withIndex()) {
-                    val source = Source(i+100,"360p",name.substringAfter("."),server.url("/"+name).toString())
+                for ((i, name) in listOf("retry.mp4", "stream.m3u8", "stream.mpd", "clip(1).mp4", "[01] episode.mp4").withIndex()) {
+                    val source = Source(i+100,"360p",name.substringAfter("."), if (i == 4) "http://fixture.dlserver8080.info/$name" else server.url("/"+name).toString())
                     val player = play(host,source)
                     try {
                         until("No playback for $name") { position(player) > 400L }
@@ -474,6 +484,7 @@ class NextDeviceTest {
                             }
                             1 -> assertTrue(requests.any { it.endsWith(".ts") })
                             2 -> assertTrue(requests.any { it.endsWith(".m4s") })
+                            4 -> assertTrue(requests.contains("%5B01%5D%20episode.mp4"))
                             3 -> assertEquals(listOf("clip(1).mp4","clip%281%29.mp4"),
                                 requests.filter { it.startsWith("clip") }.take(2))
                         }
