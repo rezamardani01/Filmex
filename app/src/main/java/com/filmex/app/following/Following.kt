@@ -10,21 +10,35 @@ internal data class Chapter(val season: Int, val episode: Int, val seasonNumber:
 }
 
 // Titles can be edited. Only IDs establish identity, numbers are presentation metadata.
-private fun ordinal(title: String, fallback: Int): Int {
-    val value = Regex("""(?:فصل|قسمت|season|episode|^)\s*([۰-۹٠-٩0-9]{1,5})(?:\D|$)""", RegexOption.IGNORE_CASE)
-        .find(title.trim())?.groupValues?.get(1) ?: return fallback
-    return value.map { it.digitToInt() }.joinToString("").toIntOrNull()?.takeIf { it > 0 } ?: fallback
+private val seasonMarker = Regex("""(?:فصل|season|\bs)\s*[:._-]?\s*(\d{1,4})(?!\d)""", RegexOption.IGNORE_CASE)
+private val episodeMarker = Regex("""(?:قسمت|اپیزود|episode|(?:\b|(?<=\d))ep?)\s*[:._-]?\s*(\d{1,5})(?!\d)""", RegexOption.IGNORE_CASE)
+private val onlyNumber = Regex("""^(\d{1,4})(?:\s*[-.:].*)?$""")
+
+private fun labelNumber(title: String, marker: Regex): Int? {
+    val ascii = title.trim().map { it.digitToIntOrNull()?.digitToChar() ?: it }.joinToString("")
+    val match = marker.find(ascii) ?: onlyNumber.matchEntire(ascii)
+    return match?.groupValues?.get(1)?.toIntOrNull()?.takeIf { it > 0 }
+}
+
+// When a provider repeats a label or omits part of a sequence, use the same positions as
+// the details screen. Never collapse two different episode IDs into the same display label.
+private fun ordinals(labels: List<String>, marker: Regex): List<Int> {
+    val numbers = labels.map { labelNumber(it, marker) }
+    return if (numbers.none { it == null } && numbers.distinct().size == labels.size)
+        numbers.filterNotNull() else labels.indices.map { it + 1 }
 }
 
 internal fun chapters(seasons: List<Season>): List<Chapter>? {
     if (seasons.isEmpty() || seasons.distinctBy { it.id }.size != seasons.size) return null
     val result = mutableListOf<Chapter>()
+    val seasonNumbers = ordinals(seasons.map { it.title }, seasonMarker)
     seasons.forEachIndexed { index, season ->
         if (season.id <= 0 || season.episodes.isEmpty()) return null
-        val number = ordinal(season.title, index+1)
+        val number = seasonNumbers[index]
+        val episodeNumbers = ordinals(season.episodes.map { it.title }, episodeMarker)
         season.episodes.forEachIndexed { i, episode ->
             if (episode.id <= 0) return null
-            result.add(Chapter(season.id, episode.id, number, ordinal(episode.title, i+1)))
+            result.add(Chapter(season.id, episode.id, number, episodeNumbers[i]))
         }
     }
     if (result.distinctBy { it.key }.size != result.size) return null

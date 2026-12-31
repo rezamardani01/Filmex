@@ -32,4 +32,14 @@ class FollowingTest {
         val resume = WatchPoint(8,"","",2,1,position=12000,duration=15000,updated=50)
         assertEquals(2,fresh.progress(seen,listOf(resume)).next?.season)
     }
+
+    @Test fun seasonPrefixNeverBecomesEpisodeNumber() {
+        val group = season(3,240,241)
+        fun labels(first: String, second: String) = chapters(listOf(group.copy(episodes = listOf(
+            group.episodes[0].copy(title = first), group.episodes[1].copy(title = second)
+        ))))!!.map { it.seasonNumber to it.number }
+        assertEquals(listOf(3 to 5, 3 to 6),labels("فصل ۳ قسمت ۵","S03E06"))
+        assertEquals(listOf(3 to 1, 3 to 2),labels("قسمت ۱","قسمت ۱"))
+        assertEquals(listOf(3 to 1, 3 to 2),labels("فصل ۳","نام قسمت"))
+    }
 }
