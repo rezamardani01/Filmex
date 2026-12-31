@@ -26,7 +26,7 @@ A modern, free and open-source Android application for discovering, watching and
 [![Stars](https://img.shields.io/github/stars/rezamardani01/Filmex?style=flat-square&color=E50914)](https://github.com/rezamardani01/Filmex/stargazers)
 [![License](https://img.shields.io/badge/License-MIT-E50914?style=flat-square)](LICENSE)
 
-[Features](#features) · [Screenshots](#preview-gallery) · [Installation](#installation) · [Development](#development) · [Contributing](#contributing)
+[Features](#features) · [Screenshots](#screenshot-gallery) · [Installation](#installation) · [Development](#development) · [Contributing](#contributing)
 
 </div>
 
@@ -56,9 +56,9 @@ Built with modern Android technologies, Filmex brings content discovery, video p
 | 🔓 No account required | No registration or subscription required. |
 | 💻 Open source | Explore, modify and contribute to the source code. |
 
-## Development preview
+## What’s new in Filmex 1.1.0
 
-The download buttons lead to the stable release. The following changes are under review on the development branch.
+[Release notes](docs/releases/v1.1.0.md) · [Installation and signing details](RELEASE.md)
 
 - **Picture-in-picture** is available on supported phones and tablets running Android 8 or later. Use the player’s window icon. Automatic entry when leaving the player is optional and off by default.
 - **My Series** collects shows you follow from their details pages. Check progress, resume the next episode and manage alerts independently of favorites. “Watched” means every episode currently in the catalogue has been watched.
@@ -66,9 +66,9 @@ The download buttons lead to the stable release. The following changes are under
 - **Archives** let you choose a genre, country or server order. Additional filters and local sorting apply to loaded pages and appear when relevant data is available. Load the next page to expand those results.
 - **Playback recovery** lets you select another source after a failure when one is available. The copyable diagnostic leaves out media links and request data.
 
-The [device checks](TESTING.md), [measurements](PERFORMANCE.md) and [transport restrictions](SECURITY.md) describe what has been verified. Preview builds use a separate app identity and storage.
+The [device checks](TESTING.md), [measurements](PERFORMANCE.md) and [transport restrictions](SECURITY.md) describe what has been verified. Playback from some legacy video servers may time out on certain networks.
 
-### Preview gallery
+### Screenshot gallery
 
 Captured on Android emulators. The notification test delayed one real catalogue episode ID in local state. The color bars are a silent playback test pattern. The certificate error comes from a controlled test endpoint.
 
