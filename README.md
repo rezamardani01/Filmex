@@ -56,10 +56,11 @@ Built with modern Android technologies, Filmex brings content discovery, video p
 | 🔓 No account required | No registration or subscription required. |
 | 💻 Open source | Explore, modify and contribute to the source code. |
 
-## What’s new in Filmex 1.1.0
+## What’s new in Filmex 1.1.1
 
-[Release notes](docs/releases/v1.1.0.md) · [Installation and signing details](RELEASE.md)
+[Release notes](docs/releases/v1.1.1.md) · [Installation and signing details](RELEASE.md)
 
+- **Media links** support encoded parentheses on eligible rejected paths. Certificate date errors offer clock settings and alternate servers when available.
 - **Picture-in-picture** is available on supported phones and tablets running Android 8 or later. Use the player’s window icon. Automatic entry when leaving the player is optional and off by default.
 - **My Series** collects shows you follow from their details pages. Check progress, resume the next episode and manage alerts independently of favorites. “Watched” means every episode currently in the catalogue has been watched.
 - **Episode alerts** use a periodic check about every six hours and an extra check on app entry when the data has expired. Android may defer work. Choose Wi-Fi only, check manually or mute individual shows. New episodes remain visible in the library if notifications are denied.
