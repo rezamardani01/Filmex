@@ -3,13 +3,13 @@ package com.filmex.app.data.repository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
-import okhttp3.OkHttpClient
+import com.filmex.app.nonMediaClientBuilder
 import okhttp3.Request
 import java.util.concurrent.TimeUnit
 
 open class BaseRepository {
     private companion object {
-        val client = OkHttpClient.Builder()
+        val client = nonMediaClientBuilder()
             .connectTimeout(8, TimeUnit.SECONDS)
             .callTimeout(25, TimeUnit.SECONDS)
             .readTimeout(18, TimeUnit.SECONDS)

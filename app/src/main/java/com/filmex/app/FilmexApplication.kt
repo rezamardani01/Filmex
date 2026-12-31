@@ -18,6 +18,11 @@ class FilmexApplication : Application(), ImageLoaderFactory {
         val lowRam = getSystemService(ActivityManager::class.java).isLowRamDevice
         val heap = Runtime.getRuntime().maxMemory()
         return ImageLoader.Builder(this)
+            .apply {
+                if (BuildConfig.APPLICATION_ID.endsWith(".preview")) {
+                    okHttpClient { nonMediaClientBuilder().build() }
+                }
+            }
             .memoryCache {
                 MemoryCache.Builder(this)
                     .maxSizeBytes(minOf(heap / 7, (if (lowRam) 20L else 48L) * 1024 * 1024).toInt())
