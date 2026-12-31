@@ -152,6 +152,8 @@ class VideoPlayerActivity : ComponentActivity() {
             choices: List<com.filmex.app.data.model.Source>) {
             val item = point.copy(source = source.id)
             context.startActivity(Intent(context, VideoPlayerActivity::class.java).apply {
+                putExtra("fromPortrait", context.resources.configuration.orientation ==
+                    android.content.res.Configuration.ORIENTATION_PORTRAIT)
                 putExtra(EXTRA_VIDEO_URL, source.url)
                 putExtra("watch", kotlinx.serialization.json.Json.encodeToString(WatchPoint.serializer(), item))
                 putExtra("choices", kotlinx.serialization.json.Json.encodeToString(
@@ -191,7 +193,10 @@ class VideoPlayerActivity : ComponentActivity() {
     override fun onPictureInPictureModeChanged(active: Boolean, config: android.content.res.Configuration) {
         super.onPictureInPictureModeChanged(active, config)
         inFloatingMode = active
-        if (!active && !isFinishing) enableFullScreenMode()
+        if (!active && !isFinishing) {
+            floating?.restoreOrientation()
+            enableFullScreenMode()
+        }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
