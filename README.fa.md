@@ -103,7 +103,7 @@
 <a href="docs/screenshots/next/pip.png"><img src="docs/screenshots/next/pip.png" width="305" alt="پخش شناور"></a>
 <a href="docs/screenshots/next/player-error.png"><img src="docs/screenshots/next/player-error.png" width="305" alt="خطای پخش و انتخاب منبع"></a>
 
-پخش شناور · خطای پخش و انتخاب منبع
+پخش شناور در تبلت · [کنترل‌های شناور گوشی](docs/screenshots/next/pip-controls.png) · خطای پخش و انتخاب منبع
 
 </div>
 

@@ -99,7 +99,7 @@ Genre · Archive and local order · Advanced filters · Active filters
 <a href="docs/screenshots/next/pip.png"><img src="docs/screenshots/next/pip.png" width="305" alt="Picture-in-picture"></a>
 <a href="docs/screenshots/next/player-error.png"><img src="docs/screenshots/next/player-error.png" width="305" alt="Playback error and alternative source"></a>
 
-Picture-in-picture · Playback error and alternative source
+Picture-in-picture on a tablet · [Phone window controls](docs/screenshots/next/pip-controls.png) · Playback error and alternative source
 
 </div>
 
