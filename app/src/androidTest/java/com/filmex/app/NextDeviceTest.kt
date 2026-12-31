@@ -463,15 +463,21 @@ class NextDeviceTest {
                     }
                 }
                 ui.onNodeWithContentDescription(app.getString(R.string.preview_play)).performClick()
-                until("Series teaser starts inline") {
+                // Compose uses its own clock in tests. Flush the click and AndroidView mount
+                // before observing the Media3 clock, and read the currently resumed host.
+                ui.waitForIdle()
+                var state = "not mounted"
+                ui.waitUntil(20000L) {
                     var playing = false
-                    instrumentation.runOnMainSync {
-                        playing = (host.window.decorView as android.view.ViewGroup).descendants
-                            .filterIsInstance<androidx.media3.ui.PlayerView>()
-                            .any { (it.player?.currentPosition ?: 0L) > 400L }
+                    scenario.onActivity { activity ->
+                        val inline = (activity.window.decorView as android.view.ViewGroup).descendants
+                            .filterIsInstance<androidx.media3.ui.PlayerView>().firstOrNull()?.player
+                        state = "state=${inline?.playbackState} play=${inline?.playWhenReady} error=${inline?.playerError?.errorCode}"
+                        playing = (inline?.currentPosition ?: 0L) > 400L
                     }
                     playing
                 }
+                check(requests.count { it == "feature.mp4" } >= 2) { state }
             }
         } finally {
             Transfers.client = previous
