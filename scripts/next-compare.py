@@ -15,7 +15,7 @@ assert hashlib.sha256(old.read_bytes()).hexdigest() == "b09ce27f02da351e4d43f32c
 new = next(Path("app/build/outputs/apk/release").glob("*.apk"))
 
 def shell(*args):
-    return sp.check_output(["adb","shell",*args],timeout=45).decode()
+    return sp.check_output(["adb","shell",*args],timeout=100).decode()
 
 def sample(regex, text):
     return int(re.search(regex, text)[1])

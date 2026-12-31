@@ -57,7 +57,9 @@ private class TracedHttp(private val delegate: DataSource) : DataSource by deleg
                 delegate.open(spec)
             } catch (e: HttpDataSource.InvalidResponseCodeException) {
                 if (e.responseCode !in listOf(400, 404) || uri.query != null ||
-                    spec.httpMethod != DataSpec.HTTP_METHOD_GET || spec.httpRequestHeaders.isNotEmpty() ||
+                    spec.httpMethod != DataSpec.HTTP_METHOD_GET || spec.httpRequestHeaders.keys.any {
+                        it.lowercase() !in setOf("icy-metadata", "range", "user-agent", "accept", "accept-encoding", "if-range")
+                    } ||
                     ('(' !in safePath && ')' !in safePath)) throw e
                 delegate.close()
                 val escaped = safePath.replace("(", "%28").replace(")", "%29")

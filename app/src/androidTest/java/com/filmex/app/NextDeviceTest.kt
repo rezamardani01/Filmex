@@ -171,7 +171,7 @@ class NextDeviceTest {
         until("Subscription persisted") { record() != null }
         val intent = Intent(app, MainActivity::class.java).putExtra(SERIES_TARGET, show.id)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        ActivityScenario.launch<MainActivity>(intent).use {
+        ActivityScenario.launch<MainActivity>(intent).use { scenario ->
             until("Cold start deep link") { shown("در حال دنبال کردن") }
             click("در حال دنبال کردن")
             click("لغو دنبال کردن")
@@ -180,6 +180,8 @@ class NextDeviceTest {
             click("دنبال کردن سریال")
             until("Follow") { record()?.archive?.size == chapters(seasons)?.size }
             shell("input keyevent 4")
+            until("Returned to home") { !shown("در حال دنبال کردن") && shown("سریال‌های من") }
+            ui.waitForIdle()
             click("سریال‌های من")
             until("Progress card") { shown("باقی‌مانده") }
             val baseline = checkNotNull(record()).archive.dropLast(1)
@@ -202,6 +204,11 @@ class NextDeviceTest {
             shell("cmd statusbar expand-notifications")
             capture("notification")
             shell("cmd statusbar collapse")
+            until("Activity focused after shade") {
+                var focused = false
+                scenario.onActivity { activity -> focused = activity.hasWindowFocus() }
+                focused
+            }
             ui.waitForIdle()
             notification.notification.contentIntent.send()
             until("Notification opens correct series") { shown("در حال دنبال کردن") && record()?.unseen?.isEmpty() == true }
