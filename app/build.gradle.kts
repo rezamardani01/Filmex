@@ -86,6 +86,9 @@ android {
     
     // Add support for different screen sizes including TV
     sourceSets {
+        if (providers.gradleProperty("filmexPreview").isPresent) {
+            getByName("release").res.srcDir("src/preview/res")
+        }
         getByName("main") {
             res {
                 srcDirs("src/main/res", "src/main/res/values-television")

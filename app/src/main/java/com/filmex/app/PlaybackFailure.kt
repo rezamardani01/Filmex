@@ -57,7 +57,7 @@ internal fun explainFailure(code: Int, cause: Throwable, connected: Boolean): Pl
     val status = chain.filterIsInstance<HttpDataSource.InvalidResponseCodeException>().firstOrNull()?.responseCode
     val phase = chain.filterIsInstance<HttpDataSource.HttpDataSourceException>().firstOrNull()?.type
     val kind = when {
-        chain.any { it is UnsafeMediaRoute } || code == PlaybackException.ERROR_CODE_IO_CLEARTEXT_NOT_PERMITTED -> FailureKind.BLOCKED
+        chain.any { it is UnsafeMediaRoute || it is HttpDataSource.CleartextNotPermittedException } || code == PlaybackException.ERROR_CODE_IO_CLEARTEXT_NOT_PERMITTED -> FailureKind.BLOCKED
         chain.any { it.hasInvalidCertificateDate() } -> FailureKind.CERT_TIME
         chain.any { it is SSLPeerUnverifiedException } -> FailureKind.HOSTNAME
         chain.any { it is CertificateException || it is CertPathValidatorException } -> FailureKind.CERT

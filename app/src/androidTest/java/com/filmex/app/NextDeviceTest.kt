@@ -421,6 +421,16 @@ class NextDeviceTest {
 
     @androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
     private fun compareTransports() {
+        val policy = android.security.NetworkSecurityPolicy.getInstance()
+        val peerHost = "peer.tci.229.cdnzo.com"
+        assertFalse(policy.isCleartextTrafficPermitted(peerHost))
+        for (blocked in listOf("cdnzo.com", "other.cdnzo.com", "other.$peerHost", "$peerHost.invalid", "github.com")) {
+            assertFalse(policy.isCleartextTrafficPermitted(blocked))
+        }
+        val denied = androidx.media3.datasource.HttpDataSource.CleartextNotPermittedException(
+            java.io.IOException(), androidx.media3.datasource.DataSpec(android.net.Uri.parse("http://example.invalid/")))
+        assertEquals(FailureKind.BLOCKED, explainFailure(2000, RouteFailure("open", denied), true).kind)
+        android.util.Log.i("FilmexRoute", "PASS platform=policy standard build denies peer and siblings")
         val cert = HeldCertificate.Builder().addSubjectAlternativeName("localhost").build()
         val peer = HandshakeCertificates.Builder().addTrustedCertificate(cert.certificate).build()
         val original = javax.net.ssl.HttpsURLConnection.getDefaultSSLSocketFactory()

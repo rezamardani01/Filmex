@@ -35,6 +35,21 @@ if suite == "catalog":
 if suite == "preview":
     import hashlib
     import shutil
+    # Exercise the actual installed preview policy during the two launch checks.
+    activity = Path("app/src/main/java/com/filmex/app/MainActivity.kt")
+    marker = "super.onCreate(savedInstanceState)"
+    source = activity.read_text()
+    assert source.count(marker) == 1
+    activity.write_text(source.replace(marker, marker + """
+        if (intent.getBooleanExtra("verifyPreviewPolicy", false)) {
+        val netPolicy = android.security.NetworkSecurityPolicy.getInstance()
+        check(netPolicy.isCleartextTrafficPermitted("peer.tci.229.cdnzo.com"))
+        for (blocked in listOf("cdnzo.com", "other.cdnzo.com", "other.peer.tci.229.cdnzo.com",
+            "peer.tci.229.cdnzo.com.invalid", "github.com")) {
+            check(!netPolicy.isCleartextTrafficPermitted(blocked))
+        }
+        }
+    """))
     run("./gradlew", ":app:assembleRelease", "-PfilmexUniversalDebug", "-PfilmexEmulatorOnly", "-PfilmexPreview", "--console=plain")
     package = "com.filmex.app.preview"
     preview = Path("build/Filmex-preview.apk")
@@ -44,7 +59,7 @@ if suite == "preview":
         time.sleep(2)
     for _ in range(2):
         run("adb", "install", "-r", str(preview))
-        result = adb("shell","am","start","-W","-n",package+"/com.filmex.app.MainActivity")
+        result = adb("shell","am","start","-W","--ez","verifyPreviewPolicy","true","-n",package+"/com.filmex.app.MainActivity")
         assert "Status: ok" in result
         time.sleep(7)
         assert adb("shell","pidof",package)
