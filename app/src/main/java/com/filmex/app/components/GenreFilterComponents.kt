@@ -302,8 +302,9 @@ private fun ColumnScope.Advanced(
         }
         Spacer(Modifier.height(12.dp))
     }
+    HorizontalDivider(Modifier.padding(vertical = 6.dp))
     if (!valid) Text("سال چهاررقمی و ترتیب بازه‌ها را بررسی کنید", color = MaterialTheme.colorScheme.error)
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    Row(Modifier.fillMaxWidth().padding(bottom = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Button(onClick = { commit(query.copy(genreId = genre, filters = f)) }, enabled = valid,
             modifier = Modifier.weight(1.1f), contentPadding = PaddingValues(8.dp)) { Text("اعمال فیلترها") }
         TextButton(onClick = { commit(ArchiveQuery()) }, modifier = Modifier.weight(1f)) { Text("پاک کردن همه") }
