@@ -9,6 +9,10 @@ import androidx.media3.exoplayer.upstream.DefaultLoadErrorHandlingPolicy
 import okhttp3.*
 import java.io.IOException
 import java.net.ConnectException
+import java.net.SocketTimeoutException
+import java.net.InetSocketAddress
+import java.net.Proxy
+import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
 
 internal fun HttpUrl.upgradeMediaScheme(): HttpUrl =
@@ -20,6 +24,17 @@ internal class UnsafeMediaRoute : IOException("Media route blocked")
 internal class MediaRoutes(
     private val permitted: (String) -> Boolean = { NetworkSecurityPolicy.getInstance().isCleartextTrafficPermitted(it) }
 ) : Interceptor {
+    // A read timeout or TLS handshake timeout must never authorize HTTP. Track only
+    // the direct TCP dial of an eligible upgrade, separately for concurrent calls.
+    private val dialing = ConcurrentHashMap<Call, Boolean>()
+    internal val connectionEvents = object : EventListener() {
+        override fun connectStart(call: Call, inetSocketAddress: InetSocketAddress, proxy: Proxy) {
+            dialing.replace(call, proxy.type() == Proxy.Type.DIRECT)
+        }
+        override fun secureConnectStart(call: Call) { dialing.remove(call) }
+        override fun connectionAcquired(call: Call, connection: Connection) { dialing.remove(call) }
+    }
+
     private fun legacy(host: String) = listOf("dlserver9090.info", "dlserver8080.info")
         .firstOrNull { host == it || host.endsWith(".$it") }
 
@@ -44,11 +59,18 @@ internal class MediaRoutes(
         // and no insecure retry of a bad certificate, a redirect or an HTTPS request.
         var request = original.newBuilder().url(url.upgradeMediaScheme()).build()
         repeat(5) { hop ->
+            val eligible = hop == 0 && mayUseHttp(original)
+            val call = chain.call()
+            if (eligible) dialing[call] = false
             val response = try {
                 chain.proceed(request)
-            } catch (e: ConnectException) {
-                if (hop != 0 || !mayUseHttp(original) || chain.call().isCanceled()) throw e
+            } catch (e: IOException) {
+                val tcpFailure = dialing[call] == true && (e is ConnectException || e is SocketTimeoutException)
+                if (!eligible || !tcpFailure || call.isCanceled()) throw e
+                dialing.remove(call)
                 chain.proceed(original)
+            } finally {
+                if (eligible) dialing.remove(call)
             }
             if (!response.isRedirect) return response
             response.use {
@@ -69,9 +91,13 @@ internal class MediaRoutes(
 
     companion object {
         private val publicHeaders = setOf("accept", "accept-encoding", "user-agent", "range", "if-range", "icy-metadata")
-        fun client() = OkHttpClient.Builder().followRedirects(false).followSslRedirects(false)
+        fun client(): OkHttpClient {
+            val routes = MediaRoutes()
+            return OkHttpClient.Builder().followRedirects(false).followSslRedirects(false)
+            .eventListener(routes.connectionEvents)
             .connectTimeout(12, TimeUnit.SECONDS).readTimeout(30, TimeUnit.SECONDS)
-            .retryOnConnectionFailure(false).addInterceptor(MediaRoutes()).build()
+            .retryOnConnectionFailure(false).addInterceptor(routes).build()
+        }
     }
 }
 

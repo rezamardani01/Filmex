@@ -34,15 +34,20 @@ class MediaRoutesTest {
         assertFalse(explainFailure(2007, Exception("private"), true).kind.transient)
     }
 
-    @Test fun onlyRefusedLegacyConnectionsCanFallBack() {
+    @Test fun onlyDirectTcpFailuresOnPublicLegacyLinksCanFallBack() {
         val attempts = mutableListOf<String>()
-        fun simulate(url: String, cause: java.io.IOException): Boolean {
+        fun simulate(url: String, cause: java.io.IOException, phase: String = "tcp"): Boolean {
             attempts.clear()
             // This terminal interceptor records requests and never opens a socket.
             val client = okhttp3.OkHttpClient.Builder().addInterceptor(policy).addInterceptor { chain ->
                 val request = chain.request()
                 attempts.add(request.url.scheme)
-                if (request.url.isHttps) throw cause
+                if (request.url.isHttps) {
+                    if (phase != "dns") policy.connectionEvents.connectStart(chain.call(),
+                        java.net.InetSocketAddress.createUnresolved(request.url.host,443), java.net.Proxy.NO_PROXY)
+                    if (phase == "tls") policy.connectionEvents.secureConnectStart(chain.call())
+                    throw cause
+                }
                 okhttp3.Response.Builder().request(request).protocol(okhttp3.Protocol.HTTP_1_1)
                     .code(200).message("OK").body(okhttp3.ResponseBody.create(null, "OK")).build()
             }.build()
@@ -52,7 +57,12 @@ class MediaRoutesTest {
         val url = "http://cdn.dlserver8080.info/public/movie.mp4"
         assertTrue(simulate(url, ConnectException()))
         assertEquals(listOf("https", "http"), attempts)
-        for (cause in listOf(SSLHandshakeException("bad"), SocketTimeoutException(), UnknownHostException())) {
+        assertTrue(simulate(url, SocketTimeoutException()))
+        assertEquals(listOf("https", "http"), attempts)
+        assertFalse(simulate(url, SocketTimeoutException(), "tls"))
+        assertFalse(simulate(url, SocketTimeoutException(), "dns"))
+        assertFalse(simulate("$url?signature=hidden", SocketTimeoutException()))
+        for (cause in listOf(SSLHandshakeException("bad"), UnknownHostException())) {
             assertFalse(simulate(url, cause))
             assertEquals(listOf("https"),attempts)
         }
