@@ -8,11 +8,6 @@ import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.exoplayer.upstream.DefaultLoadErrorHandlingPolicy
 import okhttp3.*
 import java.io.IOException
-import java.net.ConnectException
-import java.net.SocketTimeoutException
-import java.net.InetSocketAddress
-import java.net.Proxy
-import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
 
 internal fun HttpUrl.upgradeMediaScheme(): HttpUrl =
@@ -35,17 +30,6 @@ internal class UnsafeMediaRoute : IOException("Media route blocked")
 internal class MediaRoutes(
     private val permitted: (String) -> Boolean = { NetworkSecurityPolicy.getInstance().isCleartextTrafficPermitted(it) }
 ) : Interceptor {
-    // A read timeout or TLS handshake timeout must never authorize HTTP. Track only
-    // the direct TCP dial of an eligible upgrade, separately for concurrent calls.
-    private val dialing = ConcurrentHashMap<Call, Boolean>()
-    internal val connectionEvents = object : EventListener() {
-        override fun connectStart(call: Call, inetSocketAddress: InetSocketAddress, proxy: Proxy) {
-            dialing.replace(call, proxy.type() == Proxy.Type.DIRECT)
-        }
-        override fun secureConnectStart(call: Call) { dialing.remove(call) }
-        override fun connectionAcquired(call: Call, connection: Connection) { dialing.remove(call) }
-    }
-
     private fun legacy(host: String) = listOf("dlserver9090.info", "dlserver8080.info")
         .firstOrNull { host == it || host.endsWith(".$it") }
 
@@ -66,23 +50,15 @@ internal class MediaRoutes(
         val original = chain.request()
         val url = original.url
         if (url.username.isNotEmpty() || url.password.isNotEmpty()) throw UnsafeMediaRoute()
-        // The real GET (including Range) is the HTTPS capability check. No extra HEAD
-        // and no insecure retry of a bad certificate, a redirect or an HTTPS request.
-        var request = original.newBuilder().url(url.upgradeMediaScheme()).build()
+        // Preserve the provider's explicit public HTTP route. Never retry HTTPS over HTTP.
+        val target = if (mayUseHttp(original)) url else url.upgradeMediaScheme()
+        val path = target.encodedPath
+        val normalized = if (target.query == null && ('[' in path || ']' in path))
+            target.newBuilder().encodedPath(path.replace("[", "%5B").replace("]", "%5D")).build()
+        else target
+        var request = original.newBuilder().url(normalized).build()
         repeat(5) { hop ->
-            val eligible = hop == 0 && mayUseHttp(original)
-            val call = chain.call()
-            if (eligible) dialing[call] = false
-            var response = try {
-                chain.proceed(request)
-            } catch (e: IOException) {
-                val tcpFailure = dialing[call] == true && (e is ConnectException || e is SocketTimeoutException)
-                if (!eligible || !tcpFailure || call.isCanceled()) throw e
-                dialing.remove(call)
-                chain.proceed(original)
-            } finally {
-                if (eligible) dialing.remove(call)
-            }
+            var response = chain.proceed(request)
             val alternate = response.request.escapedMediaPath(response.code)
             if (alternate != null) {
                 response.close()
@@ -110,7 +86,6 @@ internal class MediaRoutes(
         fun client(): OkHttpClient {
             val routes = MediaRoutes()
             return OkHttpClient.Builder().followRedirects(false).followSslRedirects(false)
-            .eventListener(routes.connectionEvents)
             .connectTimeout(12, TimeUnit.SECONDS).readTimeout(30, TimeUnit.SECONDS)
             .retryOnConnectionFailure(false).addInterceptor(routes).build()
         }
