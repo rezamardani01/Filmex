@@ -50,6 +50,18 @@ class RefinementTest {
         assertEquals(listOf(b), Refinement(firstYear = 2021, lastYear = 2021).filter(rows))
     }
 
+    @Test fun multiGenrePlaceholdersAreExcludedWithoutBlockingIncompleteFilmsOrSeries() {
+        val placeholder = first.copy(imdb = 10.0, genres = first.genres + Genre(2, "اکشن"))
+        assertFalse(placeholder.isCatalogTitle())
+        assertFalse(placeholder.copy(title = "Other", id = 80, sources = emptyList()).isCatalogTitle())
+        assertTrue(placeholder.copy(type = "serie").isCatalogTitle())
+        assertTrue(placeholder.copy(imdb = 7.6).isCatalogTitle())
+        assertTrue(placeholder.copy(duration = "90 min").isCatalogTitle())
+        assertTrue(placeholder.copy(facts = ExtraFacts(originalTitle = "Original")).isCatalogTitle())
+        assertTrue(placeholder.copy(sources = listOf(Source(1, "", "", "https://example.org/play"))).isCatalogTitle())
+        assertTrue(placeholder.copy(trailer = "https://example.org/trailer").isCatalogTitle())
+    }
+
     @Test fun onlyServerChangesRequirePageReset() {
         val q = ArchiveQuery(genreId = 1)
         assertTrue(q.samePageSet(q.copy(filters = Refinement(firstYear = 2000))))

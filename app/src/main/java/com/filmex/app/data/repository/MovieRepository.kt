@@ -1,5 +1,7 @@
 package com.filmex.app.data.repository
 
+import com.filmex.app.data.model.isCatalogTitle
+
 import com.filmex.app.data.model.Country
 import com.filmex.app.data.model.FilterType
 import com.filmex.app.data.model.Genre
@@ -24,7 +26,7 @@ class MovieRepository : BaseRepository() {
                 val jsonData = executeRequest(url) { Request.Builder().url(it).build() }
                 
                 parseMovies(jsonData).filter { entry ->
-                    entry.type == "movie" &&
+                    entry.type == "movie" && entry.isCatalogTitle() &&
                         com.filmex.app.catalogMatch(entry.id, entry.type, entry.title, genreId, entry.genres)
                 }.distinctBy { it.id }
             } catch (e: Exception) {

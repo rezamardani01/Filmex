@@ -1,5 +1,7 @@
 package com.filmex.app.data.repository
 
+import com.filmex.app.data.model.isCatalogTitle
+
 import com.filmex.app.data.model.FilterType
 import com.filmex.app.data.model.Poster
 import kotlinx.coroutines.Dispatchers
@@ -47,7 +49,9 @@ class CountryPostersRepository : BaseRepository() {
             }
         }
         
-        return posters.filter { com.filmex.app.catalogMatch(it.id, it.type, it.title, 0, it.genres) }
+        return posters.filter {
+            com.filmex.app.catalogMatch(it.id, it.type, it.title, 0, it.genres) && it.toMovie().isCatalogTitle()
+        }
             .distinctBy { it.type to it.id }
     }
     

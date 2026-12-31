@@ -70,6 +70,14 @@ private val clockPattern = Regex("""^(\d{1,2}):([0-5]\d)(?::[0-5]\d)?$""")
 private val qualityPattern = Regex("""(?i)(?<!\d)(480|720|1080|2160|4k)(?:p)?(?!\d)""")
 private val english = Regex("[a-zA-Z]")
 
+// Some promotional entries are tagged as movies across several genres and rated
+// at the maximum. Keep incomplete movie records when there is any film evidence.
+// Series always load their playable sources separately from the seasons endpoint.
+internal fun Movie.isCatalogTitle(): Boolean =
+    type != "movie" || imdb != 10.0 || genres.size < 2 ||
+        sources.any { it.url.isNotBlank() && !it.url.equals("null", ignoreCase = true) } ||
+        !trailer.isNullOrBlank() || !facts.originalTitle.isNullOrBlank() || runtimeMinutes() != null
+
 internal fun Movie.runtimeMinutes(): Int? {
     if (type != "movie") return null // The series field contains season counts.
     val text = duration?.trim()?.ascii() ?: return null
