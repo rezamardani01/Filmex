@@ -312,12 +312,19 @@ class NextDeviceTest {
         service.serviceInfo = options
         val rect = Rect()
         // SurfaceView-only PiP windows may have no accessibility root.
-        instrumentation.runOnMainSync { rect.set(player.windowManager.currentWindowMetrics.bounds) }
+        val screen = Rect()
+        instrumentation.runOnMainSync {
+            rect.set(player.windowManager.currentWindowMetrics.bounds)
+            screen.set(player.windowManager.maximumWindowMetrics.bounds)
+        }
         val overlay = service.windows.firstOrNull { it.isInPictureInPictureMode }
         overlay?.getBoundsInScreen(rect)
-        android.util.Log.i("FilmexDevice", "bounds=$rect overlay=${overlay != null}")
+        android.util.Log.i("FilmexDevice", "bounds=$rect screen=$screen overlay=${overlay != null}")
         check(player.isInPictureInPictureMode && !rect.isEmpty)
         check(rect.width() > rect.height())
+        check(rect.width() < screen.width() && rect.height() < screen.height()) {
+            "The pinned surface still covers the full screen"
+        }
         val start = position(player)
         shell("input tap ${rect.centerX()} ${rect.centerY()}")
         val buttons = service.windows.mapNotNull { it.root }.flatMap { root ->

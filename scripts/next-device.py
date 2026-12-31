@@ -84,6 +84,7 @@ if suite == "features":
     gesture = "com.android.internal.systemui.navbar.gestural"
     if gesture in overlays:
         adb("shell","cmd","overlay","enable-exclusive","--category",gesture)
+    time.sleep(2)
     print("NAVIGATION",adb("shell","settings","get","secure","navigation_mode"))
 if suite == "legacy":
     adb("shell","settings","put","system","font_scale","1.3")
