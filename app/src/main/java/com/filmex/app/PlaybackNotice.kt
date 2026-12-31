@@ -26,10 +26,10 @@ internal fun PlaybackNotice(
     var details by remember(error) { mutableStateOf(false) }
     var sources by remember(error) { mutableStateOf(false) }
     val context = androidx.compose.ui.platform.LocalContext.current
-    val clockIssue = error.kind == FailureKind.CERT_TIME
+    val certificateIssue = error.kind in listOf(FailureKind.CERT_TIME, FailureKind.CERT, FailureKind.HOSTNAME, FailureKind.TLS)
     val host = current?.url?.toHttpUrlOrNull()?.host
     val alternatives = choices.distinctBy { it.url }.filter { it.url.isNotBlank() && it.url != current?.url }
-        .sortedByDescending { clockIssue && it.url.toHttpUrlOrNull()?.host != host }
+        .sortedByDescending { certificateIssue && it.url.toHttpUrlOrNull()?.host != host }
     val differentHost = alternatives.firstOrNull {
         val url = it.url.toHttpUrlOrNull()
         url != null && url.isHttps && host != null && url.host != host
@@ -45,7 +45,7 @@ internal fun PlaybackNotice(
                         Spacer(Modifier.width(10.dp))
                         Text(error.kind.message, style = MaterialTheme.typography.titleMedium)
                     }
-                    if (clockIssue) {
+                    if (certificateIssue) {
                         if (differentHost != null) {
                             OutlinedButton({ switch(differentHost) }, Modifier.fillMaxWidth()) {
                                 Text("پخش از سرور دیگر • " + differentHost.quality.take(30))

@@ -38,6 +38,19 @@ internal fun online(context: Context): Boolean {
     return cm.getNetworkCapabilities(cm.activeNetwork)?.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) == true
 }
 
+// Conscrypt can omit the typed cause or use UNSPECIFIED while retaining the
+// rejected X.509 path. Inspect dates only for diagnostics, never to grant trust.
+private fun Throwable.hasInvalidCertificateDate(): Boolean {
+    if (this is CertificateExpiredException || this is CertificateNotYetValidException) return true
+    if (this !is CertPathValidatorException) return false
+    if (reason == CertPathValidatorException.BasicReason.EXPIRED ||
+        reason == CertPathValidatorException.BasicReason.NOT_YET_VALID) return true
+    val now = java.util.Date()
+    return certPath?.certificates?.any {
+        it is X509Certificate && (now.before(it.notBefore) || now.after(it.notAfter))
+    } == true
+}
+
 @androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
 internal fun explainFailure(code: Int, cause: Throwable, connected: Boolean): PlaybackFailure {
     val chain = generateSequence(cause) { it.cause }.take(18).toList()
@@ -45,9 +58,7 @@ internal fun explainFailure(code: Int, cause: Throwable, connected: Boolean): Pl
     val phase = chain.filterIsInstance<HttpDataSource.HttpDataSourceException>().firstOrNull()?.type
     val kind = when {
         chain.any { it is UnsafeMediaRoute } || code == PlaybackException.ERROR_CODE_IO_CLEARTEXT_NOT_PERMITTED -> FailureKind.BLOCKED
-        chain.any { it is CertificateExpiredException || it is CertificateNotYetValidException ||
-            it is CertPathValidatorException && it.reason in listOf(CertPathValidatorException.BasicReason.EXPIRED,
-                CertPathValidatorException.BasicReason.NOT_YET_VALID) } -> FailureKind.CERT_TIME
+        chain.any { it.hasInvalidCertificateDate() } -> FailureKind.CERT_TIME
         chain.any { it is SSLPeerUnverifiedException } -> FailureKind.HOSTNAME
         chain.any { it is CertificateException || it is CertPathValidatorException } -> FailureKind.CERT
         chain.any { it is SSLException } -> FailureKind.TLS

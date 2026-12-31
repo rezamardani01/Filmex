@@ -121,7 +121,7 @@ else:
             run("adb","install","-r",str(next(Path("app/build/outputs/apk/debug").glob("*.apk"))))
         result = adb("shell","am","instrument","-w","-e","featureGallery",suite,"-e","class",
                      app+".NextDeviceTest#"+method,app+".test/androidx.test.runner.AndroidJUnitRunner")
-        if method == "floating":
+        if method in ("floating", "invalidCertificate"):
             print(adb("logcat","-d","-v","raw","-s","FilmexDevice:I","*:S"))
         if "OK (1 test)" not in result:
             failures.append(method)

@@ -375,8 +375,24 @@ class NextDeviceTest {
             val client = Transfers.client.newBuilder().sslSocketFactory(trust.sslSocketFactory(), trust.trustManager).build()
             val request = okhttp3.Request.Builder().url(endpoint.url("/movie(2026).mp4")).build()
             val error = runCatching { client.newCall(request).execute().close() }.exceptionOrNull()
-            assertEquals(FailureKind.CERT_TIME, explainFailure(2001,checkNotNull(error),true).kind)
             assertEquals(0,endpoint.requestCount)
+            val failure = checkNotNull(error)
+            val chain = generateSequence(failure) { it.cause }.take(18).toList()
+            val result = explainFailure(2001,failure,true).kind
+            val validator = chain.filterIsInstance<java.security.cert.CertPathValidatorException>().firstOrNull()
+            val hasLeaf = validator?.certPath?.certificates?.contains(expired.certificate) == true
+            android.util.Log.i("FilmexDevice","expired handshake=$result leaf=$hasLeaf " +
+                chain.joinToString("/") { it.javaClass.simpleName })
+            // Some Android providers only expose an opaque certificate error.
+            if (hasLeaf || chain.any { it is java.security.cert.CertificateExpiredException }) {
+                assertEquals(FailureKind.CERT_TIME, result)
+            } else {
+                assertTrue(result == FailureKind.CERT || result == FailureKind.CERT_TIME)
+            }
+            val path = java.security.cert.CertificateFactory.getInstance("X.509")
+                .generateCertPath(listOf(expired.certificate))
+            val opaque = java.security.cert.CertPathValidatorException("rejected", null, path, 0)
+            assertEquals(FailureKind.CERT_TIME, explainFailure(2001,opaque,true).kind)
         }
         val server = MockWebServer()
         val cert = HeldCertificate.Builder().addSubjectAlternativeName("localhost").build()
