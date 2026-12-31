@@ -2,7 +2,11 @@
 
 Report vulnerabilities privately through [GitHub private reporting](https://github.com/rezamardani01/Filmex/security/advisories/new) if enabled, or contact the maintainer privately through [their profile](https://github.com/rezamardani01). Include the version, Android version, impact and minimal reproduction. Redact URLs, credentials, personal data and media. Avoid public issue reports for security problems.
 
-Release disables debugging, uses R8, requires HTTPS except for the legacy video CDN and checks signed APK permissions against a reviewed list. The launcher is externally accessible. The player is internal. Do not install builds with a different certificate.
+Release disables debugging, uses R8, requires HTTPS except for the legacy video CDN and checks signed APK permissions against a reviewed list. The launcher is externally accessible. The player is internal. For updates to the stable app, verify that the signing certificate matches the previous official release.
+
+## Optional isolated test build
+
+The development workflow builds a separate package named com.filmex.app.preview with the CI debug certificate. It can coexist with the stable app and has its own private storage. Use the artifact from the exact workflow run linked in the [development report](docs/development-review.fa.md) and check the extracted APK hash against the preview job. The archive and the APK have different digests. A later test run may use a different debug certificate. Keep the stable app installed. Removing a previous preview to switch test certificates would erase that preview’s local data.
 
 ## Media transport on the development branch
 
