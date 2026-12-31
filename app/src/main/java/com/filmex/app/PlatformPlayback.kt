@@ -42,14 +42,22 @@ private class TracedHttp(private val delegate: DataSource) : DataSource by deleg
         }
     }
     override fun open(dataSpec: DataSpec): Long {
-        val start = endpoint(dataSpec.uri)
+        // Match CCloud filename escaping without re-encoding percent escapes or signed queries.
+        val uri = dataSpec.uri
+        val path = uri.encodedPath.orEmpty()
+        val safePath = path.replace("[", "%5B").replace("]", "%5D")
+            .replace("{", "%7B").replace("}", "%7D").replace("|", "%7C")
+            .replace("^", "%5E").replace("`", "%60").replace(" ", "%20")
+        val spec = if (path == safePath) dataSpec
+            else dataSpec.withUri(uri.buildUpon().encodedPath(safePath).build())
+        val start = endpoint(spec.uri)
         route = "initial=$start final=unknown redirect=unknown"
         return trace("open") {
-            val length = delegate.open(dataSpec)
+            val length = delegate.open(spec)
             val end = delegate.uri
             val redirect = when (end) {
                 null -> "unknown"
-                dataSpec.uri -> "unchanged"
+                spec.uri -> "unchanged"
                 else -> "changed"
             }
             route = "initial=$start final=${endpoint(end)} redirect=$redirect"

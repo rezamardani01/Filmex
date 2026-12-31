@@ -431,7 +431,7 @@ class NextDeviceTest {
             server.useHttps(HandshakeCertificates.Builder().heldCertificate(cert).build().sslSocketFactory(), false)
             server.dispatcher = object : Dispatcher() {
                 override fun dispatch(request: RecordedRequest): MockResponse {
-                    if (request.path == "/start") return MockResponse().setResponseCode(302)
+                    if (request.path == "/%5B01%5D%20start") return MockResponse().setResponseCode(302)
                         .setHeader("Location", "/movie.mp4")
                     val range = request.getHeader("Range")
                     val offset = range?.substringAfter("=")?.substringBefore("-")?.toInt() ?: 0
@@ -444,7 +444,7 @@ class NextDeviceTest {
                 }
             }
             server.start()
-            val url = server.url("/start").toString()
+            val url = server.url("/").toString() + "[01] start"
             val probe = platformHttp().createDataSource()
             try {
                 probe.open(androidx.media3.datasource.DataSpec(android.net.Uri.parse("$url?private=hidden")))

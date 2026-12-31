@@ -53,6 +53,7 @@ jobs:
           export ANDROID_AVD_HOME="$ANDROID_USER_HOME/avd"
           mkdir -p "$ANDROID_AVD_HOME"
           image='system-images;android-34;default;x86_64'
+          if [[ "$SUITE" == features || "$SUITE" == preview ]]; then image='system-images;android-35;google_apis;x86_64'; fi
           if [[ "$SUITE" == tv ]]; then image='system-images;android-36;android-tv;x86_64'; fi
           if [[ "$SUITE" == legacy ]]; then image='system-images;android-26;default;x86_64'; fi
           echo "$image"
