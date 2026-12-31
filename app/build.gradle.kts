@@ -19,8 +19,8 @@ android {
         // Android 6.0 (API 23) and earlier are not supported
         minSdk = 24
         targetSdk = 36
-        versionCode = 5
-        versionName = "1.1.2"
+        versionCode = 6
+        versionName = "1.1.3"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         
@@ -86,9 +86,6 @@ android {
     
     // Add support for different screen sizes including TV
     sourceSets {
-        if (providers.gradleProperty("filmexPreview").isPresent) {
-            getByName("release").res.srcDir("src/preview/res")
-        }
         getByName("main") {
             res {
                 srcDirs("src/main/res", "src/main/res/values-television")
