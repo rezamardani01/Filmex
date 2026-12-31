@@ -413,6 +413,10 @@ fun SeriesDetailsContent(
         }
     }
 
+    val clips = seasonsViewModel.seasons
+    val preview = androidx.compose.runtime.remember(series.trailer, clips, selectedSeasonIndex) {
+        series.previewFor(clips, selectedSeasonIndex)
+    }
     LazyColumn(
         modifier = modifier
             .fillMaxSize()
@@ -558,10 +562,6 @@ fun SeriesDetailsContent(
         item { Metadata(series.toMovie(), seasonsViewModel.seasons.size) }
 
         item { Synopsis(series.description, series.title) }
-        val clips = seasonsViewModel.seasons
-        val preview = androidx.compose.runtime.remember(series.trailer, clips, selectedSeasonIndex) {
-            series.previewFor(clips, selectedSeasonIndex)
-        }
         preview?.let { url -> item("series-preview") { InlinePreview(url, series.cover.ifBlank { series.image }) } }
 
         if (seasonsViewModel.seasons.isNotEmpty()) {

@@ -2,7 +2,13 @@ name: Filmex device verification
 on:
   push:
     branches: [development]
-    paths: [.github/workflows/next-device.yml, scripts/next-device.py, scripts/next-compare.py]
+    paths:
+      - .github/workflows/next-device.yml
+      - scripts/next-device.py
+      - scripts/next-compare.py
+      - app/src/main/java/com/filmex/app/screens/SingleSeriesScreen.kt
+      - app/src/main/java/com/filmex/app/MediaTransport.kt
+      - app/src/androidTest/java/com/filmex/app/NextDeviceTest.kt
   workflow_dispatch:
     inputs:
       suite:
