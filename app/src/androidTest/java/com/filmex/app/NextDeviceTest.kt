@@ -31,6 +31,10 @@ class NextDeviceTest {
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
     private val app = instrumentation.targetContext
     private val suite = InstrumentationRegistry.getArguments().getString("featureGallery")
+    @Before fun onlyOnDedicatedAvd() {
+        Assume.assumeTrue("Run through scripts/next-device.py", suite != null)
+    }
+
     private fun until(description: String, timeout: Long = 30000L, ready: () -> Boolean) {
         val deadline = SystemClock.elapsedRealtime() + timeout
         while (!ready()) {
@@ -53,7 +57,7 @@ class NextDeviceTest {
         ui.waitForIdle()
         val file = app.filesDir.resolve("$name.png")
         val device = instrumentation.uiAutomation
-        val shot = if (name.startsWith("pip") || suite == "tv") null else device.takeScreenshot()
+        val shot = if (name.startsWith("pip")) null else device.takeScreenshot()
         if (shot != null) {
             file.outputStream().use { check(shot.compress(Bitmap.CompressFormat.PNG, 100, it)) }
             shot.recycle()
@@ -72,7 +76,6 @@ class NextDeviceTest {
     }
 
     @Test fun archive() {
-        if (suite == null) return
         ActivityScenario.launch(MainActivity::class.java).use {
             until("Bottom bar or rail") { shown("فیلم‌ها") }
             Thread.sleep(6500)
@@ -121,7 +124,6 @@ class NextDeviceTest {
     }
 
     @Test fun rapidFilters() {
-        if (suite == null) return
         val genres = com.filmex.app.screens.mainGenres(GenreRepository().let { runBlocking { it.getGenres() } })
         check(genres.size >= 2)
         val query = ArchiveQuery(genreId = genres[0].id, server = FilterType.BY_YEAR)
@@ -152,7 +154,6 @@ class NextDeviceTest {
     }
 
     @Test fun following() {
-        if (suite == null) return
         // Use the real catalogue. Stage a single arrival by withholding the last known ID.
         val (show, seasons) = runBlocking {
             val source = SeasonsRepository()
@@ -208,7 +209,6 @@ class NextDeviceTest {
     }
 
     @Test fun noPermission() {
-        if (suite == null) return
         assertFalse(EpisodeAlerts.allowed(app))
         val db = app.getSystemService(NotificationManager::class.java)
         val show = Series(615,"serie","آزمون","",0,0.0,0.0,null,"","",emptyList(),emptyList())
@@ -225,7 +225,6 @@ class NextDeviceTest {
     }
 
     @Test fun restored() {
-        if (suite == null) return
         val show = checkNotNull(runBlocking { SeriesFeed.read(app) }.shows[615])
         assertEquals(2,show.unseen.size)
         assertEquals(1,show.progress(StorageUtils.loadAllWatchedEpisodes(app),emptyList()).count)
@@ -262,7 +261,6 @@ class NextDeviceTest {
     }
 
     @Test fun floating() {
-        if (suite == null) return
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             lateinit var host: MainActivity
             scenario.onActivity { host = it }
@@ -300,17 +298,20 @@ class NextDeviceTest {
             AccessibilityServiceInfo.FLAG_REPORT_VIEW_IDS
         service.serviceInfo = options
         val rect = Rect()
-        until("Android PiP window visible") {
-            val window = service.windows.firstOrNull { it.isInPictureInPictureMode }
-            window?.getBoundsInScreen(rect)
-            !rect.isEmpty
-        }
+        // SurfaceView-only PiP windows may have no accessibility root.
+        instrumentation.runOnMainSync { rect.set(player.windowManager.currentWindowMetrics.bounds) }
+        val overlay = service.windows.firstOrNull { it.isInPictureInPictureMode }
+        overlay?.getBoundsInScreen(rect)
+        android.util.Log.i("FilmexDevice", "bounds=$rect overlay=${overlay != null}")
+        check(player.isInPictureInPictureMode && !rect.isEmpty)
         check(rect.width() > rect.height())
         val start = position(player)
         shell("input tap ${rect.centerX()} ${rect.centerY()}")
         val buttons = service.windows.mapNotNull { it.root }.flatMap { root ->
             root.findAccessibilityNodeInfosByViewId("com.android.systemui:id/expand_button")
         }
+        capture("pip-controls")
+        android.util.Log.i("FilmexDevice","expandButtons=${buttons.size}")
         if (buttons.isNotEmpty()) buttons.first().performAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_CLICK)
         else {
             // The accessibility overlay is not exposed on some emulator images.
@@ -340,7 +341,6 @@ class NextDeviceTest {
     }
 
     @Test fun invalidCertificate() {
-        if (suite == null) return
         val server = MockWebServer()
         val cert = HeldCertificate.Builder().addSubjectAlternativeName("localhost").build()
         server.useHttps(HandshakeCertificates.Builder().heldCertificate(cert).build().sslSocketFactory(), false)
@@ -367,7 +367,6 @@ class NextDeviceTest {
     }
 
     @Test fun adaptiveAndRetry() {
-        if (suite == null) return
         val server = MockWebServer()
         val cert = HeldCertificate.Builder().addSubjectAlternativeName("localhost").build()
         server.useHttps(HandshakeCertificates.Builder().heldCertificate(cert).build().sslSocketFactory(), false)
