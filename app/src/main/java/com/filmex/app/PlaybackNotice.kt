@@ -1,5 +1,6 @@
 package com.filmex.app
 
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -24,7 +25,16 @@ internal fun PlaybackNotice(
     val clipboard = LocalClipboardManager.current
     var details by remember(error) { mutableStateOf(false) }
     var sources by remember(error) { mutableStateOf(false) }
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val clockIssue = error.kind == FailureKind.CERT_TIME
+    val host = current?.url?.toHttpUrlOrNull()?.host
     val alternatives = choices.distinctBy { it.url }.filter { it.url.isNotBlank() && it.url != current?.url }
+        .sortedByDescending { clockIssue && it.url.toHttpUrlOrNull()?.host != host }
+    val differentHost = alternatives.firstOrNull {
+        val url = it.url.toHttpUrlOrNull()
+        url != null && url.isHttps && host != null && url.host != host
+    }
+    val clockIntent = android.content.Intent(android.provider.Settings.ACTION_DATE_SETTINGS)
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
         androidx.compose.ui.window.Dialog(onDismissRequest = back) {
             Surface(shape = RoundedCornerShape(22.dp), border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(.35f))) {
@@ -34,6 +44,18 @@ internal fun PlaybackNotice(
                         Icon(Icons.Default.ReportProblem, null, tint = MaterialTheme.colorScheme.primary)
                         Spacer(Modifier.width(10.dp))
                         Text(error.kind.message, style = MaterialTheme.typography.titleMedium)
+                    }
+                    if (clockIssue) {
+                        if (differentHost != null) {
+                            OutlinedButton({ switch(differentHost) }, Modifier.fillMaxWidth()) {
+                                Text("پخش از سرور دیگر • " + differentHost.quality.take(30))
+                            }
+                        }
+                        if (clockIntent.resolveActivity(context.packageManager) != null) {
+                            TextButton({ runCatching { context.startActivity(clockIntent) } }) {
+                                Text("تنظیم تاریخ و ساعت دستگاه")
+                            }
+                        }
                     }
                     if (pending) Text("تلاش دوباره برای اتصال…", style = MaterialTheme.typography.bodySmall)
                     Row(verticalAlignment = Alignment.CenterVertically) {
