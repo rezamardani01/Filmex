@@ -423,14 +423,15 @@ class NextDeviceTest {
     private fun compareTransports() {
         val policy = android.security.NetworkSecurityPolicy.getInstance()
         val peerHost = "peer.tci.229.cdnzo.com"
-        assertFalse(policy.isCleartextTrafficPermitted(peerHost))
-        for (blocked in listOf("cdnzo.com", "other.cdnzo.com", "other.$peerHost", "$peerHost.invalid", "github.com")) {
-            assertFalse(policy.isCleartextTrafficPermitted(blocked))
-        }
+        assertTrue(policy.isCleartextTrafficPermitted(peerHost))
+        assertTrue(policy.isCleartextTrafficPermitted("new-provider.invalid"))
+        val api = nonMediaClientBuilder().build()
+        assertTrue(api.connectionSpecs.all { it.isTls })
+        assertFalse(api.followSslRedirects)
         val denied = androidx.media3.datasource.HttpDataSource.CleartextNotPermittedException(
             java.io.IOException(), androidx.media3.datasource.DataSpec(android.net.Uri.parse("http://example.invalid/")))
         assertEquals(FailureKind.BLOCKED, explainFailure(2000, RouteFailure("open", denied), true).kind)
-        android.util.Log.i("FilmexRoute", "PASS platform=policy standard build denies peer and siblings")
+        android.util.Log.i("FilmexRoute", "PASS platform=policy HTTP media supported and non-media TLS enforced")
         val cert = HeldCertificate.Builder().addSubjectAlternativeName("localhost").build()
         val peer = HandshakeCertificates.Builder().addTrustedCertificate(cert.certificate).build()
         val original = javax.net.ssl.HttpsURLConnection.getDefaultSSLSocketFactory()
@@ -546,17 +547,13 @@ class NextDeviceTest {
             }
         }
         server.start()
+        val plain = MockWebServer()
+        plain.dispatcher = server.dispatcher
+        plain.start()
+        val oldTls = javax.net.ssl.HttpsURLConnection.getDefaultSSLSocketFactory()
         try {
-            // Restrict trust to this temporary localhost fixture, restore the production client below.
-            Transfers.client = previous.newBuilder().sslSocketFactory(peer.sslSocketFactory(), peer.trustManager)
-                .addInterceptor { chain ->
-                    // Observe the production route before substituting the local fixture. No external traffic.
-                    val req = chain.request()
-                    if (req.url.host == "fixture.dlserver8080.info") {
-                        if (req.url.isHttps) throw java.io.IOException("Unexpected HTTPS upgrade")
-                        chain.proceed(req.newBuilder().url(server.url(req.url.encodedPath)).build())
-                    } else chain.proceed(req)
-                }.build()
+            javax.net.ssl.HttpsURLConnection.setDefaultSSLSocketFactory(peer.sslSocketFactory())
+            Transfers.client = previous.newBuilder().sslSocketFactory(peer.sslSocketFactory(), peer.trustManager).build()
             val blocked = okhttp3.Request.Builder().url(server.url("/blocked")).build()
             val failure = runCatching { Transfers.client.newCall(blocked).execute().close() }.exceptionOrNull()
             assertTrue(failure is UnsafeMediaRoute)
@@ -565,7 +562,7 @@ class NextDeviceTest {
                 scenario.onActivity { host = it }
                 until("Home") { shown("خانه") }
                 for ((i, name) in listOf("retry.mp4", "stream.m3u8", "stream.mpd", "clip(1).mp4", "[01] episode.mp4").withIndex()) {
-                    val source = Source(i+100,"360p",name.substringAfter("."), if (i == 4) "http://fixture.dlserver8080.info/$name" else server.url("/"+name).toString())
+                    val source = Source(i+100,"360p",name.substringAfter("."), if (i == 4) plain.url("/").toString() + name else server.url("/"+name).toString())
                     val player = play(host,source)
                     try {
                         until("No playback for $name") { position(player) > 400L }
@@ -618,6 +615,8 @@ class NextDeviceTest {
                 check(requests.count { it == "feature.mp4" } >= 2) { state }
             }
         } finally {
+            javax.net.ssl.HttpsURLConnection.setDefaultSSLSocketFactory(oldTls)
+            plain.shutdown()
             Transfers.client = previous
             server.shutdown()
         }

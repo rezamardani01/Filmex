@@ -1,5 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<network-security-config>
-    <!-- Separate Preview APK only. Non-player clients enforce their own transport policies. -->
-    <base-config cleartextTrafficPermitted="true"/>
-</network-security-config>

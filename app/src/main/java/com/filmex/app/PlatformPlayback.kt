@@ -53,7 +53,16 @@ private class TracedHttp(private val delegate: DataSource) : DataSource by deleg
         val start = endpoint(spec.uri)
         route = "initial=$start final=unknown redirect=unknown"
         return trace("open") {
-            val length = delegate.open(spec)
+            val length = try {
+                delegate.open(spec)
+            } catch (e: HttpDataSource.InvalidResponseCodeException) {
+                if (e.responseCode !in listOf(400, 404) || uri.query != null ||
+                    spec.httpMethod != DataSpec.HTTP_METHOD_GET || spec.httpRequestHeaders.isNotEmpty() ||
+                    ('(' !in safePath && ')' !in safePath)) throw e
+                delegate.close()
+                val escaped = safePath.replace("(", "%28").replace(")", "%29")
+                delegate.open(spec.withUri(uri.buildUpon().encodedPath(escaped).build()))
+            }
             val end = delegate.uri
             val redirect = when (end) {
                 null -> "unknown"
