@@ -156,11 +156,11 @@ fun SeriesGrid(
         isRefreshing = isLoading, onRefresh = onRefresh
     ) {
     LazyVerticalGrid(
-        columns = GridCells.Adaptive(when {
-            DeviceUtils.isTv(LocalContext.current) -> 170.dp
-            androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp <= 340 -> 124.dp
-            else -> 136.dp
-        }),
+        columns = when {
+            DeviceUtils.isTv(LocalContext.current) -> GridCells.Adaptive(170.dp)
+            androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp <= 340 -> GridCells.Fixed(2)
+            else -> GridCells.Adaptive(136.dp)
+        },
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(16.dp,16.dp,16.dp,16.dp + com.filmex.app.navigation.LocalFooter.current),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
