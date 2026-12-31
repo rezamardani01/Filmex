@@ -88,10 +88,11 @@ internal fun readableNotes(raw: String): String {
 
 internal class ReleaseClient(
     private val endpoint: String = LATEST_API,
+    client: okhttp3.OkHttpClient.Builder = nonMediaClientBuilder(),
     private val now: () -> Long = System::currentTimeMillis
 ) {
     private val http by lazy {
-        nonMediaClientBuilder().connectTimeout(5, TimeUnit.SECONDS).callTimeout(10, TimeUnit.SECONDS)
+        client.connectTimeout(5, TimeUnit.SECONDS).callTimeout(10, TimeUnit.SECONDS)
             .followRedirects(false).retryOnConnectionFailure(false).build()
     }
 
