@@ -44,6 +44,9 @@ for label, package in (("public",old), ("candidate",new)):
         gfx = shell("dumpsys","gfxinfo",app)
         after = ticks()
         mem = shell("dumpsys","meminfo",app)
+        if trial == 1:
+            # Capture only after sampling to keep screenshot overhead out of the measured scroll.
+            (out/(label+"-scrolled.png")).write_bytes(sp.check_output(["adb","exec-out","screencap","-p"]))
         results = dict(variant=label, cpu_ticks=after-before if before and after else None, trial=trial, bytes=package.stat().st_size, cold_ms=elapsed,
                        pss_kb=sample(r"TOTAL PSS:\s*(\d+)",mem), frames=sample(r"Total frames rendered:\s*(\d+)",gfx),
                        slow=sample(r"Janky frames:\s*(\d+)",gfx), p95_ms=sample(r"95th percentile:\s*(\d+)",gfx))

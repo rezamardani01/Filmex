@@ -180,8 +180,10 @@ fun MainScreen(
         }
     }
     androidx.compose.runtime.CompositionLocalProvider(com.filmex.app.screens.LocalSaved provides saved) {
-    val behindNav = !isTv && currentRoute in listOf("home","movies","series","genres","settings")
-    val glass = navigationGlass(behindNav)
+    val glass = navigationGlass(!isTv && currentRoute in listOf("home","movies","series","genres","settings"))
+    // Without backdrop sampling there is no need to compose, load or draw posters behind
+    // the footer. Keep this decision independent of the transient scroll state.
+    val behindNav = glass != null
     com.filmex.app.updates.UpdateHost(currentRoute) { backdrop ->
     Scaffold(
         modifier = Modifier.fillMaxSize().then(backdrop),
