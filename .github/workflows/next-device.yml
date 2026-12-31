@@ -16,7 +16,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: ${{ fromJSON(inputs.suite && format('["{0}"]', inputs.suite) || '["catalog","features","tv"]') }}
+        suite: ${{ fromJSON(inputs.suite && format('["{0}"]', inputs.suite) || '["features","comparison","tablet","tv","legacy","preview","catalog"]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 42
     env:

@@ -200,11 +200,13 @@ class NextDeviceTest {
             shell("cmd statusbar expand-notifications")
             capture("notification")
             shell("cmd statusbar collapse")
+            ui.waitForIdle()
             notification.notification.contentIntent.send()
             until("Notification opens correct series") { shown("در حال دنبال کردن") && record()?.unseen?.isEmpty() == true }
             SeriesFeed.mark(app, WatchedEpisode(show.id,seen.season,seen.episode), false)
             SeriesFeed.remove(app,show.id)
             until("Removed") { record() == null }
+            ui.waitForIdle()
         }
     }
 
@@ -272,6 +274,17 @@ class NextDeviceTest {
                 if (!supportsFloating(app)) {
                     assertFalse(player.canFloat)
                     capture("fullscreen")
+                    if (suite == "tv") {
+                        fun center() = instrumentation.runOnMainSync {
+                            assertTrue(player.onKeyDown(android.view.KeyEvent.KEYCODE_DPAD_CENTER, null))
+                        }
+                        center()
+                        val paused = position(player)
+                        Thread.sleep(900)
+                        assertTrue(position(player) - paused < 200L)
+                        center()
+                        until("Playback resumes with the remote") { position(player) > paused + 500L }
+                    }
                     return
                 }
                 check(!app.getSharedPreferences("experience",0).getBoolean("pip_auto",false))

@@ -111,6 +111,10 @@ else:
     for method in methods:
         print("CHECK",suite,method,flush=True)
         if method == "noPermission":
+            # A failed online case must not contaminate the offline permission + restore pair.
+            # Only the disposable AVD created by this workflow is a valid test target.
+            assert os.environ.get("GITHUB_ACTIONS") == "true" and adb("get-serialno").startswith("emulator-")
+            assert "Success" in adb("shell","pm","clear",app)
             adb("shell","pm","revoke",app,"android.permission.POST_NOTIFICATIONS")
         if method == "restored":
             run("adb","install","-r",str(next(Path("app/build/outputs/apk/debug").glob("*.apk"))))
@@ -124,6 +128,9 @@ else:
             stack = [line for line in result.splitlines() if re.search(r"NextDeviceTest.kt:\d+",line)]
             problem = re.findall(r"^([a-zA-Z0-9.]+(?:Exception|Error)):", result, re.M)
             print("FAILED",method,problem,stack[:4],flush=True)
+            frames = [line.strip() for line in result.splitlines()
+                      if re.fullmatch(r"\s*at (?:com[.]filmex|androidx[.]navigation|androidx[.]lifecycle)[\w.$]+\([\w.]+:\d+\)", line)]
+            print(frames[:12])
             print([line[:145] for line in result.splitlines() if line.startswith((
                 "java.lang.IllegalStateException: ", "java.lang.AssertionError: ")) and "://" not in line][:2])
             (out/("failed-"+method+".png")).write_bytes(sp.check_output(["adb","exec-out","screencap","-p"]))
