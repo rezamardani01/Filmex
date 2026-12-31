@@ -363,6 +363,37 @@ class NextDeviceTest {
     }
 
     @Test fun invalidCertificate() {
+        val ca = HeldCertificate.Builder().certificateAuthority(0).build()
+        val now = System.currentTimeMillis()
+        val expired = HeldCertificate.Builder().signedBy(ca).addSubjectAlternativeName("localhost")
+            .validityInterval(now-172800000L, now-86400000L).build()
+        val trust = HandshakeCertificates.Builder().addTrustedCertificate(ca.certificate).build()
+        MockWebServer().use { endpoint ->
+            endpoint.useHttps(HandshakeCertificates.Builder().heldCertificate(expired, ca.certificate)
+                .build().sslSocketFactory(), false)
+            endpoint.start()
+            val client = Transfers.client.newBuilder().sslSocketFactory(trust.sslSocketFactory(), trust.trustManager).build()
+            val request = okhttp3.Request.Builder().url(endpoint.url("/movie(2026).mp4")).build()
+            val error = runCatching { client.newCall(request).execute().close() }.exceptionOrNull()
+            assertEquals(0,endpoint.requestCount)
+            val failure = checkNotNull(error)
+            val chain = generateSequence(failure) { it.cause }.take(18).toList()
+            val result = explainFailure(2001,failure,true).kind
+            val validator = chain.filterIsInstance<java.security.cert.CertPathValidatorException>().firstOrNull()
+            val hasLeaf = validator?.certPath?.certificates?.contains(expired.certificate) == true
+            android.util.Log.i("FilmexDevice","expired handshake=$result leaf=$hasLeaf " +
+                chain.joinToString("/") { it.javaClass.simpleName })
+            // Some Android providers only expose an opaque certificate error.
+            if (hasLeaf || chain.any { it is java.security.cert.CertificateExpiredException }) {
+                assertEquals(FailureKind.CERT_TIME, result)
+            } else {
+                assertTrue(result == FailureKind.CERT || result == FailureKind.CERT_TIME)
+            }
+            val path = java.security.cert.CertificateFactory.getInstance("X.509")
+                .generateCertPath(listOf(expired.certificate))
+            val opaque = java.security.cert.CertPathValidatorException("rejected", null, path, 0)
+            assertEquals(FailureKind.CERT_TIME, explainFailure(2001,opaque,true).kind)
+        }
         val server = MockWebServer()
         val cert = HeldCertificate.Builder().addSubjectAlternativeName("localhost").build()
         server.useHttps(HandshakeCertificates.Builder().heldCertificate(cert).build().sslSocketFactory(), false)
@@ -399,8 +430,10 @@ class NextDeviceTest {
         val assets = instrumentation.context.assets
         server.dispatcher = object : Dispatcher() {
             override fun dispatch(request: RecordedRequest): MockResponse {
-                val name = request.path.orEmpty().removePrefix("/")
-                requests.add(name)
+                val path = request.path.orEmpty().removePrefix("/")
+                requests.add(path)
+                if (path == "clip(1).mp4") return MockResponse().setResponseCode(404)
+                val name = if (path == "clip%281%29.mp4") "feature.mp4" else path
                 if (name == "retry.mp4" && requests.count { it == name } == 1) {
                     return MockResponse().setResponseCode(503)
                 }
@@ -429,7 +462,7 @@ class NextDeviceTest {
                 lateinit var host: MainActivity
                 scenario.onActivity { host = it }
                 until("Home") { shown("خانه") }
-                for ((i, name) in listOf("retry.mp4", "stream.m3u8", "stream.mpd").withIndex()) {
+                for ((i, name) in listOf("retry.mp4", "stream.m3u8", "stream.mpd", "clip(1).mp4").withIndex()) {
                     val source = Source(i+100,"360p",name.substringAfter("."),server.url("/"+name).toString())
                     val player = play(host,source)
                     try {
@@ -441,6 +474,8 @@ class NextDeviceTest {
                             }
                             1 -> assertTrue(requests.any { it.endsWith(".ts") })
                             2 -> assertTrue(requests.any { it.endsWith(".m4s") })
+                            3 -> assertEquals(listOf("clip(1).mp4","clip%281%29.mp4"),
+                                requests.filter { it.startsWith("clip") }.take(2))
                         }
                     } finally {
                         instrumentation.runOnMainSync { player.finish() }

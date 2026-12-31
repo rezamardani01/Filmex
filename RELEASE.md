@@ -1,3 +1,9 @@
+# Filmex v1.1.1
+
+[Universal APK](https://github.com/rezamardani01/Filmex/releases/download/v1.1.1/Filmex-universal.apk) · [Release notes](docs/releases/v1.1.1.md) · [All installers](https://github.com/rezamardani01/Filmex/releases/tag/v1.1.1) · [Checksums](https://github.com/rezamardani01/Filmex/releases/download/v1.1.1/SHA256SUMS.txt)
+
+Android 7.0 or later · com.filmex.app · Version code 4. The signed upgrade check uses v1.1.0 as the previous installation.
+
 # Filmex v1.1.0
 
 [Universal APK](https://github.com/rezamardani01/Filmex/releases/download/v1.1.0/Filmex-universal.apk) · [Release notes](docs/releases/v1.1.0.md) · [All installers](https://github.com/rezamardani01/Filmex/releases/tag/v1.1.0) · [Checksums](https://github.com/rezamardani01/Filmex/releases/download/v1.1.0/SHA256SUMS.txt) · [Signing identity](SIGNING.md)

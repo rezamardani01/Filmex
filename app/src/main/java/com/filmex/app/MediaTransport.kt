@@ -18,6 +18,17 @@ import java.util.concurrent.TimeUnit
 internal fun HttpUrl.upgradeMediaScheme(): HttpUrl =
     if (isHttps) this else newBuilder().scheme("https").port(if (port == 80) 443 else port).build()
 
+// Parentheses are legal path characters. Preserve the provider spelling first.
+// Only retry a rejected unsigned GET/HEAD, never a TLS error or a signed query.
+internal fun Request.escapedMediaPath(status: Int): Request? {
+    if (status !in listOf(400, 404) || method !in listOf("GET","HEAD") ||
+        url.query != null || header("Authorization") != null || header("Cookie") != null) return null
+    val path = url.encodedPath
+    if ('(' !in path && ')' !in path) return null
+    val encoded = path.replace("(", "%28").replace(")", "%29")
+    return newBuilder().url(url.newBuilder().encodedPath(encoded).build()).build()
+}
+
 internal class UnsafeMediaRoute : IOException("Media route blocked")
 
 // Policy applies to media requests only. No catalog keys, user cookies or credentials.
@@ -62,7 +73,7 @@ internal class MediaRoutes(
             val eligible = hop == 0 && mayUseHttp(original)
             val call = chain.call()
             if (eligible) dialing[call] = false
-            val response = try {
+            var response = try {
                 chain.proceed(request)
             } catch (e: IOException) {
                 val tcpFailure = dialing[call] == true && (e is ConnectException || e is SocketTimeoutException)
@@ -71,6 +82,11 @@ internal class MediaRoutes(
                 chain.proceed(original)
             } finally {
                 if (eligible) dialing.remove(call)
+            }
+            val alternate = response.request.escapedMediaPath(response.code)
+            if (alternate != null) {
+                response.close()
+                response = chain.proceed(alternate)
             }
             if (!response.isRedirect) return response
             response.use {

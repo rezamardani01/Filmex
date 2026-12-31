@@ -10,6 +10,19 @@ import java.security.cert.CertificateExpiredException
 
 class MediaRoutesTest {
     private val policy = MediaRoutes { true }
+    @Test fun preserveEncodedBytesAndSignedQueries() {
+        val raw = Request.Builder().url("https://example.org/A (2026)/part%282%29%2F(3)+فیلم.mp4")
+            .header("Range","bytes=400-").build()
+        val fixed = requireNotNull(raw.escapedMediaPath(404))
+        assertEquals(raw.url.encodedPath.replace("(", "%28").replace(")", "%29"), fixed.url.encodedPath)
+        assertEquals("bytes=400-",fixed.header("Range"))
+        assertNull(fixed.escapedMediaPath(404))
+        assertNull(raw.escapedMediaPath(403))
+        assertNull(raw.escapedMediaPath(200))
+        assertNull(raw.newBuilder().url(raw.url.newBuilder().encodedQuery("sig=(A)%2B&B=2").build())
+            .build().escapedMediaPath(400))
+    }
+
     @Test fun noHostConfusionOrLeaks() {
         val url = "http://cdn.dlserver8080.info/watch/a%20b.m3u8?k=2%2F3&k=1".toHttpUrl()
         assertEquals("https://cdn.dlserver8080.info/watch/a%20b.m3u8?k=2%2F3&k=1", url.upgradeMediaScheme().toString())

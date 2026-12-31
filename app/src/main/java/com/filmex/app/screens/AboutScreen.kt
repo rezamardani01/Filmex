@@ -89,10 +89,9 @@ fun AboutScreen(navController: NavController?) {
             Text(stringResource(R.string.version_info, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE.toString(),
                 android.os.Build.SUPPORTED_ABIS.firstOrNull().orEmpty()), style = MaterialTheme.typography.labelMedium)
         }
-        items(2) { index ->
-            val owner = index == 1
+        item {
             val colors = MaterialTheme.colorScheme
-            val accent = if (owner) colors.primary else colors.onSurfaceVariant
+            val accent = colors.primary
             val shape = RoundedCornerShape(22.dp)
             Surface(Modifier.fillMaxWidth(), shape = shape, color = colors.surface,
                 border = BorderStroke(1.dp, accent.copy(.18f))) {
@@ -103,21 +102,18 @@ fun AboutScreen(navController: NavController?) {
                         Box(Modifier.size(56.dp).clip(RoundedCornerShape(18.dp))
                             .background(Brush.linearGradient(listOf(accent.copy(.22f), accent.copy(.065f)))),
                             contentAlignment = Alignment.Center) {
-                            if (owner) coil.compose.AsyncImage(R.drawable.filmex_symbol, null, Modifier.size(35.dp))
-                            else Icon(Icons.Default.Code, null, Modifier.size(31.dp), tint = accent)
+                            coil.compose.AsyncImage(R.drawable.filmex_symbol, null, Modifier.size(35.dp))
                         }
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                            Text(stringResource(if (owner) R.string.official_dev else R.string.original_name),
+                            Text(stringResource(R.string.official_dev),
                                 style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-                            Text(stringResource(if (owner) R.string.official_latin else R.string.original_latin),
-                                style = MaterialTheme.typography.labelMedium, color = colors.onSurfaceVariant)
-                            Text(stringResource(if (owner) R.string.official_owner else R.string.original_role),
+                            Text(stringResource(R.string.official_owner),
                                 style = MaterialTheme.typography.bodyMedium)
                         }
                     }
                     HorizontalDivider(Modifier.padding(horizontal = 16.dp), color = colors.onSurface.copy(.09f))
-                    AboutLink(Icons.Default.Link, if (owner) R.string.ui_github_repository else R.string.original_link,
-                        if (owner) repository else "https://github.com/code3-dev/CCloud", external = true)
+                    AboutLink(Icons.Default.Link, R.string.ui_github_repository,
+                        repository, external = true)
                 }
             }
         }
