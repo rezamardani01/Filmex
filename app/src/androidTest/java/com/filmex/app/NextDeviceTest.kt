@@ -1,6 +1,8 @@
 package com.filmex.app
 
 import android.app.NotificationManager
+import androidx.activity.compose.setContent
+import androidx.core.view.descendants
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Rect
@@ -386,6 +388,7 @@ class NextDeviceTest {
         } finally { server.shutdown() }
     }
 
+    @androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
     @Test fun adaptiveAndRetry() {
         val server = MockWebServer()
         val cert = HeldCertificate.Builder().addSubjectAlternativeName("localhost").build()
@@ -443,6 +446,31 @@ class NextDeviceTest {
                         instrumentation.runOnMainSync { player.finish() }
                         until("Player closed") { player.isDestroyed }
                     }
+                }
+                val url = server.url("/feature.mp4").toString()
+                val raw = org.json.JSONObject("""{"id":9,"episodes":[
+                    {"id":41,"title":"تیزر","sources":[{"quality":"720p","url":"$url"}]},
+                    {"id":42,"title":"قسمت ۱","sources":[{"quality":"720p","url":"$url"}]}
+                ]}""")
+                val season = SeasonsRepository().parseSeason(raw)
+                assertEquals(42, season.episodes.single().id)
+                assertEquals(url, season.trailer)
+                scenario.onActivity { activity ->
+                    activity.setContent {
+                        androidx.compose.foundation.layout.Column {
+                            com.filmex.app.screens.InlinePreview(season.trailer, "")
+                        }
+                    }
+                }
+                ui.onNodeWithContentDescription(app.getString(R.string.preview_play)).performClick()
+                until("Series teaser starts inline") {
+                    var playing = false
+                    instrumentation.runOnMainSync {
+                        playing = (host.window.decorView as android.view.ViewGroup).descendants
+                            .filterIsInstance<androidx.media3.ui.PlayerView>()
+                            .any { (it.player?.currentPosition ?: 0L) > 400L }
+                    }
+                    playing
                 }
             }
         } finally {

@@ -137,6 +137,8 @@ else:
             (out/("failed-"+method+".png")).write_bytes(sp.check_output(["adb","exec-out","screencap","-p"]))
         else:
             print("PASS",method,flush=True)
+            if method == "adaptiveAndRetry":
+                print("PASS inline series trailer extracted from a separate episode row",flush=True)
         for name in adb("shell","run-as",app,"ls","files").splitlines():
             if re.fullmatch(r"[a-z-]+\.png",name):
                 (out/name).write_bytes(sp.check_output(["adb","exec-out","run-as",app,"cat","files/"+name]))
