@@ -14,14 +14,24 @@ import java.util.concurrent.TimeUnit
 class SeasonsRepository : BaseRepository() {
     private val BASE_URL = "https://server-hi-speed-iran.info/api/season/by/serie"
     
-    suspend fun getSeasons(seriesId: Int): List<Season> {
+    suspend fun getSeasons(seriesId: Int, strict: Boolean = false): List<Season> {
         return withContext(Dispatchers.IO) {
             try {
                 val url = "$BASE_URL/$seriesId/$API_KEY/"
                 
                 val jsonData = executeRequest(url) { Request.Builder().url(it).build() }
                 
-                parseSeasons(jsonData)
+                val list = parseSeasons(jsonData)
+                if (strict) {
+                    val raw = JSONArray(jsonData)
+                    require(list.size == raw.length() && list.indices.all { i ->
+                        val rows = raw.getJSONObject(i).getJSONArray("episodes")
+                        list[i].episodes.size == (0 until rows.length()).count {
+                            !rows.getJSONObject(it).isTrailerRow()
+                        }
+                    })
+                }
+                list
             } catch (e: Exception) {
                 throw Exception("Error fetching seasons: ${e.message}")
             }
@@ -46,9 +56,21 @@ class SeasonsRepository : BaseRepository() {
         return seasons
     }
     
-    private fun parseSeason(seasonObj: JSONObject): Season {
+    private fun JSONObject.isTrailerRow(): Boolean {
+        val label = optString("title").trim().lowercase().replace('ي','ی')
+        return optBoolean("is_trailer") || label in setOf("تیزر", "پیش نمایش", "پیش‌نمایش",
+            "تریلر", "trailer", "teaser", "preview") ||
+            (optJSONArray("sources")?.let { rows ->
+                rows.length() > 0 && (0 until rows.length()).all { rows.optJSONObject(it)?.isPreviewSource() == true }
+            } == true && videoPreview() != null)
+    }
+
+    internal fun parseSeason(seasonObj: JSONObject): Season {
+        val rows = seasonObj.optJSONArray("episodes")
+        val clip = (0 until (rows?.length() ?: 0)).asSequence().mapNotNull { rows?.optJSONObject(it) }
+            .filter { it.isTrailerRow() }.mapNotNull { it.videoPreview(trailerRow = true) }.firstOrNull()
         return Season(
-            trailer = seasonObj.videoPreview(),
+            trailer = seasonObj.videoPreview() ?: clip,
             id = seasonObj.optInt("id", 0),
             title = seasonObj.optString("title", "Unknown Season"),
             episodes = try {
@@ -64,6 +86,7 @@ class SeasonsRepository : BaseRepository() {
         for (i in 0 until episodesArray.length()) {
             try {
                 val episodeObj = episodesArray.getJSONObject(i)
+                if (episodeObj.isTrailerRow()) continue
                 episodes.add(
                     Episode(
                         id = episodeObj.optInt("id", 0),

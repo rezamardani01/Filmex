@@ -1,10 +1,11 @@
 package com.filmex.app
 
 import androidx.compose.ui.graphics.luminance
+import androidx.lifecycle.Lifecycle
+import kotlinx.coroutines.flow.first
 
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 
-import android.content.pm.ActivityInfo
 import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -47,6 +48,9 @@ import com.google.accompanist.systemuicontroller.rememberSystemUiController
 import com.filmex.app.navigation.AppNavigation
 import com.filmex.app.navigation.AppScreens
 import com.filmex.app.navigation.FilmexBottomNavigation
+import com.filmex.app.navigation.LocalFooter
+import com.filmex.app.navigation.recordForFooter
+import com.filmex.app.navigation.navigationGlass
 import com.filmex.app.navigation.SidebarNavigation
 import com.filmex.app.ui.theme.FilmexTheme
 import com.filmex.app.ui.theme.ThemeManager
@@ -56,18 +60,34 @@ import com.filmex.app.data.model.FontSettings
 import com.filmex.app.utils.DeviceUtils
 
 class MainActivity : ComponentActivity() {
+    internal var notificationSeries by androidx.compose.runtime.mutableStateOf<Int?>(null)
+        private set
+
+    private fun acceptSeries(value: android.content.Intent?) {
+        val key = com.filmex.app.following.SERIES_TARGET
+        notificationSeries = value?.getIntExtra(key,0)?.takeIf { it > 0 }
+        value?.removeExtra(key)
+    }
+
+    override fun onNewIntent(intent: android.content.Intent) {
+        super.onNewIntent(intent)
+        acceptSeries(intent)
+    }
+
+    internal fun consumedSeries() { notificationSeries = null }
+
+    override fun onStart() {
+        super.onStart()
+        com.filmex.app.following.SeriesFeed.enter(applicationContext)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         val launch = installSplashScreen()
         super.onCreate(savedInstanceState)
+        acceptSeries(intent)
         launch.setOnExitAnimationListener { splash ->
             splash.view.animate().alpha(0f).setDuration(180L).withEndAction { splash.remove() }.start()
         }
-        // Set default orientation to portrait for mobile/tablet
-        // For TV, we don't set orientation as it's typically fixed
-        if (!DeviceUtils.isTv(this)) {
-            requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
-        }
-        
         // Only use edge-to-edge on supported versions
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
             enableEdgeToEdge()
@@ -106,7 +126,25 @@ fun MainScreen(
     
     val currentBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = currentBackStackEntry?.destination?.route
-    
+    val host = androidx.activity.compose.LocalActivity.current as? MainActivity
+    val target = host?.notificationSeries
+    LaunchedEffect(target, currentBackStackEntry) {
+        val entry = currentBackStackEntry ?: return@LaunchedEffect
+        if (host == null || target == null || currentRoute == AppScreens.Splash.route) return@LaunchedEffect
+        // An alert can arrive over the notification shade or during a NavHost transition.
+        // Wait for this destination to be active before pushing a new back stack entry.
+        val show = com.filmex.app.following.SeriesFeed.read(host.applicationContext).shows[target]
+        val active = entry.lifecycle.currentStateFlow.first {
+            it == Lifecycle.State.RESUMED || it == Lifecycle.State.DESTROYED
+        }
+        if (active != Lifecycle.State.RESUMED || navController.currentBackStackEntry !== entry ||
+            host.notificationSeries != target) return@LaunchedEffect
+        host.consumedSeries()
+        if (show != null && entry.arguments?.getString("seriesId")?.toIntOrNull() != target) {
+            navController.navigate("single_series/$target") { launchSingleTop = true }
+        }
+    }
+
     // Find the current screen, including the SingleMovie and SingleSeries screens
     val currentScreen = when {
         currentRoute?.startsWith("single_movie") == true -> AppScreens.SingleMovie
@@ -142,6 +180,10 @@ fun MainScreen(
         }
     }
     androidx.compose.runtime.CompositionLocalProvider(com.filmex.app.screens.LocalSaved provides saved) {
+    val glass = navigationGlass(!isTv && currentRoute in listOf("home","movies","series","genres","settings"))
+    // Without backdrop sampling there is no need to compose, load or draw posters behind
+    // the footer. Keep this decision independent of the transient scroll state.
+    val behindNav = glass != null
     com.filmex.app.updates.UpdateHost(currentRoute) { backdrop ->
     Scaffold(
         modifier = Modifier.fillMaxSize().then(backdrop),
@@ -149,15 +191,21 @@ fun MainScreen(
             // Only show bottom bar if the current screen requires it and we're not on splash
             // and we're not on TV (TV uses sidebar instead)
             if (currentRoute != null && !isTv && currentScreen.showBottomBar && currentRoute != AppScreens.Splash.route) {
-                FilmexBottomNavigation(navController)
+                FilmexBottomNavigation(navController, glass)
             }
         }
     ) { innerPadding ->
         val launch = currentRoute == null || currentRoute == AppScreens.Splash.route
-        Row(if (launch) Modifier.fillMaxSize() else Modifier.fillMaxSize().padding(innerPadding)) {
+        val frame = when {
+            launch -> Modifier.fillMaxSize()
+            behindNav -> Modifier.fillMaxSize().padding(top = innerPadding.calculateTopPadding()).recordForFooter(glass)
+            else -> Modifier.fillMaxSize().padding(innerPadding)
+        }
+        Row(frame) {
             if (!launch && isTv && currentScreen.showSidebar) SidebarNavigation(navController)
             Box(Modifier.weight(1f).then(if (!launch && isTv) Modifier.padding(16.dp) else Modifier)) {
                 androidx.compose.runtime.CompositionLocalProvider(
+                    LocalFooter provides if (behindNav) innerPadding.calculateBottomPadding() else 0.dp,
                     com.filmex.app.components.LocalDownloads provides { navController.navigate("downloads") { launchSingleTop = true } }
                 ) { AppNavigation(navController, onThemeSettingsChanged, onFontSettingsChanged) }
             }

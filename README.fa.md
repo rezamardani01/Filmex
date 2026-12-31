@@ -58,7 +58,54 @@
 | 🔓 بدون حساب کاربری | بدون نیاز به ثبت‌نام یا خرید اشتراک |
 | 💻 متن‌باز | امکان مشاهده، تغییر و توسعه کد منبع |
 
-## تصاویر برنامه
+## تازه‌های فیلمکس ۱٫۱٫۰
+
+[توضیحات انتشار](docs/releases/v1.1.0.md) · [جزئیات نصب و امضا](RELEASE.md)
+
+- **پخش شناور** در گوشی و تبلت سازگار با اندروید ۸ به بالا با دکمهٔ پنجره در پلیر فعال می‌شود. ورود خودکار هنگام خروج از پلیر در ابتدا خاموش است.
+- **سریال‌های من** از صفحهٔ سریال‌ها در دسترس است. از صفحهٔ جزئیات یک سریال را دنبال کنید، پیشرفت را ببینید و تماشا را ادامه دهید. دنبال‌کردن مستقل از علاقه‌مندی‌هاست. «تماشاشده» یعنی همهٔ قسمت‌های فعلی آرشیو را دیده‌اید.
+- **اعلان سریال‌ها** از رسیدن قسمت به آرشیو فیلمکس خبر می‌دهد. برنامه با منقضی شدن اطلاعات هنگام ورود و حدود هر شش ساعت بررسی می‌کند. اندروید ممکن است بررسی را به تأخیر بیندازد. بررسی دستی، محدودکردن به وای‌فای و خاموش‌کردن اعلان هر سریال در دسترس است. با رد مجوز اعلان همچنان قسمت‌های تازه را در برنامه می‌بینید.
+- **فیلترهای آرشیو** انتخاب ژانر، کشور و ترتیب فهرست را ممکن می‌کنند. فیلترهای تکمیلی و مرتب‌سازی محلی به صفحات دریافت‌شده محدودند. با «نمایش بیشتر» دامنهٔ بررسی را گسترش دهید.
+- **بازیابی پخش** برای بعضی خطاهای موقت خودکار است. در صورت وجود منبع دیگر می‌توانید آن را انتخاب کنید. گزارش قابل کپی جزئیات پیوند ویدئو را ندارد.
+
+[گزارش آزمون‌ها](TESTING.md)، [سنجش عملکرد](PERFORMANCE.md) و [محدودیت‌های امنیتی](SECURITY.md) را بخوانید. ممکن است اتصال به بعضی سرورهای قدیمی ویدئو در برخی شبکه‌ها با پایان مهلت مواجه شود.
+
+### تصاویر برنامه
+
+این تصاویر از شبیه‌ساز اندروید ثبت شده‌اند. برای بررسی اعلان، آخرین شناسهٔ قسمت واقعی با تأخیر به فهرست محلی داده شد. ویدئوی رنگی الگوی آزمایش پخش است. خطای گواهی با یک سرور آزمایشی ایجاد شد. [گزارش فنی و محدودیت‌ها](docs/development-review.fa.md)
+
+<div align="center">
+
+<a href="docs/screenshots/next/navigation.png"><img src="docs/screenshots/next/navigation.png" width="150" alt="نوار شناور"></a>
+<a href="docs/screenshots/next/follow.png"><img src="docs/screenshots/next/follow.png" width="150" alt="دنبال کردن سریال"></a>
+<a href="docs/screenshots/next/my-series.png"><img src="docs/screenshots/next/my-series.png" width="150" alt="سریال‌های من"></a>
+<a href="docs/screenshots/next/notification.png"><img src="docs/screenshots/next/notification.png" width="150" alt="اعلان قسمت تازه"></a>
+
+نوار شناور · دنبال کردن سریال · سریال‌های من · اعلان قسمت تازه
+
+</div>
+
+<div align="center">
+
+<a href="docs/screenshots/next/genre.png"><img src="docs/screenshots/next/genre.png" width="150" alt="ژانر"></a>
+<a href="docs/screenshots/next/sort.png"><img src="docs/screenshots/next/sort.png" width="150" alt="مرتب‌سازی"></a>
+<a href="docs/screenshots/next/advanced.png"><img src="docs/screenshots/next/advanced.png" width="150" alt="فیلترهای پیشرفته"></a>
+<a href="docs/screenshots/next/combined.png"><img src="docs/screenshots/next/combined.png" width="150" alt="فیلترهای ترکیبی"></a>
+
+ژانر · مرتب‌سازی · فیلترهای پیشرفته · فیلترهای ترکیبی
+
+</div>
+
+<div align="center">
+
+<a href="docs/screenshots/next/pip.png"><img src="docs/screenshots/next/pip.png" width="305" alt="پخش شناور"></a>
+<a href="docs/screenshots/next/player-error.png"><img src="docs/screenshots/next/player-error.png" width="305" alt="خطای پخش و انتخاب منبع"></a>
+
+پخش شناور در تبلت · [کنترل‌های شناور گوشی](docs/screenshots/next/pip-controls.png) · خطای پخش و انتخاب منبع
+
+</div>
+
+## تصاویر نسخه‌های پیشین
 
 <div align="center">
 

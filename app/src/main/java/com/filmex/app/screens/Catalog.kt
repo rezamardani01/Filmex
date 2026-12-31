@@ -31,17 +31,21 @@ internal fun SyncCatalog(book: ShelfBook, films: MoviesViewModel, shows: SeriesV
             runCatching { Json.decodeFromString<Catalog>(prefs.getString("index", null).orEmpty()) }
                 .getOrDefault(Catalog())
         }
+        previous = previous.copy(genres = mainGenres(previous.genres))
         book.catalog = previous
         snapshotFlow {
-            Catalog(films.genres + shows.genres + films.movies.flatMap { it.genres } +
-                shows.series.flatMap { it.genres }, search.countries + films.movies.flatMap { it.country } +
-                shows.series.flatMap { it.country })
-        }.collect { incoming ->
+            // Capture references on the UI thread, not every tag in a multi-page archive.
+            Triple(films.genres to shows.genres, search.countries, films.movies to shows.series)
+        }.collect { (indexes, source, pages) ->
             val next = withContext(Dispatchers.Default) {
-                val countries = (incoming.countries + previous.countries)
+                val (movies, series) = pages
+                val countries = (source + movies.flatMap { it.country } + series.flatMap { it.country } + previous.countries)
                     .filter { it.id > 0 && it.title.isNotBlank() && it.title != "Unknown" }
                     .distinctBy { it.id }.sortedBy { regions[it.title.trim().lowercase()] ?: it.title }
-                Catalog(mainGenres(incoming.genres + previous.genres), countries)
+                val genres = mainGenres(indexes.first + indexes.second).ifEmpty {
+                    mainGenres(previous.genres + movies.flatMap { it.genres } + series.flatMap { it.genres })
+                }
+                Catalog(genres, countries)
             }
             if (next != previous) {
                 book.catalog = next

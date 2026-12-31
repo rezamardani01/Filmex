@@ -100,17 +100,17 @@ fun HomeScreen(films: MoviesViewModel, shows: SeriesViewModel, nav: NavControlle
     }
     // Populate the two initial rows before scrolling, using the existing first pages.
     LaunchedEffect(book.generation, films.recent, films.isLoading) {
-        if (!films.isLoading && films.selectedGenreId == 0 && films.selectedFilterType == FilterType.DEFAULT && films.recent.isNotEmpty()) book.load(shelves[0], seed = films.recent)
+        if (!films.isLoading && films.query.samePageSet(com.filmex.app.data.model.ArchiveQuery()) && films.recent.isNotEmpty()) book.load(shelves[0], seed = films.recent)
     }
     LaunchedEffect(book.generation, series, shows.isLoading) {
-        if (!shows.isLoading && shows.selectedGenreId == 0 && shows.selectedFilterType == FilterType.DEFAULT &&
+        if (!shows.isLoading && shows.query.samePageSet(com.filmex.app.data.model.ArchiveQuery()) &&
             shows.currentPage == 0 && series.isNotEmpty()) book.load(shelves[1], seed = series)
     }
     androidx.compose.material3.pulltorefresh.PullToRefreshBox(
         isRefreshing = films.isLoading && movies.isNotEmpty(),
         onRefresh = { book.refresh(); films.refresh(); shows.refresh(); films.loadGenres(); search.loadCountries() }
     ) {
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp + com.filmex.app.navigation.LocalFooter.current)) {
         item("spotlight", contentType = "hero") {
             Box(Modifier.fillMaxWidth()) {
             if (featured.isNotEmpty()) {
@@ -160,6 +160,7 @@ fun HomeScreen(films: MoviesViewModel, shows: SeriesViewModel, nav: NavControlle
             }
             }
         }
+        item("following") { com.filmex.app.following.LibraryShortcut(nav, home = true) }
         item("resume") { com.filmex.app.ResumeRow() }
         item("genres", contentType = "genres") {
             FilmexSectionHeader(stringResource(R.string.genres_list))
@@ -188,9 +189,9 @@ fun HomeScreen(films: MoviesViewModel, shows: SeriesViewModel, nav: NavControlle
         if (shows.errorMessage != null && series.isEmpty()) item { FilmexErrorState { shows.retry() } }
         itemsIndexed(shelves, contentType = { _, _ -> "titles" }, key = { index, shelf -> "shelf-${shelf.shows}-${shelf.order}-${shelf.year}-${shelf.genre}-${shelf.region}" }) { index, shelf ->
             val seed = when {
-                index == 0 && films.selectedGenreId == 0 && films.selectedFilterType == FilterType.DEFAULT && films.currentPage == 0 ->
+                index == 0 && films.query.samePageSet(com.filmex.app.data.model.ArchiveQuery()) && films.currentPage == 0 ->
                     if (films.isLoading) emptyList() else movies.takeIf { it.isNotEmpty() }
-                index == 1 && shows.selectedGenreId == 0 && shows.selectedFilterType == FilterType.DEFAULT && shows.currentPage == 0 ->
+                index == 1 && shows.query.samePageSet(com.filmex.app.data.model.ArchiveQuery()) && shows.currentPage == 0 ->
                     if (shows.isLoading) emptyList() else series.takeIf { it.isNotEmpty() }
                 else -> null
             }
@@ -230,10 +231,12 @@ fun GenreBrowser(films: MoviesViewModel, shows: SeriesViewModel, nav: NavControl
         }
         androidx.compose.foundation.lazy.grid.LazyVerticalGrid(
             columns = androidx.compose.foundation.lazy.grid.GridCells.Adaptive(144.dp),
+            contentPadding = PaddingValues(bottom = com.filmex.app.navigation.LocalFooter.current),
             horizontalArrangement = Arrangement.spacedBy(10.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
 
+            item(key = 0) { GenreTile(stringResource(R.string.ui_all_genres), false) { pick(0) } }
             items(rows.size, key = { rows[it].id }) { i ->
                 val genre = rows[i]
                 GenreTile(genre.title, false) {

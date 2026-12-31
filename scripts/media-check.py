@@ -10,6 +10,9 @@ if sys.argv[1] == "instrument":
     file.write_text(code.replace(hook, hook + """
                 val target = android.net.Uri.parse(selected?.url ?: videoUrl)
                 val cause = error.cause
+                val trail = generateSequence<Throwable>(error) { it.cause }.take(12).joinToString("/") { it.javaClass.simpleName }
+                val kind = explainFailure(error.errorCode,error,online(context)).kind
+                android.util.Log.i("FilmexTest","kind=$kind causes=$trail")
                 val phase = (cause as? androidx.media3.datasource.HttpDataSource.HttpDataSourceException)?.type
                 val connect = cause?.cause?.stackTrace?.any { it.methodName.contains("connect", true) }
                 val response = (cause as? androidx.media3.datasource.HttpDataSource.InvalidResponseCodeException)?.responseCode
@@ -59,9 +62,9 @@ if sys.argv[1] == "instrument":
             val uri = android.net.Uri.parse(item.url)
             val host = uri.host ?: return@mapNotNull null
             if (uri.scheme != "http" || !host.matches(Regex("[a-zA-Z0-9.-]{1,253}"))) return@mapNotNull null
-            val tls = com.filmex.app.mediaTransportUrl(item.url).startsWith("https:")
+            val legacy = android.security.NetworkSecurityPolicy.getInstance().isCleartextTrafficPermitted(host)
             val domain = host.split('.').takeLast(2).joinToString(".")
-            "domain=$domain upgrade=$tls"
+            "domain=$domain legacy=$legacy"
         }.distinct().forEach { android.util.Log.i("FilmexRoute", it) }
 """ + marker))
     sys.exit()
@@ -98,7 +101,7 @@ for kind in ["movie", "series"]:
         if source:
             tap(source)
     routes = shell("logcat", "-d", "-s", "FilmexRoute:I", "*:S")
-    print(kind, "observed routes", sorted(set(re.findall(r"domain=[A-Za-z0-9.-]+ upgrade=(?:true|false)", routes))))
+    print(kind, "observed routes", sorted(set(re.findall(r"domain=[A-Za-z0-9.-]+ legacy=(?:true|false)", routes))))
     for _ in range(15):
         time.sleep(5)
         sample = shell("logcat", "-d", "-s", "FilmexTest:I", "*:S")

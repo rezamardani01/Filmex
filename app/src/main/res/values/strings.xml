@@ -401,4 +401,11 @@
     <string name="update_history">مشاهده تاریخچه تغییرات</string>
     <string name="update_checking">در حال بررسی…</string>
     <string name="update_rate_limited">گیت‌هاب موقتاً تعداد درخواست‌ها را محدود کرده است. کمی بعد دوباره بررسی کنید.</string>
+    <string name="pip">پخش شناور</string>
+    <string name="pip_auto">پخش شناور خودکار</string>
+    <string name="pip_disabled">اجازهٔ پخش شناور را در تنظیمات دستگاه بررسی کنید.</string>
+    <string name="pip_pause">توقف پخش</string>
+    <string name="pip_play">ادامه پخش</string>
+    <string name="episodes_alerts">اعلان سریال‌ها</string>
+    <string name="episodes_hint">قسمت‌های جدید و زمان آخرین بررسی</string>
 </resources>

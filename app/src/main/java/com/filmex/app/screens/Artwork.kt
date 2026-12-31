@@ -203,11 +203,24 @@ internal fun genreScene(title: String): Int? {
     }
 }
 
-internal fun mainGenres(genres: List<Genre>) = genres.filter { it.id > 0 }
-    .distinctBy { it.id }.mapNotNull { g -> genreScene(g.title)?.let { it to g } }
-    .distinctBy { it.first }.sortedBy { it.first }.map { it.second }
+// The API has one index for genres, editorial shelves, countries and formats.
+// New genre names do not need a matching illustration to be selectable.
+private val invalidTags = Regex("""\d|[۰-۹٠-٩]|برتر|پیشنهاد|دانلود|محبوب|اسکار|گلدن گلوب|تازه های|بروز شده|به روز شده|زیر\s*نویس|دوبله|کیفیت|آموزش زبان|پخش زنده|https?://|^(?:کره ای|ترکی|هندی|چینی ژاپنی|ژاپنی|چینی|صوتی|همه ژانرها|unknown|null|n/a|hd|full hd)$""", RegexOption.IGNORE_CASE)
+private fun canonicalTag(name: String) = when (name.replace(" ","")) {
+    "وحشت" -> "ترسناک"
+    "رمانتیک" -> "عاشقانه"
+    "مهیج" -> "هیجانانگیز"
+    "بیوگرافی" -> "زندگینامه"
+    else -> name.replace(" ","").lowercase()
+}
 
-// The catalogue mixes genres with editorial shelves and format/quality labels.
+internal fun mainGenres(genres: List<Genre>): List<Genre> = genres.asSequence()
+    .filter { it.id > 0 }.map { it.copy(title = normalizedTag(it.title)) }
+    .filter { it.title.length in 2..54 && it.title.any(Char::isLetter) && !invalidTags.containsMatchIn(it.title) }
+    .distinctBy { it.id }.distinctBy { canonicalTag(it.title) }
+    .sortedBy { genreScene(it.title) ?: Int.MAX_VALUE }.toList()
+
 internal fun genreTitles(genres: List<Genre>, limit: Int = 2): List<String> =
-    genres.asSequence().map { it.title.trim() }.filter { genreScene(it) != null }
-        .distinct().take(limit).toList()
+    genres.asSequence().map { normalizedTag(it.title) }
+        .filter { it.isNotBlank() && !invalidTags.containsMatchIn(it) && it.any(Char::isLetter) }
+        .distinctBy(::canonicalTag).take(limit).toList()

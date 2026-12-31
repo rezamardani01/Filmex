@@ -145,7 +145,7 @@ class UpdateFlowTest {
         }
         compose.waitUntil(10000) { model.ready }
         assertEquals(0, requests.get())
-        compose.onNode(hasScrollToIndexAction()).performScrollToIndex(7)
+        compose.onNode(hasScrollToIndexAction()).performScrollToIndex(8)
         click(R.string.update_settings)
         click(R.string.ui_check_for_updates)
         waitFor(R.string.message_app_is_up_to_date)

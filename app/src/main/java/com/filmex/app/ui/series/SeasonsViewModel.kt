@@ -34,7 +34,7 @@ class SeasonsViewModel : ViewModel() {
                 isLoading = true
                 errorMessage = null
                 
-                val result = repository.getSeasons(seriesId)
+                val result = repository.getSeasons(seriesId, strict = true)
                 ensureActive()
                 seasons = result
             } catch (e: Exception) {

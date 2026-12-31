@@ -8,7 +8,6 @@ import androidx.core.app.NotificationCompat
 import androidx.work.*
 import kotlinx.coroutines.*
 import kotlinx.coroutines.sync.*
-import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.Response
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
@@ -20,8 +19,7 @@ internal object Transfers {
     private val cleanup = java.util.concurrent.Executors.newSingleThreadExecutor()
     val slots = Semaphore(2)
     val locks = Array(16) { Semaphore(1) }
-    @Volatile internal var client = OkHttpClient.Builder().followSslRedirects(false)
-        .connectTimeout(20, TimeUnit.SECONDS).readTimeout(30, TimeUnit.SECONDS).build()
+    @Volatile internal var client = MediaRoutes.client()
     fun folder(c: Context) = File(c.noBackupFilesDir, "offline").apply { mkdirs() }
     fun file(c: Context, key: String) = File(folder(c), key)
     fun prefs(c: Context) = c.getSharedPreferences("offline_index", 0)
@@ -187,7 +185,7 @@ class FilmWorker(private val c: Context, params: WorkerParameters) : CoroutineWo
                 if (part.exists() && part.length() >= p.getLong("$key.total", Long.MAX_VALUE)) part.delete()
                 val tag = p.getString("$key.tag", null)
                 val offset = if (tag != null) part.length() else 0L
-                val request = Request.Builder().url(mediaTransportUrl(url)).header("Accept-Encoding", "identity")
+                val request = Request.Builder().url(url).header("Accept-Encoding", "identity")
                 if (offset > 0) request.header("Range", "bytes=$offset-").header("If-Range", tag!!)
                 readResponse(request.build()) { response ->
                     if (response.code == 416) part.delete()

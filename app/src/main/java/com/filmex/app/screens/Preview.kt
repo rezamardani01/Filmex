@@ -46,7 +46,7 @@ fun InlinePreview(url: String?, art: String) {
     }
     val context = LocalContext.current
     val owner = androidx.lifecycle.compose.LocalLifecycleOwner.current
-    val player = remember(url) { ExoPlayer.Builder(context).build() }
+    val player = remember(url) { ExoPlayer.Builder(context).setMediaSourceFactory(com.filmex.app.filmexMediaSource(context)).build() }
     var error by remember(url) { mutableStateOf(false) }
     DisposableEffect(player) {
         player.addListener(object : Player.Listener {

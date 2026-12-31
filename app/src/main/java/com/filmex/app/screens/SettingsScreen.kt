@@ -1,4 +1,6 @@
 package com.filmex.app.screens
+
+import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.*
 import androidx.compose.foundation.border
 import androidx.compose.foundation.selection.selectable
@@ -226,9 +228,10 @@ fun SettingsScreen(
         Triple(Icons.Default.Download, R.string.dl_title, R.string.fx_download_desc),
         Triple(Icons.Default.Storage, R.string.fx_space, R.string.fx_cache_desc),
         Triple(Icons.Default.History, R.string.fx_history, R.string.fx_history_desc),
-        Triple(Icons.Default.Info, R.string.ui_about, R.string.fx_about_desc)
+        Triple(Icons.Default.Info, R.string.ui_about, R.string.fx_about_desc),
+        Triple(androidx.compose.material.icons.Icons.Default.Notifications, R.string.episodes_alerts, R.string.episodes_hint)
     )
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = androidx.compose.foundation.layout.PaddingValues(14.dp)) {
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = androidx.compose.foundation.layout.PaddingValues(14.dp,14.dp,14.dp,14.dp + com.filmex.app.navigation.LocalFooter.current)) {
         if (page == 0) {
             item("settings-header") {
                 Box(Modifier.fillMaxWidth().height(122.dp).clip(RoundedCornerShape(22.dp))) {
@@ -579,7 +582,8 @@ fun SettingsScreen(
 
 
             }
-            if (page == UPDATE_PAGE) item { com.filmex.app.updates.UpdatePreferences() }
+            if (page == 7) item { com.filmex.app.following.SeriesPreferences(navController) }
+            else if (page == UPDATE_PAGE) item { com.filmex.app.updates.UpdatePreferences() }
             else item { androidx.compose.runtime.key(page) { Preferences(resetRevision, page) } }
         }
     }
@@ -801,7 +805,7 @@ fun ColorOptionButton(
     }
 }
 
-private const val UPDATE_PAGE = 7
+private const val UPDATE_PAGE = 8
 
 @Composable
 private fun RowScope.SettingsAction(icon: ImageVector, label: Int, action: () -> Unit) {

@@ -60,8 +60,10 @@ fun Preferences(reset: Int, page: Int) {
                     if (section == R.string.profile_display) {
                         listOf("motion" to R.string.motion_pref, "reuse_quality" to R.string.reuse_quality,
                             "gestures" to R.string.gestures, "autoplay" to R.string.autoplay,
-                            "continue" to R.string.continue_enabled, "haptic" to R.string.haptic).filter { (key, _) -> (key in listOf("motion", "haptic")) == (page == 1) }.forEach { (key, title) ->
-                            var enabled by remember(reset, key) { mutableStateOf(prefs.getBoolean(key, key != "autoplay")) }
+                            "continue" to R.string.continue_enabled, "haptic" to R.string.haptic,
+                        "pip_auto" to R.string.pip_auto).filter { (key, _) ->
+                            (key != "pip_auto" || com.filmex.app.supportsFloating(context)) && ((key in listOf("motion", "haptic")) == (page == 1)) }.forEach { (key, title) ->
+                            var enabled by remember(reset, key) { mutableStateOf(prefs.getBoolean(key, key !in listOf("autoplay", "pip_auto"))) }
                             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                                 Text(stringResource(title), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
                                 Switch(checked = enabled, onCheckedChange = {

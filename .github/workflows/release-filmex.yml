@@ -113,6 +113,12 @@ jobs:
           echo "28a1c1bf1183b73ed4bb38470c441bababa0b386a40b2d09b20ead45937678e1  baseline.apk" | sha256sum -c -
           adb install baseline.apk
           adb shell dumpsys package com.filmex.app | grep -F 'versionName=1.0.0'
+          # Upgrade through the last official version before testing the candidate.
+          curl -fsSL --retry 4 --retry-all-errors --max-time 90 \
+            "https://github.com/$GITHUB_REPOSITORY/releases/download/v1.0.5/Filmex-universal.apk" -o previous.apk
+          echo "b09ce27f02da351e4d43f32c80decbd6852f7a391f9599b5567dea20ca95a71d  previous.apk" | sha256sum -c -
+          adb install -r previous.apk
+          adb shell dumpsys package com.filmex.app | grep -F 'versionName=1.0.5'
           adb install -r dist/Filmex-universal.apk
           adb shell dumpsys package com.filmex.app | grep -F "versionName=${GITHUB_REF_NAME#v}"
           adb install -r dist/Filmex-universal.apk
