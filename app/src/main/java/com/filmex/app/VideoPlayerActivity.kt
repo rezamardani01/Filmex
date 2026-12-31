@@ -458,7 +458,7 @@ fun VideoPlayerScreen(
             trackSelector = selector
             
             ExoPlayer.Builder(context)
-                .setMediaSourceFactory(filmexMediaSource(context))
+                .setMediaSourceFactory(platformPlayback(context))
                 .setTrackSelector(selector)
                 .build().apply {
                     try {

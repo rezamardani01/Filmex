@@ -8,6 +8,7 @@ on:
       - scripts/next-compare.py
       - app/src/main/java/com/filmex/app/screens/SingleSeriesScreen.kt
       - app/src/main/java/com/filmex/app/MediaTransport.kt
+      - app/src/main/java/com/filmex/app/PlatformPlayback.kt
       - app/src/androidTest/java/com/filmex/app/NextDeviceTest.kt
   workflow_dispatch:
     inputs:
@@ -41,7 +42,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - name: Exercise the installed app
         run: |
-          if [[ "$SUITE" == features || "$SUITE" == legacy || "$SUITE" == tablet || "$SUITE" == tv ]]; then
+          if [[ "$SUITE" == preview || "$SUITE" == features || "$SUITE" == legacy || "$SUITE" == tablet || "$SUITE" == tv ]]; then
             if ! command -v ffmpeg; then
               sudo apt-get update -qq
               sudo apt-get install -y -qq --no-install-recommends ffmpeg
@@ -52,6 +53,7 @@ jobs:
           export ANDROID_AVD_HOME="$ANDROID_USER_HOME/avd"
           mkdir -p "$ANDROID_AVD_HOME"
           image='system-images;android-34;default;x86_64'
+          if [[ "$SUITE" == features || "$SUITE" == preview ]]; then image='system-images;android-35;google_apis;x86_64'; fi
           if [[ "$SUITE" == tv ]]; then image='system-images;android-36;android-tv;x86_64'; fi
           if [[ "$SUITE" == legacy ]]; then image='system-images;android-26;default;x86_64'; fi
           echo "$image"

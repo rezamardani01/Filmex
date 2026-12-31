@@ -48,6 +48,61 @@ if suite == "preview":
         assert "Status: ok" in result
         time.sleep(7)
         assert adb("shell","pidof",package)
+    # Run a separate disposable build, never ship test hooks in the preview artifact.
+    import http.server, threading
+    fixture = Path("build/fixture")
+    fixture.mkdir(exist_ok=True)
+    run("ffmpeg","-v","error","-y","-f","lavfi","-i","testsrc2=s=320x180:r=24","-t","12",
+        "-c:v","libx264","-preset","veryfast","-pix_fmt","yuv420p","-movflags","+faststart",str(fixture/"clip.mp4"))
+    class Clip(http.server.SimpleHTTPRequestHandler):
+        def __init__(self, *args):
+            super().__init__(*args,directory=str(fixture))
+        def do_GET(self):
+            if self.path == "/passed":
+                passed.set()
+                self.send_response(204)
+                self.end_headers()
+            else:
+                super().do_GET()
+    passed = threading.Event()
+    with http.server.ThreadingHTTPServer(("127.0.0.1",0),Clip) as server:
+        threading.Thread(target=server.serve_forever,daemon=True).start()
+        run("adb","reverse","tcp:18971","tcp:"+str(server.server_port))
+        activity = src/"MainActivity.kt"
+        marker = "super.onCreate(savedInstanceState)"
+        source = activity.read_text()
+        assert source.count(marker) == 1
+        activity.write_text(source.replace(marker, marker + """
+        val policy = android.security.NetworkSecurityPolicy.getInstance()
+        for (host in listOf("peer.tci.229.cdnzo.com","new-provider.invalid","127.0.0.1"))
+            check(policy.isCleartextTrafficPermitted(host))
+        val api = nonMediaClientBuilder().build()
+        check(api.connectionSpecs.all { it.isTls } && !api.followSslRedirects)
+        check(!MediaRoutes().mayUseHttp(okhttp3.Request.Builder().url("http://new-provider.invalid/m").build()))
+        val root = "http://127.0.0.1:18971/"
+        val probe = androidx.media3.exoplayer.ExoPlayer.Builder(this)
+            .setMediaSourceFactory(platformPlayback(this)).build()
+        probe.setMediaItem(androidx.media3.common.MediaItem.fromUri(root+"clip.mp4"))
+        probe.prepare()
+        probe.play()
+        window.decorView.postDelayed({
+            if (probe.currentPosition > 500) {
+                probe.seekTo(6000)
+                window.decorView.postDelayed({
+                    if (probe.currentPosition > 6500) Thread {
+                        java.net.URL(root+"passed").openStream().close()
+                    }.start()
+                    probe.release()
+                }, 3500)
+            }
+        }, 4500)
+    """))
+        run("./gradlew",":app:assembleRelease","-PfilmexUniversalDebug","-PfilmexEmulatorOnly","-PfilmexPreview","--console=plain")
+        run("adb","install","-r",str(next(Path("app/build/outputs/apk/release").glob("*.apk"))))
+        run("adb","shell","am","start","-W","-n",package+"/com.filmex.app.MainActivity")
+        assert passed.wait(30), "Preview playback did not progress after seek"
+        print("PASS arbitrary HTTP playback and seek, TLS-only non-media clients, unchanged transfer policy")
+        server.shutdown()
     print("PREVIEW",preview.stat().st_size,hashlib.sha256(preview.read_bytes()).hexdigest())
     shutil.copyfile(preview,out/preview.name)
     raise SystemExit(0)
@@ -108,7 +163,7 @@ else:
     failures = []
     methods = ["archive","floating"]
     if suite == "features":
-        methods += ["following","invalidCertificate","adaptiveAndRetry","rapidFilters","noPermission","restored"]
+        methods += ["invalidCertificate","adaptiveAndRetry","following","rapidFilters","noPermission","restored"]
     for method in methods:
         print("CHECK",suite,method,flush=True)
         if method == "noPermission":
@@ -119,8 +174,21 @@ else:
             adb("shell","pm","revoke",app,"android.permission.POST_NOTIFICATIONS")
         if method == "restored":
             run("adb","install","-r",str(next(Path("app/build/outputs/apk/debug").glob("*.apk"))))
-        result = adb("shell","am","instrument","-w","-e","featureGallery",suite,"-e","class",
-                     app+".NextDeviceTest#"+method,app+".test/androidx.test.runner.AndroidJUnitRunner")
+        try:
+            result = adb("shell","am","instrument","-w","-e","featureGallery",suite,"-e","class",
+                         app+".NextDeviceTest#"+method,app+".test/androidx.test.runner.AndroidJUnitRunner")
+        except sp.CalledProcessError as error:
+            result = error.output.decode(errors="replace")
+            failures.append(method)
+            print("Instrumentation exit", error.returncode, method, flush=True)
+            events = adb("logcat","-b","crash","-d","-v","raw")
+            for entry in events.splitlines():
+                if re.fullmatch(r"\s*at (?:com[.]filmex|androidx[.]navigation|androidx[.]lifecycle)[\w.$]+\([\w.]+:\d+\)",entry):
+                    print(entry.strip(), flush=True)
+        if method == "adaptiveAndRetry":
+            for entry in adb("logcat","-d","-v","raw","-s","FilmexRoute:I","*:S").splitlines():
+                if entry.startswith("PASS platform=") or entry.startswith("initial=https://localhost "):
+                    print(entry,flush=True)
         if method in ("floating", "invalidCertificate"):
             print(adb("logcat","-d","-v","raw","-s","FilmexDevice:I","*:S"))
         if "OK (1 test)" not in result:

@@ -115,10 +115,10 @@ jobs:
           adb shell dumpsys package com.filmex.app | grep -F 'versionName=1.0.0'
           # Upgrade through the last official version before testing the candidate.
           curl -fsSL --retry 4 --retry-all-errors --max-time 90 \
-            "https://github.com/$GITHUB_REPOSITORY/releases/download/v1.1.1/Filmex-universal.apk" -o previous.apk
-          echo "a5d6cd311957894508594c40a148e33d063fc49bf9ef9bb25320a2d296e5fb6b  previous.apk" | sha256sum -c -
+            "https://github.com/$GITHUB_REPOSITORY/releases/download/v1.1.2/Filmex-universal.apk" -o previous.apk
+          echo "a7750390e5196739727d95ad6925e42f0248a0746f8691f96e9864ae24a6590f  previous.apk" | sha256sum -c -
           adb install -r previous.apk
-          adb shell dumpsys package com.filmex.app | grep -F 'versionName=1.1.1'
+          adb shell dumpsys package com.filmex.app | grep -F 'versionName=1.1.2'
           adb install -r dist/Filmex-universal.apk
           adb shell dumpsys package com.filmex.app | grep -F "versionName=${GITHUB_REF_NAME#v}"
           adb install -r dist/Filmex-universal.apk

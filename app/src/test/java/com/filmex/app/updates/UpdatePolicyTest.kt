@@ -68,7 +68,13 @@ class UpdatePolicyTest {
 
     @Test fun anonymousApiAndBackoff() {
         MockWebServer().use { server ->
-            val api = ReleaseClient(server.url("/releases/latest").toString()) { now }
+            val cert = okhttp3.tls.HeldCertificate.Builder().addSubjectAlternativeName("localhost").build()
+            val host = okhttp3.tls.HandshakeCertificates.Builder().heldCertificate(cert).build()
+            val peer = okhttp3.tls.HandshakeCertificates.Builder().addTrustedCertificate(cert.certificate).build()
+            server.useHttps(host.sslSocketFactory(), false)
+            val client = com.filmex.app.nonMediaClientBuilder()
+                .sslSocketFactory(peer.sslSocketFactory(), peer.trustManager)
+            val api = ReleaseClient(server.url("/releases/latest").toString(), client) { now }
             server.enqueue(MockResponse().setBody(json))
             assertEquals(latest.version, (api.fetch() as ReleaseResult.Checked).release?.version)
             val request = server.takeRequest()

@@ -15,12 +15,13 @@ class MediaNetworkPolicyTest {
         assertFalse(ok("https://cdn.example.org/path"))
     }
 
-    @Test fun onlyLegacyCdnCanUseCleartext() {
+    @Test fun mediaHostsDoNotChangeOtherClients() {
         val policy = NetworkSecurityPolicy.getInstance()
-        assertTrue(policy.isCleartextTrafficPermitted("peer.tci.cdn.146.dlserver9090.info"))
-        assertTrue(policy.isCleartextTrafficPermitted("drive3.google.dlserver8080.info"))
-        assertFalse(policy.isCleartextTrafficPermitted("dlserver9090.info.example.org"))
-        assertFalse(policy.isCleartextTrafficPermitted("example.org"))
-        assertFalse(policy.isCleartextTrafficPermitted("github.com"))
+        assertTrue(policy.isCleartextTrafficPermitted("peer.tci.229.cdnzo.com"))
+        assertTrue(policy.isCleartextTrafficPermitted("example.org"))
+        val api = nonMediaClientBuilder().build()
+        assertTrue(api.connectionSpecs.all { it.isTls })
+        assertFalse(api.followSslRedirects)
+        assertFalse(MediaRoutes().mayUseHttp(okhttp3.Request.Builder().url("http://example.org/m").build()))
     }
 }

@@ -1,9 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <network-security-config>
-    <base-config cleartextTrafficPermitted="false"/>
-    <!-- Legacy video CDN only. The catalogue and unrelated domains still require TLS. -->
-    <domain-config cleartextTrafficPermitted="true">
-        <domain includeSubdomains="true">dlserver9090.info</domain>
-        <domain includeSubdomains="true">dlserver8080.info</domain>
-    </domain-config>
+    <!-- Direct media playback. Non-player clients enforce their own transport policies. -->
+    <base-config cleartextTrafficPermitted="true"/>
 </network-security-config>

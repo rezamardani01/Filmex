@@ -26,11 +26,11 @@ internal enum class FailureKind(val message: String, val transient: Boolean = fa
     GENERIC("پخش این ویدئو ممکن نشد.")
 }
 
-internal data class PlaybackFailure(val kind: FailureKind, val code: Int, val status: Int?, val phase: Int?) {
-    // Whitelist only numeric fields and our enum. Never include a throwable message or a URI.
+internal data class PlaybackFailure(val kind: FailureKind, val code: Int, val status: Int?, val phase: Int?, val route: String? = null) {
+    // Only sanitized transport fields may accompany the numeric error codes.
     fun report() = "Filmex " + BuildConfig.VERSION_NAME + " • Android " + android.os.Build.VERSION.SDK_INT +
         "\n" + kind.name + " • Media3 " + code + (status?.let { " • HTTP $it" } ?: "") +
-        (phase?.let { " • phase $it" } ?: "")
+        (phase?.let { " • phase $it" } ?: "") + (route?.let { "\n$it" } ?: "")
 }
 
 internal fun online(context: Context): Boolean {
@@ -57,7 +57,7 @@ internal fun explainFailure(code: Int, cause: Throwable, connected: Boolean): Pl
     val status = chain.filterIsInstance<HttpDataSource.InvalidResponseCodeException>().firstOrNull()?.responseCode
     val phase = chain.filterIsInstance<HttpDataSource.HttpDataSourceException>().firstOrNull()?.type
     val kind = when {
-        chain.any { it is UnsafeMediaRoute } || code == PlaybackException.ERROR_CODE_IO_CLEARTEXT_NOT_PERMITTED -> FailureKind.BLOCKED
+        chain.any { it is UnsafeMediaRoute || it is HttpDataSource.CleartextNotPermittedException } || code == PlaybackException.ERROR_CODE_IO_CLEARTEXT_NOT_PERMITTED -> FailureKind.BLOCKED
         chain.any { it.hasInvalidCertificateDate() } -> FailureKind.CERT_TIME
         chain.any { it is SSLPeerUnverifiedException } -> FailureKind.HOSTNAME
         chain.any { it is CertificateException || it is CertPathValidatorException } -> FailureKind.CERT
@@ -73,5 +73,5 @@ internal fun explainFailure(code: Int, cause: Throwable, connected: Boolean): Pl
         chain.any { it is SocketException || it is java.io.EOFException } || code == 2001 -> FailureKind.SERVER
         else -> FailureKind.GENERIC
     }
-    return PlaybackFailure(kind, code, status, phase)
+    return PlaybackFailure(kind, code, status, phase, chain.filterIsInstance<RouteFailure>().firstOrNull()?.summary)
 }

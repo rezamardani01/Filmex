@@ -3,7 +3,7 @@ package com.filmex.app.updates
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
-import okhttp3.OkHttpClient
+import com.filmex.app.nonMediaClientBuilder
 import okhttp3.Request
 import java.text.SimpleDateFormat
 import java.util.Locale
@@ -88,10 +88,11 @@ internal fun readableNotes(raw: String): String {
 
 internal class ReleaseClient(
     private val endpoint: String = LATEST_API,
+    client: okhttp3.OkHttpClient.Builder = nonMediaClientBuilder(),
     private val now: () -> Long = System::currentTimeMillis
 ) {
     private val http by lazy {
-        OkHttpClient.Builder().connectTimeout(5, TimeUnit.SECONDS).callTimeout(10, TimeUnit.SECONDS)
+        client.connectTimeout(5, TimeUnit.SECONDS).callTimeout(10, TimeUnit.SECONDS)
             .followRedirects(false).retryOnConnectionFailure(false).build()
     }
 
