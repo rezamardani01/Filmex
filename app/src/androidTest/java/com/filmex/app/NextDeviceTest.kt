@@ -420,7 +420,89 @@ class NextDeviceTest {
     }
 
     @androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
+    private fun compareTransports() {
+        val cert = HeldCertificate.Builder().addSubjectAlternativeName("localhost").build()
+        val peer = HandshakeCertificates.Builder().addTrustedCertificate(cert.certificate).build()
+        val original = javax.net.ssl.HttpsURLConnection.getDefaultSSLSocketFactory()
+        val previous = Transfers.client
+        val bytes = instrumentation.context.assets.open("feature.mp4").use { it.readBytes() }
+        val ranges = CopyOnWriteArrayList<String>()
+        MockWebServer().use { server ->
+            server.useHttps(HandshakeCertificates.Builder().heldCertificate(cert).build().sslSocketFactory(), false)
+            server.dispatcher = object : Dispatcher() {
+                override fun dispatch(request: RecordedRequest): MockResponse {
+                    if (request.path == "/start") return MockResponse().setResponseCode(302)
+                        .setHeader("Location", "/movie.mp4")
+                    val range = request.getHeader("Range")
+                    val offset = range?.substringAfter("=")?.substringBefore("-")?.toInt() ?: 0
+                    val result = MockResponse().setHeader("Content-Type", "video/mp4")
+                    if (range != null) {
+                        ranges.add(range)
+                        result.setResponseCode(206).setHeader("Content-Range", "bytes $offset-${bytes.lastIndex}/${bytes.size}")
+                    }
+                    return result.setBody(okio.Buffer().write(bytes, offset, bytes.size-offset))
+                }
+            }
+            server.start()
+            val url = server.url("/start").toString()
+            val probe = platformHttp().createDataSource()
+            try {
+                probe.open(androidx.media3.datasource.DataSpec(android.net.Uri.parse("$url?private=hidden")))
+                fail("Untrusted certificate accepted")
+            } catch (e: RouteFailure) {
+                assertTrue(e.summary.contains("stage=open"))
+                assertFalse(e.summary.contains("hidden"))
+                assertTrue(generateSequence<Throwable>(e) { it.cause }.any { it is javax.net.ssl.SSLException })
+            } finally { probe.close() }
+            try {
+                // Only in the isolated test process, trust the ephemeral localhost certificate.
+                javax.net.ssl.HttpsURLConnection.setDefaultSSLSocketFactory(peer.sslSocketFactory())
+                Transfers.client = previous.newBuilder().sslSocketFactory(peer.sslSocketFactory(),peer.trustManager).build()
+                val spec = androidx.media3.datasource.DataSpec.Builder().setUri(url).setPosition(4096).build()
+                for (platform in listOf(false, true)) {
+                    val data = if (platform) platformHttp().createDataSource()
+                        else androidx.media3.datasource.okhttp.OkHttpDataSource.Factory(Transfers.client).createDataSource()
+                    try {
+                        data.open(spec)
+                        assertEquals("/movie.mp4", data.uri?.path)
+                        val sample = ByteArray(1)
+                        assertEquals(1, data.read(sample,0,1))
+                        assertEquals(bytes[4096],sample[0])
+                        assertTrue(ranges.contains("bytes=4096-"))
+                        ranges.clear()
+                    } finally { data.close() }
+                    lateinit var player: androidx.media3.exoplayer.ExoPlayer
+                    instrumentation.runOnMainSync {
+                        player = androidx.media3.exoplayer.ExoPlayer.Builder(app)
+                            .setMediaSourceFactory(if (platform) platformPlayback(app) else filmexMediaSource(app)).build()
+                        player.setMediaItem(androidx.media3.common.MediaItem.fromUri(url))
+                        player.prepare()
+                        player.play()
+                    }
+                    fun current(): Long {
+                        var value = 0L
+                        instrumentation.runOnMainSync { value = player.currentPosition }
+                        return value
+                    }
+                    try {
+                        until("start platform=$platform") { current() > 600 }
+                        instrumentation.runOnMainSync { player.seekTo(25000) }
+                        until("seek platform=$platform") { current() > 26000 }
+                        val point = current()
+                        until("continue platform=$platform") { current() > point + 600 }
+                        android.util.Log.i("FilmexRoute","PASS platform=$platform redirect range start seek continue")
+                    } finally { instrumentation.runOnMainSync { player.release() } }
+                }
+            } finally {
+                Transfers.client = previous
+                javax.net.ssl.HttpsURLConnection.setDefaultSSLSocketFactory(original)
+            }
+        }
+    }
+
+    @androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
     @Test fun adaptiveAndRetry() {
+        compareTransports()
         val server = MockWebServer()
         val cert = HeldCertificate.Builder().addSubjectAlternativeName("localhost").build()
         server.useHttps(HandshakeCertificates.Builder().heldCertificate(cert).build().sslSocketFactory(), false)

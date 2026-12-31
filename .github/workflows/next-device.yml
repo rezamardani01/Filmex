@@ -8,6 +8,7 @@ on:
       - scripts/next-compare.py
       - app/src/main/java/com/filmex/app/screens/SingleSeriesScreen.kt
       - app/src/main/java/com/filmex/app/MediaTransport.kt
+      - app/src/main/java/com/filmex/app/PlatformPlayback.kt
       - app/src/androidTest/java/com/filmex/app/NextDeviceTest.kt
   workflow_dispatch:
     inputs:
