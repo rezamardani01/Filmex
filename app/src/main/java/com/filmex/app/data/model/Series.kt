@@ -65,3 +65,8 @@ data class WatchedEpisode(
     val episodeId: Int,
     val watchedAt: Long = System.currentTimeMillis()
 )
+
+internal fun Series.previewFor(seasons: List<Season>, selected: Int): String? {
+    fun Season.clip() = trailer ?: episodes.firstNotNullOfOrNull { it.trailer }
+    return trailer ?: seasons.getOrNull(selected)?.clip() ?: seasons.firstNotNullOfOrNull { it.clip() }
+}

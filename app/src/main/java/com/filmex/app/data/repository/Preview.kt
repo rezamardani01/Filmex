@@ -10,11 +10,11 @@ internal fun JSONObject.isPreviewSource(): Boolean {
         optBoolean("is_trailer", false)
 }
 
-internal fun JSONObject.videoPreview(): String? {
+internal fun JSONObject.videoPreview(trailerRow: Boolean = false): String? {
     val sources = optJSONArray("sources")
     val clips = (0 until (sources?.length() ?: 0)).asSequence()
-        .mapNotNull { sources?.optJSONObject(it) }.filter { it.isPreviewSource() }.map { it.optString("url") }
-    val urls = sequenceOf("trailer", "trailer_url", "preview_url", "teaser", "trailerUrl")
+        .mapNotNull { sources?.optJSONObject(it) }.filter { trailerRow || it.isPreviewSource() }.map { it.optString("url") }
+    val urls = sequenceOf("trailer", "trailer_url", "preview_url", "teaser", "trailerUrl", "teaser_url", "preview", "teaserUrl", "previewUrl")
         .map { optJSONObject(it)?.optString("url") ?: optString(it) } + clips
     return urls.mapNotNull { it.trim().toHttpUrlOrNull() }
         .firstOrNull { it.username.isEmpty() && it.password.isEmpty() &&

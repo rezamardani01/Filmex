@@ -1,5 +1,7 @@
 package com.filmex.app.screens
 
+import com.filmex.app.data.model.previewFor
+
 import androidx.compose.ui.graphics.graphicsLayer
 
 import android.content.Context
@@ -556,7 +558,11 @@ fun SeriesDetailsContent(
         item { Metadata(series.toMovie(), seasonsViewModel.seasons.size) }
 
         item { Synopsis(series.description, series.title) }
-        series.trailer?.let { url -> item { InlinePreview(url, series.cover.ifBlank { series.image }) } }
+        val clips = seasonsViewModel.seasons
+        val preview = androidx.compose.runtime.remember(series.trailer, clips, selectedSeasonIndex) {
+            series.previewFor(clips, selectedSeasonIndex)
+        }
+        preview?.let { url -> item("series-preview") { InlinePreview(url, series.cover.ifBlank { series.image }) } }
 
         if (seasonsViewModel.seasons.isNotEmpty()) {
             item {
@@ -578,7 +584,7 @@ fun SeriesDetailsContent(
             }
         }
         val season = seasonsViewModel.seasons.getOrNull(selectedSeasonIndex)
-        season?.trailer?.let { trailer -> item { InlinePreview(trailer, series.cover) } }
+        season?.trailer?.takeUnless { it == preview }?.let { trailer -> item { InlinePreview(trailer, series.cover) } }
         when {
             seasonsViewModel.isLoading -> item { FilmexLoadingIndicator() }
             seasonsViewModel.errorMessage != null -> item {
@@ -598,7 +604,7 @@ fun SeriesDetailsContent(
                 if (season.episodes.isEmpty()) item { com.filmex.app.components.FilmexEmptyState() }
                 items(season.episodes.size, key = { index -> "${season.id}:${season.episodes[index].id}:$index" }) { index ->
                     val episode = season.episodes[index]
-                    InlinePreview(episode.trailer, episode.image.ifBlank { series.cover })
+                    InlinePreview(episode.trailer?.takeUnless { it == preview || it == season.trailer }, episode.image.ifBlank { series.cover })
                     EpisodeItem(
                         progress = progress[season.id to episode.id],
                         number = index + 1,

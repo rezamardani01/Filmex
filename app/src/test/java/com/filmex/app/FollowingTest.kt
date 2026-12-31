@@ -33,6 +33,17 @@ class FollowingTest {
         assertEquals(2,fresh.progress(seen,listOf(resume)).next?.season)
     }
 
+    @Test fun seriesPreviewPrefersTheShowAndThenTheSelectedSeason() {
+        val first = season(1,1)
+        val second = season(2,2).copy(trailer = "season")
+        val rows = listOf(first.copy(episodes = first.episodes.map { it.copy(trailer = "episode") }), second)
+        assertNull(item.previewFor(listOf(first), 0))
+        assertEquals("series", item.copy(trailer = "series").previewFor(rows,1))
+        assertEquals("season", item.previewFor(rows,1))
+        assertEquals("episode", item.previewFor(rows,0))
+        assertEquals("season", item.previewFor(listOf(first,second),0))
+    }
+
     @Test fun seasonPrefixNeverBecomesEpisodeNumber() {
         val group = season(3,240,241)
         fun labels(first: String, second: String) = chapters(listOf(group.copy(episodes = listOf(
