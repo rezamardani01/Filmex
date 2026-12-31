@@ -1,3 +1,68 @@
+# Development verification after 1.0.5
+
+Run unit tests with ./gradlew :app:testDebugUnitTest and lint with ./gradlew :app:lintRelease. Release checks also build the R8 APKs and bundle and query vulnerability advisories for resolved runtime components. The preview uses a separate application ID and a CI debug certificate. Official signing and publication are outside this workflow.
+
+The device workflow uses clean Android emulators. Its catalogue and gallery tests require explicit runner arguments. They are separate from the queue suite and must not be counted as additional offline passes. The scripts change network, display and notification settings and install test builds. Use a disposable AVD only.
+
+| Test | What it checks |
+| --- | --- |
+| Catalogue probe | Counts real fields and validates genre IDs and observed year and score order through the app repositories. No API responses are archived. |
+| Archive | Opens both lists, selects a server genre and score ordering, opens the advanced controls, clears the query and visits the empty library. Rapid filtering checks stale requests, the second page and country results. |
+| Following | Uses a real show and stages the arrival of its last known episode ID. Exercises an incomplete response, a second unchanged scan, the notification channel, cold and warm navigation and removal. A separate local fixture tests denied permission and mark/unmark across an app reinstall with data retained. |
+| Playback | A silent test pattern exercises the real Media3 player. A private loopback TLS server serves video bytes, playlists, segments and redirects. A separate self-signed endpoint must fail and offer a working alternative. No trust store is changed on the device. |
+| Online comparison | The development player and the earlier CCloud configuration request the same sample from the catalogue. Filmex must advance on both the movie and the series. Reference playback is recorded for diagnosis. The comparison player is injected into the disposable test build only. |
+| Queue | Requires a real cellular default route on the emulator, tests the Wi-Fi gate, confirmation and concurrent transfers. The route precondition can fail before the test suite starts. |
+
+## What the runs showed
+
+- The [Android 14 integration run](https://github.com/rezamardani01/Filmex/actions/runs/52902995848/job/163782014044) exercised the live catalogue, the notification flow, the alternative source, temporary 503 response, redirects, MP4, HLS, DASH and persisted state. A [previous run](https://github.com/rezamardani01/Filmex/actions/runs/52901928054/job/163778512406) exposed an intermittent navigation exception and data left over from the failed alert test. The notification handler now waits for the destination to resume. The permission test starts with fresh app data on the disposable emulator.
+- The [offline report](https://github.com/rezamardani01/Filmex/actions/runs/52902995834) contains 25 cases. Sixteen ran and passed. Nine were explicitly skipped here because they require the dedicated catalogue and feature jobs. These cases are checked in the [device workflow](https://github.com/rezamardani01/Filmex/actions/runs/52902995848).
+- [Tablet](https://github.com/rezamardani01/Filmex/actions/runs/52902995848/job/163782014059) and [small phone](https://github.com/rezamardani01/Filmex/actions/runs/52902995848/job/163782013761) captures showed the PiP video over Filmex. The small AVD used a font scale of 1.3. [Android TV](https://github.com/rezamardani01/Filmex/actions/runs/52902995848/job/163782013983) kept fullscreen playback and the center key toggled pause and resume. Archive actions use Compose semantics. Physical remote traversal remains a manual check.
+- On the first Android 14 phone configuration the position advanced in PiP but the manual capture showed no pinned surface. Window metrics still matched the full landscape screen. Automatic entry on Home showed the pattern over the launcher. The updated check requires a smaller visible window for manual entry before trying to expand the same activity.
+- The [earlier live provider check](https://github.com/rezamardani01/Filmex/actions/runs/52775680570) timed out on a movie and an episode. The [repeat on 357928b](https://github.com/rezamardani01/Filmex/actions/runs/52903903746/job/163784980635) reached the player on both samples. Each had three choices on one host. The last cause in Filmex was SocketTimeoutException before an HTTP status arrived. The reference configuration also timed out at zero milliseconds of playback. This check is still failing. Local playback tests verify the player and transport independently of provider reachability.
+
+## Results after the manual PiP fix
+
+On [the Android 14 phone](https://github.com/rezamardani01/Filmex/actions/runs/52904935985/job/163788374884), the updated player returned the display to the user orientation before entering manually. The system exposed a 599 × 337 PiP overlay on a 1080 × 1920 display. The test clicked Android’s expand control, verified progress in the same activity, then enabled automatic PiP, pressed Home and observed continued playback. The gesture navigation setting read 2. The tablet captures show three-button navigation.
+
+All [seven device jobs](https://github.com/rezamardani01/Filmex/actions/runs/52903903786) succeeded. The [queue and regression run](https://github.com/rezamardani01/Filmex/actions/runs/52903903771) again passed 16 cases with nine opt-in tests reserved for the dedicated jobs. The [R8 and lint job](https://github.com/rezamardani01/Filmex/actions/runs/52903903751) built release APKs and the bundle. Lint recorded 178 warnings, 16 informational findings and no errors. The earlier recommendation to supply a PiP source rectangle was resolved. The fixed fullscreen orientation warning remains. OSV returned no matches for 141 resolved runtime coordinates. This scan does not establish that the app or any remote provider is free of vulnerabilities.
+
+## Series previews and legacy transport
+
+The unit cases cover series, selected season and episode precedence. The device fixture parses a season containing one dedicated trailer and one ordinary episode. It checks that only the episode is counted, taps the same inline preview control used by movies and requires the Media3 playback position to advance. The fixture serves local video over TLS.
+
+The transport tests exercise the direct connect, DNS and TLS phases separately. An interceptor simulates a refused connection and a TCP timeout. Only a public HTTP input on the existing legacy domains can retry in cleartext. The test also rejects a signed query, an unrelated domain, original HTTPS, a TLS timeout and a certificate failure. These tests establish routing decisions. The [live check after this change](https://github.com/rezamardani01/Filmex/actions/runs/52940930026/job/163906673468) still timed out before an HTTP response for the film and episode on both configurations. It did not establish which media URLs qualified for retry. The [offline and transfer suite](https://github.com/rezamardani01/Filmex/actions/runs/52940930022) passed.
+
+The [final seven jobs](https://github.com/rezamardani01/Filmex/actions/runs/52941981196) passed. In the [inline case](https://github.com/rezamardani01/Filmex/actions/runs/52941981196/job/163910196191) the test waits for Compose to mount the view before inspecting playback in the resumed activity. The earlier test sampled without advancing the Compose clock and timed out. The final change is confined to instrumentation. The app code matches the preview. The [repeat transfer suite](https://github.com/rezamardani01/Filmex/actions/runs/52941981202) passed too.
+
+## Testing the isolated build
+
+The [preview job](https://github.com/rezamardani01/Filmex/actions/runs/52940930005/job/163906673700) builds the universal APK under com.filmex.app.preview, reinstalls it with data retained and starts it after each install. The [artifact](https://github.com/rezamardani01/Filmex/actions/runs/52940930005/artifacts/18320266094) requires a GitHub login and is retained for 30 days. Its extracted APK is 11,374,750 bytes. The local APK and workflow log agree on the following SHA-256 digest.
+
+```
+9f69e87d049bb84db24ebffaf28d18894c215c6150caf03471b639a88b8a1a7a
+```
+
+The [unit and debug build](https://github.com/rezamardani01/Filmex/actions/runs/52940930003) uses the base app ID. Use the isolated preview above for testing alongside the stable app.
+
+## Reproducing the checks
+
+Use a fresh emulator for every suite. The [device workflow](.github/workflows/next-device.yml) provides the system images, fixture generation and runtime permissions. A push that changes its scripts selects all seven jobs. A manual run can select one job when the workflow is available in the repository’s default branch. The live comparison is a [separate check](.github/workflows/media-check.yml). It must reach both samples to pass.
+
+```sh
+./gradlew :app:testDebugUnitTest :app:assembleDebug -PfilmexUniversalDebug
+./gradlew :app:lintRelease :app:assembleRelease
+./gradlew :app:bundleRelease -PfilmexBundle
+```
+
+Do not publish test-signed builds. The [preview verification](scripts/next-device.py) installs the isolated build twice, launches it both times and prints the SHA-256 digest of the APK inside the artifact.
+
+## Checks that still need a physical device
+
+Use a followed show and a movie on both mobile data and Wi-Fi. Check audio and subtitles, change quality, pin, pause, expand and close the window. Verify the saved position after relaunch. Check both navigation modes, battery saver, a reboot, delayed background work and a sustained download. Review battery drain and frame timing on a low-memory device. An actual update over a stable install needs an authorized production-signed package.
+
+See the [development report](docs/development-review.fa.md) for coverage, limitations and the visual review. Historical results below apply to earlier versions only.
+
 # Official release v1.0.5
 
 The [Android 14 suite](https://github.com/rezamardani01/Filmex/actions/runs/52725611245) passed all 16 tests, including queue recovery, offline playback, HTTPS media upgrades and update notifications. The [release checks](https://github.com/rezamardani01/Filmex/actions/runs/52725611466) verified the package and found no OSV matches for 140 runtime coordinates. [Emulator checks](https://github.com/rezamardani01/Filmex/actions/runs/52722927840) covered rapid tab changes, returning from the background and relaunching after a network interruption.
