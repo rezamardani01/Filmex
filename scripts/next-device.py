@@ -163,7 +163,7 @@ else:
     failures = []
     methods = ["archive","floating"]
     if suite == "features":
-        methods += ["following","invalidCertificate","adaptiveAndRetry","rapidFilters","noPermission","restored"]
+        methods += ["invalidCertificate","adaptiveAndRetry","following","rapidFilters","noPermission","restored"]
     for method in methods:
         print("CHECK",suite,method,flush=True)
         if method == "noPermission":
@@ -174,8 +174,17 @@ else:
             adb("shell","pm","revoke",app,"android.permission.POST_NOTIFICATIONS")
         if method == "restored":
             run("adb","install","-r",str(next(Path("app/build/outputs/apk/debug").glob("*.apk"))))
-        result = adb("shell","am","instrument","-w","-e","featureGallery",suite,"-e","class",
-                     app+".NextDeviceTest#"+method,app+".test/androidx.test.runner.AndroidJUnitRunner")
+        try:
+            result = adb("shell","am","instrument","-w","-e","featureGallery",suite,"-e","class",
+                         app+".NextDeviceTest#"+method,app+".test/androidx.test.runner.AndroidJUnitRunner")
+        except sp.CalledProcessError as error:
+            result = error.output.decode(errors="replace")
+            failures.append(method)
+            print("Instrumentation exit", error.returncode, method, flush=True)
+            events = adb("logcat","-b","crash","-d","-v","raw")
+            for entry in events.splitlines():
+                if re.fullmatch(r"\s*at (?:com[.]filmex|androidx[.]navigation|androidx[.]lifecycle)[\w.$]+\([\w.]+:\d+\)",entry):
+                    print(entry.strip(), flush=True)
         if method == "adaptiveAndRetry":
             for entry in adb("logcat","-d","-v","raw","-s","FilmexRoute:I","*:S").splitlines():
                 if entry.startswith("PASS platform=") or entry.startswith("initial=https://localhost "):
