@@ -89,7 +89,7 @@ fun FilterPanel(input: List<Movie>, resultSize: Int, active: Refinement, update:
                 Options(R.string.country_list, input.flatMap { it.country }.map { it.title }.distinct(), setOf(draft.country)) {
                     draft = draft.copy(country = if (it == draft.country) "" else it)
                 }
-                Options(R.string.quality_label, input.flatMap { it.sources }.map { it.quality }.filter { it.isNotBlank() }.distinct(), setOf(draft.quality)) {
+                Options(R.string.quality_label, input.flatMap { it.sources }.map { it.qualityLabel }.filter { it.isNotBlank() }.distinct(), setOf(draft.quality)) {
                     draft = draft.copy(quality = if (it == draft.quality) "" else it)
                 }
                 val years = input.map { it.year }.filter { it > 0 }

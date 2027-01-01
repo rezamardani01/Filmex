@@ -215,7 +215,7 @@ private fun DownloadItem(row: TransferRow, group: Int, onRemove: () -> Unit) {
                     Text(row.title, style = MaterialTheme.typography.titleMedium, maxLines = 2,
                         fontWeight = FontWeight.SemiBold, overflow = TextOverflow.Ellipsis)
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(p.getString("${row.id}.quality", "").orEmpty(), Modifier.weight(1f),
+                        Text(com.filmex.app.data.model.qualityLabelOf(p.getString("${row.id}.quality", "").orEmpty()), Modifier.weight(1f),
                             maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.labelMedium,
                             color = colors.onSurfaceVariant)
                         if (row.total > 0 || row.percent >= 0) Text(

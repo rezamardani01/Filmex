@@ -47,8 +47,9 @@ internal fun PlaybackQualitySheet(movie: Movie, dismiss: () -> Unit, play: (Sour
                 }
             }
             items(movie.sources) { source ->
-                val match = resolution.find(source.quality)
-                val label = if (match == null) source.quality else source.quality.removeRange(match.range).trim(' ', '-', '•', '|')
+                val quality = source.qualityLabel
+                val match = resolution.find(quality)
+                val label = if (match == null) quality else quality.removeRange(match.range).trim(' ', '-', '•', '|')
                 Surface(onClick = { play(source) }, modifier = Modifier.fillMaxWidth(), shape = Cinema.corner,
                     color = MaterialTheme.colorScheme.surfaceContainerHigh,
                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)) {
@@ -63,7 +64,7 @@ internal fun PlaybackQualitySheet(movie: Movie, dismiss: () -> Unit, play: (Sour
                             style = MaterialTheme.typography.bodyMedium)
                         Box(Modifier.size(38.dp).background(MaterialTheme.colorScheme.primary, RoundedCornerShape(12.dp)),
                             contentAlignment = Alignment.Center) {
-                            Icon(Icons.Default.PlayArrow, stringResource(R.string.play_quality, source.quality),
+                            Icon(Icons.Default.PlayArrow, stringResource(R.string.play_quality, quality),
                                 tint = MaterialTheme.colorScheme.onPrimary)
                         }
                     }

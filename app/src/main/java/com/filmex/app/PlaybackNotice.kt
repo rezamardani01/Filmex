@@ -48,7 +48,7 @@ internal fun PlaybackNotice(
                     if (certificateIssue) {
                         if (differentHost != null) {
                             OutlinedButton({ switch(differentHost) }, Modifier.fillMaxWidth()) {
-                                Text("پخش از سرور دیگر • " + differentHost.quality.take(30))
+                                Text("پخش از سرور دیگر • " + differentHost.qualityLabel.take(30))
                             }
                         }
                         if (clockIntent.resolveActivity(context.packageManager) != null) {
@@ -61,12 +61,12 @@ internal fun PlaybackNotice(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Button(onClick = retry, enabled = !pending) { Text("تلاش مجدد") }
                         if (alternatives.isNotEmpty()) TextButton(onClick = { sources = !sources }) {
-                            Text(if (alternatives.any { it.quality != current?.quality }) "کیفیت یا منبع دیگر" else "انتخاب منبع دیگر")
+                            Text(if (alternatives.any { it.qualityLabel != current?.qualityLabel }) "کیفیت یا منبع دیگر" else "انتخاب منبع دیگر")
                         }
                     }
                     if (sources) alternatives.forEachIndexed { index, source ->
                         OutlinedButton({ switch(source) }, Modifier.fillMaxWidth()) {
-                            Text("منبع " + digits((index+1).toString()) + "  •  " + source.quality.take(40))
+                            Text("منبع " + digits((index+1).toString()) + "  •  " + source.qualityLabel.take(40))
                         }
                     }
                     HorizontalDivider()

@@ -33,7 +33,10 @@ data class Source(
     val quality: String,
     val type: String,
     val url: String
-)
+) {
+    @kotlinx.serialization.Transient
+    val qualityLabel: String = qualityLabelOf(quality)
+}
 
 @Serializable
 data class Country(

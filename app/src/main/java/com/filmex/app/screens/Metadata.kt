@@ -51,7 +51,7 @@ fun Metadata(entry: Movie, seasons: Int = 0) {
             entry.runtimeMinutes()?.let { fact(Icons.Default.Schedule, R.string.runtime_label, "$it دقیقه") }
             fact(Icons.Default.Flag, R.string.country, entry.country.joinToString("، ") { regions[it.title.trim().lowercase()] ?: it.title })
             fact(Icons.Default.Movie, R.string.genres_list, genreTitles(entry.genres, 6).joinToString("، "))
-            fact(Icons.Default.Hd, R.string.quality_label, entry.sources.map { it.quality }
+            fact(Icons.Default.Hd, R.string.quality_label, entry.sources.map { it.qualityLabel }
                 .filter { it.isNotBlank() && it != "Unknown" }.distinct().joinToString(" • "))
             with(entry.facts) {
                 fact(Icons.Default.Language, R.string.fx_language, language)

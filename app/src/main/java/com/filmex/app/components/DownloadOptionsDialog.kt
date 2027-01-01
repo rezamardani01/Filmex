@@ -46,7 +46,7 @@ fun DownloadOptionsDialog(
                 Column(Modifier.weight(1f)) {
                     Text(title, style = MaterialTheme.typography.titleMedium, maxLines = 2,
                         overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
-                    Text(source.quality, style = MaterialTheme.typography.labelMedium,
+                    Text(source.qualityLabel, style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 play?.let { action ->
@@ -58,7 +58,7 @@ fun DownloadOptionsDialog(
                     if (android.os.Build.VERSION.SDK_INT >= 33 &&
                         c.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED)
                         notifications.launch(android.Manifest.permission.POST_NOTIFICATIONS)
-                    val added = Transfers.add(c, source.url, title, source.quality, poster)
+                    val added = Transfers.add(c, source.url, title, source.qualityLabel, poster)
                     android.widget.Toast.makeText(c, if (added) R.string.dl_queued else R.string.fx_duplicate,
                         android.widget.Toast.LENGTH_SHORT).show()
                     onDismiss()

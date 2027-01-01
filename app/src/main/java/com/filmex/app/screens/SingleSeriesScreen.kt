@@ -282,7 +282,7 @@ fun SourceOptionsDialog(
                             modifier = Modifier.size(20.dp)
                         )
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text(androidx.compose.ui.res.stringResource(com.filmex.app.R.string.play_quality, source.quality))
+                        Text(androidx.compose.ui.res.stringResource(com.filmex.app.R.string.play_quality, source.qualityLabel))
                     }
                 }
                 
@@ -349,7 +349,7 @@ fun DownloadMenu(
                         showDownloadOptions = true
                     }.padding(vertical = 14.dp, horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Default.Download, null, tint = MaterialTheme.colorScheme.primary)
-                        Text(source.quality, Modifier.weight(1f).padding(horizontal = 10.dp))
+                        Text(source.qualityLabel, Modifier.weight(1f).padding(horizontal = 10.dp))
                         if (com.filmex.app.Transfers.supported(source.url)) {
                             coil.compose.AsyncImage(com.filmex.app.R.drawable.filmex_symbol,
                                 androidx.compose.ui.res.stringResource(com.filmex.app.R.string.fx_save),
