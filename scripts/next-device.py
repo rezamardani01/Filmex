@@ -206,7 +206,7 @@ else:
         else:
             print("PASS",method,flush=True)
             if method == "adaptiveAndRetry":
-                print("PASS inline series trailer extracted from a separate episode row",flush=True)
+                print("PASS inline movie and series trailers over HTTP and HTTPS",flush=True)
         for name in adb("shell","run-as",app,"ls","files").splitlines():
             if re.fullmatch(r"[a-z-]+\.png",name):
                 (out/name).write_bytes(sp.check_output(["adb","exec-out","run-as",app,"cat","files/"+name]))
