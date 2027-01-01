@@ -212,6 +212,13 @@ class NextDeviceTest {
             ui.waitForIdle()
             notification.notification.contentIntent.send()
             until("Notification opens correct series") { shown("در حال دنبال کردن") && record()?.unseen?.isEmpty() == true }
+            // Complete the notification round trip before tearing down the activity.
+            ui.waitForIdle()
+            shell("input keyevent 4")
+            until("Back to the series library after opening the alert") {
+                shown("باقی‌مانده") && !shown("در حال دنبال کردن")
+            }
+            ui.waitForIdle()
             SeriesFeed.mark(app, WatchedEpisode(show.id,seen.season,seen.episode), false)
             SeriesFeed.remove(app,show.id)
             until("Removed") { record() == null }
