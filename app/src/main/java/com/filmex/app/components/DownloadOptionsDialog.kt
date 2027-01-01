@@ -73,9 +73,7 @@ fun DownloadOptionsDialog(
                     Icon(Icons.Default.Download, null, tint = MaterialTheme.colorScheme.primary)
                 }
             }
-            Text(stringResource(if (!eligible) R.string.fx_unavailable else if (source.url.startsWith("http:", true) && runCatching {
-                com.filmex.app.MediaRoutes().mayUseHttp(okhttp3.Request.Builder().url(source.url).build())
-            }.getOrDefault(false))
+            Text(stringResource(if (!eligible) R.string.fx_unavailable else if (source.url.startsWith("http:", true))
                 R.string.fx_insecure else R.string.fx_permission), style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

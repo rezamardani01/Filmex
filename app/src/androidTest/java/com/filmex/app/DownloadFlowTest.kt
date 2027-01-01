@@ -20,7 +20,10 @@ import java.util.concurrent.atomic.AtomicBoolean
 class DownloadFlowTest {
     @get:Rule val compose = createComposeRule()
 
-    @Test fun selectPauseRangeResumeAndOpenOffline() {
+    @Test fun selectPauseRangeResumeAndOpenOffline() = exerciseDownload(true)
+    @Test fun httpPauseRangeResumeAndOpenOffline() = exerciseDownload(false)
+
+    private fun exerciseDownload(tls: Boolean) {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
         val c = instrumentation.targetContext
         val bytes = instrumentation.context.assets.open("pattern.mp4").use { it.readBytes() }
@@ -28,7 +31,7 @@ class DownloadFlowTest {
         val cert = HeldCertificate.Builder().addSubjectAlternativeName("localhost").build()
         val host = HandshakeCertificates.Builder().heldCertificate(cert).build()
         val peer = HandshakeCertificates.Builder().addTrustedCertificate(cert.certificate).build()
-        server.useHttps(host.sslSocketFactory(), false)
+        if (tls) server.useHttps(host.sslSocketFactory(), false)
         val resumed = AtomicBoolean()
         server.dispatcher = object : Dispatcher() {
             override fun dispatch(request: RecordedRequest): MockResponse {
@@ -43,7 +46,7 @@ class DownloadFlowTest {
         }
         server.start()
         val original = Transfers.client
-        val url = server.url("/pattern.mp4").toString()
+        val url = server.url(if (tls) "/pattern.mp4" else "/pattern.mp4?part=a%2Fb").toString()
         val id = UUID.nameUUIDFromBytes(url.toByteArray()).toString()
         try {
             Transfers.client = original.newBuilder().sslSocketFactory(peer.sslSocketFactory(), peer.trustManager).build()
@@ -145,7 +148,7 @@ class DownloadFlowTest {
         server.start()
         val original = Transfers.client
         // The catalogue can return an HTTP URL for a TLS-capable origin.
-        val url = server.url("/film.m3u8").toString().replaceFirst("https:", "http:")
+        val url = server.url("/film.m3u8").toString()
         val id = UUID.nameUUIDFromBytes(url.toByteArray()).toString()
         try {
             Transfers.client = original.newBuilder().sslSocketFactory(peer.sslSocketFactory(), peer.trustManager).build()

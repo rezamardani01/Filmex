@@ -151,7 +151,9 @@ class FilmWorker(private val c: Context, params: WorkerParameters) : CoroutineWo
     // A cancelled worker must release its queue slot even while OkHttp is
     // blocked in connect/read. Keep cancellation attached until the body closes.
     private suspend inline fun <T> readResponse(request: Request, block: (Response) -> T): T {
-        val call = Transfers.client.newCall(request)
+        val call = Transfers.client.newCall(
+            request.newBuilder().tag(OfflineDownload::class.java, OfflineDownload).build()
+        )
         val context = currentCoroutineContext()
         val watcher = CoroutineScope(context).launch(start = CoroutineStart.UNDISPATCHED) {
             try {

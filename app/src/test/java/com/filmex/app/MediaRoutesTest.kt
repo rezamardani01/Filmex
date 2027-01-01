@@ -73,4 +73,31 @@ class MediaRoutesTest {
             assertEquals(listOf(blocked.replaceFirst("http:", "https:")), attempts)
         }
     }
+
+    @Test fun downloadsPreserveHttpAndRejectHttpsDowngrades() {
+        val seen = mutableListOf<String>()
+        val client = okhttp3.OkHttpClient.Builder().followRedirects(false)
+            .addInterceptor(policy).addInterceptor { chain ->
+                val request = chain.request()
+                seen.add(request.url.toString())
+                assertEquals("bytes=400-", request.header("Range"))
+                val next = when (request.url.encodedPath) {
+                    "/start" -> "http://edge.example.org:8080/a%20b(1).mp4?key=a%2Fb"
+                    "/unsafe" -> "http://example.org/movie"
+                    else -> null
+                }
+                okhttp3.Response.Builder().request(request).protocol(okhttp3.Protocol.HTTP_1_1)
+                    .code(if (next == null) 206 else 302).message("Test")
+                    .apply { if (next != null) header("Location", next) }
+                    .body(okhttp3.ResponseBody.create(null, "OK")).build()
+            }.build()
+        fun fetch(url: String) = client.newCall(Request.Builder().url(url)
+            .tag(OfflineDownload::class.java, OfflineDownload).header("Range","bytes=400-")
+            .build()).execute().use { it.code }
+        assertEquals(206, fetch("http://new.example.org/start"))
+        assertEquals(listOf("http://new.example.org/start",
+            "http://edge.example.org:8080/a%20b(1).mp4?key=a%2Fb"), seen)
+        assertTrue(runCatching { fetch("https://new.example.org/unsafe") }.exceptionOrNull() is UnsafeMediaRoute)
+        assertEquals(3, seen.size)
+    }
 }
