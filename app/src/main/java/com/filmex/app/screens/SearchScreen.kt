@@ -73,11 +73,17 @@ import androidx.navigation.NavController
 import coil.compose.rememberAsyncImagePainter
 import coil.request.ImageRequest
 import com.filmex.app.R
-import com.filmex.app.data.model.Country
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.togetherWith
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.ui.focus.onFocusChanged
 import com.filmex.app.data.model.Poster
 import com.filmex.app.ui.search.SearchViewModel
 import com.filmex.app.utils.DeviceUtils
 import com.filmex.app.utils.StorageUtils
+
+private enum class SearchPhase { Idle, Typing, Loading, Results, Empty, Error }
 
 @Composable
 fun SearchScreen(
@@ -98,118 +104,81 @@ fun SearchScreen(
             .fillMaxSize()
             .padding(16.dp)
     ) {
-        if (viewModel.searchQuery.isBlank())
-            com.filmex.app.components.FilmexSectionHeader(stringResource(com.filmex.app.R.string.ui_search_for_movies_and_series))
-        FilmexSearchBar(viewModel)
-        // Country stories section - only visible when no search has been performed
-        if (viewModel.searchQuery.isBlank() && recent.isNotEmpty()) {
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.recent_queries), Modifier.weight(1f))
-                androidx.compose.material3.TextButton(onClick = {
-                    history.edit().clear().apply()
-                    recent = emptyList()
-                }) { Text(stringResource(R.string.clear_queries)) }
-            }
-            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                items(recent.distinct(), key = { it }) { title ->
-                    androidx.compose.material3.OutlinedButton(onClick = {
-                        viewModel.updateSearchQuery(title)
-                        viewModel.triggerSearch()
-                    }) { Text(title) }
-                }
-            }
+        val blank = viewModel.searchQuery.isBlank()
+        AnimatedVisibility(visible = blank, enter = fadeIn(tween(140)) + androidx.compose.animation.expandVertically(tween(180)),
+            exit = fadeOut(tween(100)) + androidx.compose.animation.shrinkVertically(tween(150))) {
+            com.filmex.app.components.FilmexSectionHeader(stringResource(R.string.ui_search_for_movies_and_series))
         }
-        if (!viewModel.hasSearched) {
-            if (viewModel.isCountriesLoading) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 16.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    com.filmex.app.components.FilmexLoading(28.dp)
+        FilmexSearchBar(viewModel)
+        AnimatedVisibility(visible = blank && recent.isNotEmpty()) {
+            Column {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Text(stringResource(R.string.recent_queries), Modifier.weight(1f))
+                    androidx.compose.material3.TextButton(onClick = {
+                        history.edit().clear().apply()
+                        recent = emptyList()
+                    }) { Text(stringResource(R.string.clear_queries)) }
                 }
-            } else if (viewModel.countries.isNotEmpty()) {
-                LazyRow(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 16.dp),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    items(viewModel.countries.distinctBy { it.id }, key = { it.id }) { country ->
-                        CountryStoryItem(
-                            country = country,
-                            onClick = {
-                                // Navigate to country screen
-                                navController?.navigate("country/${country.id}")
-                            }
-                        )
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    items(recent.distinct(), key = { it }) { title ->
+                        androidx.compose.material3.OutlinedButton(onClick = {
+                            viewModel.updateSearchQuery(title)
+                            viewModel.triggerSearch()
+                        }) {
+                            Text(title, Modifier.widthIn(max = 200.dp), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        }
                     }
                 }
             }
         }
-        
-        Spacer(modifier = Modifier.height(16.dp))
-        
-        // Search results
-        when {
-            viewModel.isLoading -> LoadingScreen()
-            viewModel.errorMessage != null -> com.filmex.app.components.FilmexErrorState { viewModel.triggerSearch() }
-            viewModel.searchResults.isNotEmpty() -> {
-                val query = viewModel.completedQuery
-                var active by androidx.compose.runtime.saveable.rememberSaveable(query) {
-                    mutableStateOf(com.filmex.app.data.model.Refinement())
-                }
-                val results = viewModel.searchResults
-                val index = remember(results) { results.associateBy { it.type to it.id } }
-                val input = remember(results) { index.values.map { it.toMovie() } }
-                val matches = remember(input, active) { active.filter(input).mapNotNull { index[it.type to it.id] } }
-                FilterPanel(input, matches.size, active) { active = it }
-                androidx.compose.runtime.key(active, query) {
-                    if (matches.isEmpty()) com.filmex.app.components.FilmexEmptyState(stringResource(R.string.no_match))
-                    else SearchResultsGrid(matches, navController, context)
-                }
-            }
-            // Only show stringResource(R.string.no_match) after a search has been performed
-            viewModel.hasSearched && viewModel.searchQuery.isNotEmpty() && !viewModel.isLoading -> {
-                Box(
-                    modifier = Modifier.fillMaxSize(),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        text = stringResource(R.string.no_match),
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-            }
-            else -> {
-                // Initial state - show search instructions
-                Box(
-                    modifier = Modifier.fillMaxSize(),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Column(
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
+        Spacer(Modifier.height(16.dp))
+        val phase = when {
+            blank -> SearchPhase.Idle
+            viewModel.isLoading -> SearchPhase.Loading
+            viewModel.errorMessage != null -> SearchPhase.Error
+            viewModel.searchResults.isNotEmpty() -> SearchPhase.Results
+            viewModel.hasSearched -> SearchPhase.Empty
+            else -> SearchPhase.Typing
+        }
+        AnimatedContent(
+            targetState = phase,
+            modifier = Modifier.fillMaxWidth().weight(1f),
+            transitionSpec = {
+                (fadeIn(tween(160)) + slideInVertically(tween(180)) { it / 40 }) togetherWith fadeOut(tween(90))
+            },
+            label = "Search state"
+        ) { state ->
+            Column(Modifier.fillMaxSize()) {
+                when (state) {
+                    SearchPhase.Loading -> LoadingScreen()
+                    SearchPhase.Error -> com.filmex.app.components.FilmexErrorState { viewModel.triggerSearch() }
+                    SearchPhase.Results -> {
+                        val query = viewModel.completedQuery
+                        var active by androidx.compose.runtime.saveable.rememberSaveable(query) {
+                            mutableStateOf(com.filmex.app.data.model.Refinement())
+                        }
+                        val results = viewModel.searchResults
+                        val index = remember(results) { results.associateBy { it.type to it.id } }
+                        val input = remember(results) { index.values.map { it.toMovie() } }
+                        val matches = remember(input, active) { active.filter(input).mapNotNull { index[it.type to it.id] } }
+                        FilterPanel(input, matches.size, active) { active = it }
+                        androidx.compose.runtime.key(active, query) {
+                            if (matches.isEmpty()) com.filmex.app.components.FilmexEmptyState(stringResource(R.string.no_match))
+                            else SearchResultsGrid(matches, navController, context)
+                        }
+                    }
+                    SearchPhase.Idle, SearchPhase.Empty -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                         Text(
-                            text = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_enter_a_keyword_to_start_searching),
+                            stringResource(if (state == SearchPhase.Empty) R.string.no_match else R.string.ui_enter_a_keyword_to_start_searching),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
+                    SearchPhase.Typing -> Unit
                 }
             }
         }
     }
-}
-
-@Composable
-fun CountryStoryItem(
-    country: com.filmex.app.data.model.Country,
-    onClick: () -> Unit
-) {
-    FlagCard(country, onClick)
 }
 
 @Composable
@@ -255,6 +224,11 @@ fun PosterItem(
 fun FilmexSearchBar(viewModel: SearchViewModel) {
     val focusManager = LocalFocusManager.current
     val focusRequester = remember { FocusRequester() }
+    var focused by remember { mutableStateOf(false) }
+    val accent by animateColorAsState(
+        if (focused) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+        animationSpec = tween(160), label = "Search focus"
+    )
 
     // Request focus when the screen is first displayed to ensure keyboard opens on TV
     LaunchedEffect(Unit) {
@@ -267,6 +241,7 @@ fun FilmexSearchBar(viewModel: SearchViewModel) {
             onValueChange = { viewModel.updateSearchQuery(it) },
             modifier = Modifier
                 .fillMaxWidth()
+                .onFocusChanged { focused = it.isFocused }
                 .focusRequester(focusRequester)
                 .clickable {
                     // Ensure keyboard opens when clicking on the TextField on TV
@@ -289,15 +264,19 @@ fun FilmexSearchBar(viewModel: SearchViewModel) {
                     Icon(
                         imageVector = Icons.Default.Search,
                         contentDescription = androidx.compose.ui.res.stringResource(com.filmex.app.R.string.ui_search),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                        tint = accent
                     )
                 }
             },
             trailingIcon = {
-                if (viewModel.searchQuery.isNotEmpty()) {
+                androidx.compose.animation.AnimatedVisibility(
+                    visible = viewModel.searchQuery.isNotEmpty(),
+                    enter = fadeIn(tween(120)) + scaleIn(tween(150), initialScale = 0.85f),
+                    exit = fadeOut(tween(90)) + scaleOut(tween(100), targetScale = 0.85f)
+                ) {
                     IconButton(onClick = {
                         viewModel.clearSearch()
-                        focusManager.clearFocus() // Dismiss keyboard when clearing search
+                        focusRequester.requestFocus()
                     }) {
                         Icon(
                             imageVector = Icons.Default.Clear,
