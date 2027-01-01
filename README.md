@@ -56,9 +56,11 @@ Built with modern Android technologies, Filmex brings content discovery, video p
 | 🔓 No account required | No registration or subscription required. |
 | 💻 Open source | Explore, modify and contribute to the source code. |
 
-## What’s new in Filmex 1.1.4
+## What’s new in Filmex 1.1.5
 
-[Release notes](docs/releases/v1.1.4.md) · [Installation and signing details](RELEASE.md)
+[Release notes](docs/releases/v1.1.5.md) · [Installation and signing details](RELEASE.md)
+
+Movie, series, season and episode previews now use the same network transport as full playback. Direct HTTP links retain their scheme across hosts. HTTPS certificates remain verified. HTTP is unencrypted, so use a trusted network.
 
 - Direct HTTP downloads retain their original scheme across hosts. HTTP is unencrypted. Use trusted networks. HTTPS never falls back to HTTP.
 - Movie and episode quality labels omit file sizes, download prompts and stray resolutions.

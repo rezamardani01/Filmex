@@ -610,37 +610,46 @@ class NextDeviceTest {
                         until("Player closed") { player.isDestroyed }
                     }
                 }
-                val url = server.url("/feature.mp4").toString()
-                val raw = org.json.JSONObject("""{"id":9,"episodes":[
-                    {"id":41,"title":"تیزر","sources":[{"quality":"720p","url":"$url"}]},
-                    {"id":42,"title":"قسمت ۱","sources":[{"quality":"720p","url":"$url"}]}
-                ]}""")
-                val season = SeasonsRepository().parseSeason(raw)
-                assertEquals(42, season.episodes.single().id)
-                assertEquals(url, season.trailer)
-                scenario.onActivity { activity ->
-                    activity.setContent {
-                        androidx.compose.foundation.layout.Column {
-                            com.filmex.app.screens.InlinePreview(season.trailer, "")
+                for (endpoint in listOf(plain, server)) {
+                    val url = endpoint.url("/feature.mp4").toString()
+                    val movieTrailer = org.json.JSONObject().put("trailer_url", url).videoPreview()
+                    assertEquals(url, movieTrailer)
+                    val raw = org.json.JSONObject("""{"id":9,"episodes":[
+                        {"id":41,"title":"تیزر","sources":[{"quality":"720p","url":"$url"}]},
+                        {"id":42,"title":"قسمت ۱","sources":[{"quality":"720p","url":"$url"}]}
+                    ]}""")
+                    val season = SeasonsRepository().parseSeason(raw)
+                    assertEquals(42, season.episodes.single().id)
+                    assertEquals(url, season.trailer)
+                    for (clip in listOf(movieTrailer, season.trailer)) {
+                        val before = requests.count { it == "feature.mp4" }
+                        scenario.onActivity { activity ->
+                            activity.setContent {
+                                androidx.compose.foundation.layout.Column {
+                                    com.filmex.app.screens.InlinePreview(clip, "")
+                                }
+                            }
                         }
+                        ui.onNodeWithContentDescription(app.getString(R.string.preview_play)).performClick()
+                        // Compose uses its own clock in tests. Flush the click and AndroidView mount
+                        // before observing the Media3 clock, and read the currently resumed host.
+                        ui.waitForIdle()
+                        var state = "not mounted"
+                        ui.waitUntil(20000L) {
+                            var playing = false
+                            scenario.onActivity { activity ->
+                                val inline = (activity.window.decorView as android.view.ViewGroup).descendants
+                                    .filterIsInstance<androidx.media3.ui.PlayerView>().firstOrNull()?.player
+                                state = "state=${inline?.playbackState} play=${inline?.playWhenReady} error=${inline?.playerError?.errorCode}"
+                                playing = (inline?.currentPosition ?: 0L) > 400L
+                            }
+                            playing
+                        }
+                        check(requests.count { it == "feature.mp4" } > before) { state }
+                        scenario.onActivity { activity -> activity.setContent {} }
+                        ui.waitForIdle()
                     }
                 }
-                ui.onNodeWithContentDescription(app.getString(R.string.preview_play)).performClick()
-                // Compose uses its own clock in tests. Flush the click and AndroidView mount
-                // before observing the Media3 clock, and read the currently resumed host.
-                ui.waitForIdle()
-                var state = "not mounted"
-                ui.waitUntil(20000L) {
-                    var playing = false
-                    scenario.onActivity { activity ->
-                        val inline = (activity.window.decorView as android.view.ViewGroup).descendants
-                            .filterIsInstance<androidx.media3.ui.PlayerView>().firstOrNull()?.player
-                        state = "state=${inline?.playbackState} play=${inline?.playWhenReady} error=${inline?.playerError?.errorCode}"
-                        playing = (inline?.currentPosition ?: 0L) > 400L
-                    }
-                    playing
-                }
-                check(requests.count { it == "feature.mp4" } >= 2) { state }
             }
         } finally {
             javax.net.ssl.HttpsURLConnection.setDefaultSSLSocketFactory(oldTls)

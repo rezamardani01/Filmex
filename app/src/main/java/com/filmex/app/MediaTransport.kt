@@ -24,7 +24,7 @@ internal fun Request.escapedMediaPath(status: Int): Request? {
     return newBuilder().url(url.newBuilder().encodedPath(encoded).build()).build()
 }
 
-// Local OkHttp tag, never sent to the provider. Inline trailers keep their existing policy.
+// Local OkHttp tag, never sent to the provider.
 internal object OfflineDownload
 
 internal class UnsafeMediaRoute : IOException("Media route blocked")
