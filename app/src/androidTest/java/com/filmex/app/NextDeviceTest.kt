@@ -178,8 +178,22 @@ class NextDeviceTest {
             until("Unfollow") { record() == null && shown("دنبال کردن سریال") }
             capture("follow")
             click("دنبال کردن سریال")
-            until("Follow") { record()?.archive?.size == chapters(seasons)?.size }
-            shell("input keyevent 4")
+            until("Follow") {
+                record()?.archive?.size == chapters(seasons)?.size && shown("در حال دنبال کردن")
+            }
+            ui.waitForIdle()
+            fun backFromDetails() {
+                until("Series activity resumed and focused") {
+                    var ready = false
+                    scenario.onActivity { host ->
+                        ready = host.hasWindowFocus() &&
+                            host.lifecycle.currentState == androidx.lifecycle.Lifecycle.State.RESUMED
+                    }
+                    ready
+                }
+                androidx.test.espresso.Espresso.pressBack()
+            }
+            backFromDetails()
             until("Returned to home") { !shown("در حال دنبال کردن") && shown("سریال‌های من") }
             ui.waitForIdle()
             click("سریال‌های من")
@@ -214,7 +228,7 @@ class NextDeviceTest {
             until("Notification opens correct series") { shown("در حال دنبال کردن") && record()?.unseen?.isEmpty() == true }
             // Complete the notification round trip before tearing down the activity.
             ui.waitForIdle()
-            shell("input keyevent 4")
+            backFromDetails()
             until("Back to the series library after opening the alert") {
                 shown("باقی‌مانده") && !shown("در حال دنبال کردن")
             }
