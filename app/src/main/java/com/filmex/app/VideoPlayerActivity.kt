@@ -933,7 +933,7 @@ fun VideoPlayerScreen(
                             androidx.compose.material3.DropdownMenu(expanded = qualityOpen, onDismissRequest = { qualityOpen = false }) {
                                 choices.forEach { choice ->
                                     androidx.compose.material3.DropdownMenuItem(
-                                        text = { Text(choice.quality, color = if (choice == selected) MaterialTheme.colorScheme.primary
+                                        text = { Text(choice.qualityLabel, color = if (choice == selected) MaterialTheme.colorScheme.primary
                                             else MaterialTheme.colorScheme.onSurface) },
                                         onClick = {
                                             qualityOpen = false

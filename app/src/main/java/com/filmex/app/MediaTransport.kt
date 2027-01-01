@@ -24,6 +24,9 @@ internal fun Request.escapedMediaPath(status: Int): Request? {
     return newBuilder().url(url.newBuilder().encodedPath(encoded).build()).build()
 }
 
+// Local OkHttp tag, never sent to the provider. Inline trailers keep their existing policy.
+internal object OfflineDownload
+
 internal class UnsafeMediaRoute : IOException("Media route blocked")
 
 // Policy applies to media requests only. No catalog keys, user cookies or credentials.
@@ -41,6 +44,11 @@ internal class MediaRoutes(
             !encodedPath.contains(Regex("(?i)(?:token|secret|signature|api[_-]?key|auth)[=/]"))
     }
 
+    private fun publicDownload(request: Request): Boolean =
+        request.tag(OfflineDownload::class.java) != null &&
+            request.method in listOf("GET", "HEAD") &&
+            request.headers.names().all { it.lowercase() in publicHeaders }
+
     internal fun redirect(from: HttpUrl, to: HttpUrl): Boolean =
         to.isHttps && to.username.isEmpty() && to.password.isEmpty() &&
             ((from.host == to.host && from.upgradeMediaScheme().port == to.port) ||
@@ -51,7 +59,9 @@ internal class MediaRoutes(
         val url = original.url
         if (url.username.isNotEmpty() || url.password.isNotEmpty()) throw UnsafeMediaRoute()
         // Preserve the provider's explicit public HTTP route. Never retry HTTPS over HTTP.
-        val target = if (mayUseHttp(original)) url else url.upgradeMediaScheme()
+        val download = publicDownload(original)
+        val target = if (download || mayUseHttp(original)) url else url.upgradeMediaScheme()
+        if (!target.isHttps && !permitted(target.host)) throw UnsafeMediaRoute()
         val path = target.encodedPath
         val normalized = if (target.query == null && ('[' in path || ']' in path))
             target.newBuilder().encodedPath(path.replace("[", "%5B").replace("]", "%5D")).build()
@@ -68,7 +78,11 @@ internal class MediaRoutes(
             response.use {
                 val from = it.request.url
                 val next = it.header("Location")?.let(from::resolve) ?: throw UnsafeMediaRoute()
-                if (!redirect(from, next) || hop == 4) throw UnsafeMediaRoute()
+                val allowed = if (download) {
+                    next.username.isEmpty() && next.password.isEmpty() &&
+                        (next.isHttps || (!from.isHttps && permitted(next.host)))
+                } else redirect(from, next)
+                if (!allowed || hop == 4) throw UnsafeMediaRoute()
                 request = request.newBuilder().url(next).apply {
                     if (next.host != from.host) {
                         for (header in request.headers.names()) {

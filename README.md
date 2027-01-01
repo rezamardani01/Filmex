@@ -56,11 +56,13 @@ Built with modern Android technologies, Filmex brings content discovery, video p
 | 🔓 No account required | No registration or subscription required. |
 | 💻 Open source | Explore, modify and contribute to the source code. |
 
-## What’s new in Filmex 1.1.3
+## What’s new in Filmex 1.1.4
 
-[Release notes](docs/releases/v1.1.3.md) · [Installation and signing details](RELEASE.md)
+[Release notes](docs/releases/v1.1.4.md) · [Installation and signing details](RELEASE.md)
 
-- The player now opens direct HTTP movie and series links across hosts. HTTP is unencrypted. Network operators can read or alter links and content. Use trusted networks.
+- Direct HTTP downloads retain their original scheme across hosts. HTTP is unencrypted. Use trusted networks. HTTPS never falls back to HTTP.
+- Movie and episode quality labels omit file sizes, download prompts and stray resolutions.
+- Search now has smoother transitions and no country carousel. Countries remain available on Home.
 - **Media links** support encoded parentheses on eligible rejected paths. Certificate date errors offer clock settings and alternate servers when available.
 - **Picture-in-picture** is available on supported phones and tablets running Android 8 or later. Use the player’s window icon. Automatic entry when leaving the player is optional and off by default.
 - **My Series** collects shows you follow from their details pages. Check progress, resume the next episode and manage alerts independently of favorites. “Watched” means every episode currently in the catalogue has been watched.

@@ -46,7 +46,7 @@ fun DownloadOptionsDialog(
                 Column(Modifier.weight(1f)) {
                     Text(title, style = MaterialTheme.typography.titleMedium, maxLines = 2,
                         overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
-                    Text(source.quality, style = MaterialTheme.typography.labelMedium,
+                    Text(source.qualityLabel, style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 play?.let { action ->
@@ -58,7 +58,7 @@ fun DownloadOptionsDialog(
                     if (android.os.Build.VERSION.SDK_INT >= 33 &&
                         c.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED)
                         notifications.launch(android.Manifest.permission.POST_NOTIFICATIONS)
-                    val added = Transfers.add(c, source.url, title, source.quality, poster)
+                    val added = Transfers.add(c, source.url, title, source.qualityLabel, poster)
                     android.widget.Toast.makeText(c, if (added) R.string.dl_queued else R.string.fx_duplicate,
                         android.widget.Toast.LENGTH_SHORT).show()
                     onDismiss()
@@ -73,9 +73,7 @@ fun DownloadOptionsDialog(
                     Icon(Icons.Default.Download, null, tint = MaterialTheme.colorScheme.primary)
                 }
             }
-            Text(stringResource(if (!eligible) R.string.fx_unavailable else if (source.url.startsWith("http:", true) && runCatching {
-                com.filmex.app.MediaRoutes().mayUseHttp(okhttp3.Request.Builder().url(source.url).build())
-            }.getOrDefault(false))
+            Text(stringResource(if (!eligible) R.string.fx_unavailable else if (source.url.startsWith("http:", true))
                 R.string.fx_insecure else R.string.fx_permission), style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

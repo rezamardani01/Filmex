@@ -9,8 +9,6 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.test.platform.app.InstrumentationRegistry
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
-import okhttp3.tls.HandshakeCertificates
-import okhttp3.tls.HeldCertificate
 import okio.Buffer
 import org.junit.Assert.*
 import org.junit.Rule
@@ -46,21 +44,15 @@ class QueueRecoveryTest {
 
     @Test fun queuedTransferRespondsToWifiChangesAndRemovalRequiresConfirmation() {
         val server = MockWebServer()
-        val cert = HeldCertificate.Builder().addSubjectAlternativeName("localhost").build()
-        val host = HandshakeCertificates.Builder().heldCertificate(cert).build()
-        val peer = HandshakeCertificates.Builder().addTrustedCertificate(cert.certificate).build()
-        server.useHttps(host.sslSocketFactory(), false)
         val bytes = instrumentation.context.assets.open("pattern.mp4").use { it.readBytes() }
         server.enqueue(MockResponse().setHeader("Content-Type","video/mp4").setBody(Buffer().write(bytes))
             .throttleBody((bytes.size / 100).toLong(), 350, TimeUnit.MILLISECONDS))
         server.start()
-        val original = Transfers.client
-        val url = server.url("/queue.mp4").toString().replaceFirst("https:", "http:")
+        val url = server.url("/queue.mp4?part=1%2F2").toString()
         val id = UUID.nameUUIDFromBytes(url.toByteArray()).toString()
         val prefs = Transfers.prefs(app)
         val wifi = prefs.getBoolean("wifi", false)
         try {
-            Transfers.client = original.newBuilder().sslSocketFactory(peer.sslSocketFactory(), peer.trustManager).build()
             if (Build.VERSION.SDK_INT >= 33)
                 instrumentation.uiAutomation.grantRuntimePermission(app.packageName, android.Manifest.permission.POST_NOTIFICATIONS)
             Transfers.setWifiOnly(app, true)
@@ -99,7 +91,6 @@ class QueueRecoveryTest {
         } finally {
             Transfers.stop(app, id, true)
             Transfers.setWifiOnly(app, wifi)
-            Transfers.client = original
             server.shutdown()
         }
     }

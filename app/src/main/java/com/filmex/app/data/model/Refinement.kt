@@ -27,7 +27,7 @@ data class Refinement(
                     it >= minMinutes && (maxMinutes == 0 || it <= maxMinutes)
                 } == true) &&
                 (country.isEmpty() || m.country.any { it.title == country }) &&
-                (quality.isEmpty() || m.sources.any { it.quality == quality }) &&
+                (quality.isEmpty() || m.sources.any { it.qualityLabel == quality }) &&
                 genres.all { name -> m.genres.any { normalizedTag(it.title) == normalizedTag(name) } } &&
                 (firstYear == 0 || m.year >= firstYear) &&
                 (lastYear == 0 || m.year in 1..lastYear) &&
@@ -90,7 +90,7 @@ internal fun Movie.sortName(fa: Boolean): String? = if (fa) {
 } else listOfNotNull(facts.originalTitle, title).firstOrNull { english.containsMatchIn(it) }
 
 internal fun Movie.heights() = sources.mapNotNull { source ->
-    qualityPattern.find(source.quality.ascii())?.groupValues?.get(1)?.let { it.toIntOrNull() ?: 2160 }
+    qualityPattern.find(source.qualityLabel.ascii())?.groupValues?.get(1)?.let { it.toIntOrNull() ?: 2160 }
 }.toSet()
 
 internal fun Movie.audioLabels() = buildSet {

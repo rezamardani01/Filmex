@@ -373,7 +373,7 @@ fun MovieDetailsContent(
             movie.sources.forEach { source ->
                 Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 7.dp)) {
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                        Text(source.quality, Modifier.weight(1f).padding(horizontal = 9.dp),
+                        Text(source.qualityLabel, Modifier.weight(1f).padding(horizontal = 9.dp),
                             style = MaterialTheme.typography.titleSmall)
                         MediaActions(onPlayClick = { onPlayClick(source) }, onDownloadClick = {
                             selectedSource = source
